@@ -15,6 +15,7 @@ import { Cache } from '@/lib/utils/cache'
 import { cacheImage, getImageUrl } from '@/lib/utils/image-cache'
 import { Check, Copy, Download } from 'lucide-react'
 import type { NHLEdgePlayByPlay } from '../lib/api/nhl-edge/types/nhl-edge'
+import { captureGameViewed, type GameVia, type ViewedGame } from '@/lib/analytics'
 
 type HeaderTeamInfo = { awayRecord?: string; homeRecord?: string; standings: Record<string, TeamStanding> }
 
@@ -41,6 +42,9 @@ function HomeContent() {
   const [isUsingCachedData, setIsUsingCachedData] = useState(false)
   const [cachedLogoUrl, setCachedLogoUrl] = useState<string>('/sploosh.ai/sploosh-ai-character-transparent.png')
   const isSelectingGameRef = useRef(false)
+  // How the current game was opened, and the game already reported, so refreshes are not counted
+  const gameViaRef = useRef<GameVia>('link')
+  const reportedGameRef = useRef<number | null>(null)
   const selectedGameIdRef = useRef<number | null>(null)
   const abortControllerRef = useRef<AbortController | null>(null)
 
@@ -148,6 +152,7 @@ function HomeContent() {
   const handleGameSelect = async (gameId: number) => {
     // Prevent sidebar refresh from interfering with game selection
     isSelectingGameRef.current = true
+    gameViaRef.current = 'sidebar'
     
     // Immediately clear old data and set loading
     setError(null)
@@ -174,6 +179,18 @@ function HomeContent() {
     }, 100)
   }
 
+  useEffect(() => {
+    if (selectedGameId === null) {
+      reportedGameRef.current = null
+      return
+    }
+    if (playByPlayData?.id !== selectedGameId || !playByPlayData.awayTeam || !playByPlayData.homeTeam) return
+    if (reportedGameRef.current === selectedGameId) return
+    reportedGameRef.current = selectedGameId
+    // The feed sends one periodDescriptor object and a clock, which NHLEdgePlayByPlay does not describe
+    captureGameViewed(playByPlayData as unknown as ViewedGame, gameViaRef.current)
+  }, [playByPlayData, selectedGameId])
+
   // Load game from URL on mount or when URL changes
   useEffect(() => {
     const gameIdParam = searchParams.get('gameId')
@@ -182,6 +199,7 @@ function HomeContent() {
       // Allow reloading the same game by checking if it's a valid gameId
       // This fixes the bug where clicking the current game in URL wouldn't reload
       if (!isNaN(gameId) && gameId !== selectedGameId) {
+        if (!isSelectingGameRef.current) gameViaRef.current = 'link'
         setLoading(true)
         setError(null)
         setSelectedGameId(gameId)
