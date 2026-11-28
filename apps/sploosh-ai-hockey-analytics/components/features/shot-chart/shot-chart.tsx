@@ -15,6 +15,9 @@
 import * as React from 'react'
 import { useEffect, useMemo, useState } from 'react'
 import { NHLEdgeHockeyRink } from '@/components/features/hockey-rink/nhl-edge-hockey-rink/nhl-edge-hockey-rink'
+import { SHOT_CHART_MARKINGS_OPACITY } from '@/components/features/hockey-rink/nhl-edge-hockey-rink/rink-markings'
+
+export { SHOT_CHART_MARKINGS_OPACITY } from '@/components/features/hockey-rink/nhl-edge-hockey-rink/rink-markings'
 import { ShotTooltip } from './shot-tooltip'
 import { VideoOverlay } from './video-overlay'
 import { captureFilterChanged, capturePlayEvent, type FilterChange, type PlayRef } from '@/lib/analytics'
@@ -66,7 +69,7 @@ function calculateStats(shots: ShotEvent[]): ShotChartStats {
   }
 }
 
-export const SHOT_CHART_MARKINGS_OPACITY = 0.4
+
 
 export const ShotChart: React.FC<ShotChartProps> = ({
   gameData,

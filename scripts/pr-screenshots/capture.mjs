@@ -32,7 +32,8 @@ try {
     let ok = false
     for (let attempt = 1; attempt <= 3 && !ok; attempt++) {
       try {
-        await page.goto(new URL(shot.path, baseUrl).toString(), { waitUntil: 'networkidle', timeout: 60000 })
+        const route = prefix === 'before' ? shot.beforePath ?? shot.path : shot.path
+        await page.goto(new URL(route, baseUrl).toString(), { waitUntil: 'networkidle', timeout: 60000 })
         await page.waitForSelector(shot.waitFor, { timeout: 45000 })
         if (shot.click) {
           const target = page.locator(shot.click).first()

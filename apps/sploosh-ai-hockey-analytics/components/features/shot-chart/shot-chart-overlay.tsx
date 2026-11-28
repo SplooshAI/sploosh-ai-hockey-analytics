@@ -14,6 +14,7 @@
  * />
  */
 
+import { getGoalStarPoints } from '@/lib/utils/shot-chart-utils'
 import * as React from 'react'
 import { transformCoordinates, getTeamColor, getTeamColorWithContrast, getPlayerName, type ShotEvent } from '@/lib/utils/shot-chart-utils'
 import { formatPeriodLabel, formatGameTime } from '@/lib/utils/formatters'
@@ -53,20 +54,7 @@ const GoalMarker: React.FC<{
 }> = ({ cx, cy, color, shot, tooltip, onMouseEnter, onMouseLeave, scale = 1, teamLogo: _teamLogo }) => {
   const [isHovered, setIsHovered] = React.useState(false)
   
-  // Create a 5-pointed star - scaled size (goals are largest)
-  const points = []
-  const baseOuter = 20 * scale // Goals get 1.25x multiplier
-  const baseInner = 9 * scale
-  const outerRadius = isHovered ? baseOuter * 1.25 : baseOuter
-  const innerRadius = isHovered ? baseInner * 1.25 : baseInner
-  
-  for (let i = 0; i < 10; i++) {
-    const radius = i % 2 === 0 ? outerRadius : innerRadius
-    const angle = (i * Math.PI) / 5 - Math.PI / 2
-    const x = cx + radius * Math.cos(angle)
-    const y = cy + radius * Math.sin(angle)
-    points.push(`${x},${y}`)
-  }
+  const points = getGoalStarPoints(cx, cy, 20 * scale * (isHovered ? 1.25 : 1))
 
   return (
     <g>
@@ -101,7 +89,7 @@ const GoalMarker: React.FC<{
       </circle>
       {/* Visual star marker */}
       <polygon
-        points={points.join(' ')}
+        points={points}
         fill={color}
         stroke="#FFFFFF"
         strokeWidth={isHovered ? 4 : 3}
@@ -110,7 +98,7 @@ const GoalMarker: React.FC<{
       />
       {/* Team color accent ring */}
       <polygon
-        points={points.join(' ')}
+        points={points}
         fill="none"
         stroke={color}
         strokeWidth={isHovered ? 2 : 1.5}
