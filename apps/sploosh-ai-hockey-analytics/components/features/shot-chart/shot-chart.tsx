@@ -66,6 +66,8 @@ function calculateStats(shots: ShotEvent[]): ShotChartStats {
   }
 }
 
+export const SHOT_CHART_MARKINGS_OPACITY = 0.4
+
 export const ShotChart: React.FC<ShotChartProps> = ({
   gameData,
   className = '',
@@ -565,6 +567,8 @@ export const ShotChart: React.FC<ShotChartProps> = ({
             centerIceLogoWidth={400}
             className="w-full h-auto"
             iceTexturePattern="none"
+            // Faded so red shot and goal markers stand apart from the red paint
+            markingsOpacity={SHOT_CHART_MARKINGS_OPACITY}
           />
           <svg
             xmlns="http://www.w3.org/2000/svg"
