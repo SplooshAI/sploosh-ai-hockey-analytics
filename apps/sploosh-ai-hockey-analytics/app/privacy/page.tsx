@@ -17,7 +17,7 @@ export default function PrivacyPage() {
 
       <h2>What we do not collect</h2>
       <ul>
-        <li>There are no accounts, so no names, emails, or passwords.</li>
+        <li>There are no accounts, so no names or passwords. An email address reaches us only if you give one with feedback.</li>
         <li>We do not sell or share information about you with advertisers.</li>
       </ul>
 
@@ -36,6 +36,13 @@ export default function PrivacyPage() {
       <p>Turn analytics off altogether, or turn off one kind. The same choices are under the gear at the top of the sidebar.</p>
       <AnalyticsPreference />
       <AnalyticsCategories />
+
+      <h2>Feedback you send</h2>
+      <p>
+        The feedback form emails us what you write, your email address if you give one, and, if you leave the box ticked,
+        the page you were on, the app version, and your device type. It is sent through Postmark and used only to answer
+        you and improve the app. It is not part of analytics, which records just that a message of that kind was sent.
+      </p>
 
       <h2>Game data</h2>
       <p>Scores, play by play, images, and replays come from the NHL, and loading them contacts NHL servers.</p>

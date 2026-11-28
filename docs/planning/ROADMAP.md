@@ -53,3 +53,8 @@ link opens its replay muted. The gear in the sidebar holds analytics switches.
 A shared play previews with its own social card and headline.
 
 **Share view** on the shot chart and play-by-play keeps their filters in the link.
+
+## 9. Feedback from visitors ✅
+
+Done 2026-11-28: **Report a bug or send feedback** under the gear emails the message through Postmark. See
+[feedback](../deployment/feedback.md).

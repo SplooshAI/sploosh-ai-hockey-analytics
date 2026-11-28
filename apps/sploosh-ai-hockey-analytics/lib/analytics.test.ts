@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { captureDateChanged, captureFilterChanged, captureGameShared, captureShotChartExported, captureShotChartPreviewed, captureLink, captureUpdateNotice, captureSectionViewed, captureGameViewed, capturePageview, captureViewShared, captureViewLinkOpened, setCategoryEnabled, capturePlayEvent, entryKind, gameTitle, setAnalyticsEnabled } from './analytics'
+import { captureDateChanged, captureFilterChanged, captureGameShared, captureShotChartExported, captureShotChartPreviewed, captureLink, captureUpdateNotice, captureSectionViewed, captureGameViewed, capturePageview, captureFeedbackSent, captureViewShared, captureViewLinkOpened, setCategoryEnabled, capturePlayEvent, entryKind, gameTitle, setAnalyticsEnabled } from './analytics'
 
 afterEach(() => {
   setAnalyticsEnabled(true)
@@ -229,6 +229,12 @@ describe('sharing and links', () => {
     captureViewShared(game, 'timeline', 'copied')
     captureViewLinkOpened(game, 'shot_chart')
     expect(events(send).map((e) => [e.event, e.properties.surface])).toEqual([['view_shared', 'timeline'], ['view_link_opened', 'shot_chart']])
+  })
+
+  it('counts feedback by kind only', () => {
+    const send = setup()
+    captureFeedbackSent('bug')
+    expect(events(send)[0]).toMatchObject({ event: 'feedback_sent', properties: { kind: 'bug' } })
   })
 
   it('says how a play was shared', () => {
