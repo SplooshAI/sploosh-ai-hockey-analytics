@@ -11,6 +11,7 @@ import { SpecialEventBanner } from '@/components/shared/special-event-banner/spe
 import { formatVenueLine } from '@/lib/utils/venue-location'
 import { SpecialGameBadge } from '@/components/shared/special-game-badge/special-game-badge'
 import { QrCard, QrDivider } from './qr-code'
+import { captureGameShared, captureLink } from '@/lib/analytics'
 import { Scorebug } from './scorebug'
 
 // Extended game data type that includes fields from both play-by-play and game center APIs
@@ -202,12 +203,18 @@ export const GameHeader: React.FC<GameHeaderProps> = ({ gameData, className = ''
   const gameCenterUrl = gameData.gameCenterLink ? getGameCenterUrl(gameData.gameCenterLink) : null
   const shareUrl = gameData.id !== undefined ? getGameShareUrl(gameData.id) : null
 
+  const reportShare = (method: 'share_sheet' | 'copied') => {
+    const { id, gameDate, awayTeam, homeTeam } = gameData
+    if (id !== undefined && awayTeam && homeTeam) captureGameShared({ id, gameDate, awayTeam, homeTeam }, method)
+  }
+
   const handleShareClick = async () => {
     if (!shareUrl) return
     const title = `${awayTeamName} vs ${homeTeamName}`
     if (typeof navigator.share === 'function') {
       try {
         await navigator.share({ title, url: shareUrl })
+        reportShare('share_sheet')
       } catch (err) {
         // The user closing the share sheet is not an error
         if (!(err instanceof DOMException && err.name === 'AbortError')) {
@@ -219,6 +226,7 @@ export const GameHeader: React.FC<GameHeaderProps> = ({ gameData, className = ''
     try {
       await navigator.clipboard.writeText(shareUrl)
       setCopyStatus('copied')
+      reportShare('copied')
     } catch {
       setCopyStatus('failed')
     }
@@ -233,6 +241,7 @@ export const GameHeader: React.FC<GameHeaderProps> = ({ gameData, className = ''
   const handleGameCenterClick = () => {
     if (gameData.gameCenterLink) {
       const baseUrl = 'https://www.nhl.com'
+      captureLink(`${baseUrl}${gameData.gameCenterLink}`, false)
       window.open(`${baseUrl}${gameData.gameCenterLink}`, '_blank', 'noopener,noreferrer')
     }
   }

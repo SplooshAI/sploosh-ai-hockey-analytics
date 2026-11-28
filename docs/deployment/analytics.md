@@ -28,6 +28,9 @@ with `?analytics=off`, and Do Not Track is respected. The visit ID lives in memo
 | `replay_failed` | The player reports the video cannot play | the same | Which replays are broken? |
 | `filter_changed` | A shot chart or timeline filter changes | `surface`, `filter` (`team`, `period`, `result`, `event_type`), `value`, `enabled`, game fields | Which filters get used? |
 | `section_viewed` | A section stays on screen for a second, once per game per visit | `section` (`header`, `shot_chart`, `statistics`, `timeline`), game fields | How far down a game do people get? |
+| `game_shared` | The Share button succeeds | `method` (`share_sheet`, `copied`), game fields | Do people share games, and how? |
+| `share_qr_opened` | A share QR code is tapped or clicked, scans with another device are not seen | `kind` (`game`, `app`), `game_id` | Are the share codes used? |
+| `outbound_link_opened` | A link to NHL, Sploosh.AI, or GitHub is followed | `target` (`nhl`, `sploosh`, `github`), `qr_code` | Where do people go next? |
 
 URL / Screen reads `2026.11.28 TOR @ NYR (#2026020182) - TOR 2 / NYR 0 (13:38 - 1st)` for a game, with the
 score and clock as they were when the event was sent, and `2026.11.28 games` for a date.
@@ -39,8 +42,7 @@ and describe the play, never the visitor.
 
 ## Planned
 
-1. Sharing and links: `share_qr_opened`, `outbound_link_opened`
-2. A dashboard for the questions above
+1. A dashboard for the questions above
 
 ## After a deploy
 
