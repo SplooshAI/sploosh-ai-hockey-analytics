@@ -7,7 +7,7 @@ import { useSearchParams } from 'next/navigation'
 import { specialGameBadge, specialEventTheme, needsGeneratedBanner } from '@/lib/utils/special-game'
 import { SpecialEventBanner } from '@/components/shared/special-event-banner/special-event-banner'
 import { formatScorebugFinalStatus, formatScorebugLiveStatus } from '@/lib/utils/formatters'
-import { formatVenueLine } from '@/lib/utils/venue-location'
+import { formatVenueLocation } from '@/lib/utils/venue-location'
 import { SpecialGameBadge } from '@/components/shared/special-game-badge/special-game-badge'
 import { Scorebug } from '@/components/features/game-header/scorebug'
 
@@ -108,18 +108,16 @@ export function GameCard({ game, onSelectGame, onClose }: GameCardProps) {
                     highlight={game.specialEvent?.name?.default ? specialEventTheme(game).accent : !!specialGameBadge(game)}
                     awayTeam={{ ...game.awayTeam, logo: getTeamLogoUrl(game.awayTeam) }}
                     homeTeam={{ ...game.homeTeam, logo: getTeamLogoUrl(game.homeTeam) }}
+                    venue={game.venue?.default}
+                    venueCity={formatVenueLocation(game.venue?.default, game.venueLocation?.default)}
                     status={getGameStatus()}
                     statusClass={getGameStateClass()}
                     showSog={['LIVE', 'CRIT', 'FINAL', 'OFF'].includes(game.gameState)}
                 />
 
-                {/* Special event or neutral-site call-out, with the arena and where it is */}
-                {specialGameBadge(game) && (
-                    <div className="flex flex-col items-center gap-1">
-                        {!needsGeneratedBanner(game) && <SpecialGameBadge label={specialGameBadge(game)} theme={game.specialEvent ? specialEventTheme(game) : undefined} />}
-                        <div className="text-[11px] text-muted-foreground text-center">
-                            {formatVenueLine(game.venue, game.venueLocation)}
-                        </div>
+                {specialGameBadge(game) && !needsGeneratedBanner(game) && (
+                    <div className="flex justify-center">
+                        <SpecialGameBadge label={specialGameBadge(game)} theme={game.specialEvent ? specialEventTheme(game) : undefined} />
                     </div>
                 )}
             </div>

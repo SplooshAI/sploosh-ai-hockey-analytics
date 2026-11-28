@@ -7,6 +7,10 @@ import { describe, it, expect } from 'vitest'
 import { formatVenueLocation } from './venue-location'
 
 describe('formatVenueLocation', () => {
+  it('preserves a city label supplied with its region', () => {
+    expect(formatVenueLocation('Climate Pledge Arena', 'Seattle, WA')).toBe('Seattle, WA')
+  })
+
   it('shows the state for the neutral-site preseason arena in Greensboro', () => {
     expect(formatVenueLocation('First Horizon Coliseum', 'Greensboro')).toBe('Greensboro, NC')
   })

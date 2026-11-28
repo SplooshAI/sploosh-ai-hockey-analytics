@@ -27,7 +27,8 @@ interface ScorebugProps {
   showSog: boolean
   /** Arena and city line shown along the bottom of the panel. */
   venue?: string
-  /** Compact card for the sidebar: no Sploosh.AI badge, ribbon or arena line, fixed small sizes. */
+  venueCity?: string
+  /** Compact card for the sidebar: no Sploosh.AI badge or ribbon, fixed small sizes. */
   compact?: boolean
   /** Ring for special-event and neutral-site games: true for amber, or a color for an event theme. */
   highlight?: boolean | string
@@ -61,7 +62,7 @@ const TeamEnd: React.FC<{ team?: ScorebugTeam; fallback: string; showSog: boolea
  * with both teams' colors, a Sploosh.AI badge at top center, bold scores and a status plate.
  * The other variants are explorations shown on the scorebug lab page.
  */
-export const Scorebug: React.FC<ScorebugProps> = ({ variant = 'keeper', awayTeam, homeTeam, status, statusClass, showSog, venue, compact, highlight }) => {
+export const Scorebug: React.FC<ScorebugProps> = ({ variant = 'keeper', awayTeam, homeTeam, status, statusClass, showSog, venue, venueCity, compact, highlight }) => {
   const { away, home } = scorebugColors(awayTeam?.abbrev, homeTeam?.abbrev)
   const stripes = 'repeating-linear-gradient(90deg, rgba(255,255,255,0.04) 0 2px, transparent 2px 28px)'
   const isFinal = status.toLowerCase().startsWith('final')
@@ -148,6 +149,13 @@ export const Scorebug: React.FC<ScorebugProps> = ({ variant = 'keeper', awayTeam
       watermark: false,
     },
   }
+  const venuePlate = (venue || venueCity) && (
+    <div data-testid="scorebug-venue" className="relative mx-auto mt-3 flex w-fit max-w-full flex-col items-center gap-0.5 rounded-lg bg-slate-950/90 px-3 py-1.5 text-center text-white">
+      {venue && <span className={compact ? 'text-xs font-semibold leading-tight' : 'text-sm font-semibold leading-tight sm:text-base'}>{venue}</span>}
+      {venueCity && <span className={compact ? 'text-[11px] leading-tight text-slate-200' : 'text-xs leading-tight text-slate-200 sm:text-sm'}>{venueCity}</span>}
+    </div>
+  )
+
   if (compact) {
     return (
       <div
@@ -170,6 +178,7 @@ export const Scorebug: React.FC<ScorebugProps> = ({ variant = 'keeper', awayTeam
             {status}
           </div>
         </div>
+        {venuePlate}
       </div>
     )
   }
@@ -223,9 +232,7 @@ export const Scorebug: React.FC<ScorebugProps> = ({ variant = 'keeper', awayTeam
           <TeamEnd team={homeTeam} fallback="Home" showSog={showSog} />
         </div>
       </div>
-      {venue && (
-        <div data-testid="scorebug-venue" className="relative mt-3 whitespace-nowrap text-center text-[clamp(6px,2.6vw,10px)] font-semibold uppercase tracking-[0.08em] opacity-75 max-[399px]:tracking-normal sm:text-xs sm:tracking-[0.25em]">{venue}</div>
-      )}
+      {venuePlate}
     </div>
   )
 }

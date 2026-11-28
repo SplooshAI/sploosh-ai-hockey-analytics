@@ -83,6 +83,7 @@ const INTERNATIONAL_CITIES: Record<string, string> = {
 /** "City, ST", "City, PROV, Canada", "City, Country", or just "City"; '' when there is no city. */
 export function formatVenueLocation(venue: string | undefined, city: string | undefined | null): string {
   if (!city) return ''
+  if (city.includes(',')) return city
   const region = (venue && VENUES[venue]) ?? CITY_REGIONS[city] ?? INTERNATIONAL_CITIES[city]
   return region ? `${city}, ${region}` : city
 }

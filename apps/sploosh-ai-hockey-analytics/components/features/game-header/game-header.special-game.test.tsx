@@ -50,12 +50,14 @@ describe('GameHeader - special games', () => {
 
   it('shows the arena with its city and region outside the US', () => {
     render(<GameHeader gameData={globalSeries} />)
-    expect(screen.getByText('Veikkaus Arena · Helsinki, Finland')).toBeInTheDocument()
+    expect(screen.getByText('Veikkaus Arena')).toBeInTheDocument()
+    expect(screen.getByText('Helsinki, Finland')).toBeInTheDocument()
   })
 
   it('shows the arena with its city and state in the US', () => {
     render(<GameHeader gameData={{ ...base, venue: { default: 'Climate Pledge Arena' }, venueLocation: { default: 'Seattle' } }} />)
-    expect(screen.getByText('Climate Pledge Arena · Seattle, WA')).toBeInTheDocument()
+    expect(screen.getByText('Climate Pledge Arena')).toBeInTheDocument()
+    expect(screen.getByText('Seattle, WA')).toBeInTheDocument()
   })
 
   it('shows just the arena when the feed has no city', () => {
