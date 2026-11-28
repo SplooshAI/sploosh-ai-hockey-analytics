@@ -11,6 +11,8 @@ RUN npm ci
 COPY . .
 
 # Build the application
+ARG NEXT_PUBLIC_HOCKEY_POSTHOG_TOKEN=
+ENV NEXT_PUBLIC_HOCKEY_POSTHOG_TOKEN=$NEXT_PUBLIC_HOCKEY_POSTHOG_TOKEN
 RUN npm run build
 
 # Production image

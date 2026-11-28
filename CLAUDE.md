@@ -4,6 +4,35 @@ A Next.js app in `apps/sploosh-ai-hockey-analytics`, deployed as a Docker
 container on an Oracle Cloud VM behind a Cloudflare Tunnel
 (`docs/deployment/oracle-vm.md`). Live at <https://hockey-preview.sploosh.ai/>.
 
+## Critical, every change: tests, mobile, analytics
+
+Work is not done, and a pull request is not ready, until all three are true. None is optional or a follow-up.
+
+1. **Tests.** New logic and new controls have a Vitest test, and `npm test` and lint have been run.
+2. **Mobile and responsive.** The responsive pass below is done and the screenshots looked at.
+3. **PostHog.** Every new page, flow, or control sends its events, documented and tested, with the privacy
+   page updated, or the PR says why none are needed.
+
+Say plainly in the PR anything that was not checked, such as Safari or a real phone.
+
+## Mobile first, always
+
+- Design for a phone first (375 x 812), then tablet (768) and desktop (1280 and up).
+- Before every UI pull request, screenshot every page and state you touched at 320, 375, 768, and 1280.
+- No sideways scroll (check it in the browser), tap targets at least 44 px, text readable without zooming.
+- A handful of related buttons stays on one line on a phone.
+- Check Safari as well as Chrome for video and clickable areas, or say it was not checked.
+- No decorative chips: anything shaped like a button or chip must do something.
+
+## Analytics is part of every feature
+
+- Plan the events with the feature and ship them in the same PR, through `lib/analytics.ts` only.
+- Say what question each event answers. Send allowlisted values only, never free text, the raw address
+  bar, or personal data.
+- Add the page path to `routes` for a new page.
+- Update `docs/deployment/analytics.md`, the privacy page when collection changes, and the tests.
+- After deploy, verify the events in PostHog project 774446.
+
 ## Git workflow
 
 - **Branch naming:** `YYYY.MM.DD/short-kebab-description`, dated the day the

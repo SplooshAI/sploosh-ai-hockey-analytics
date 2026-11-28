@@ -15,5 +15,5 @@ There is no separate public production address at this time.
 
 ## Analytics and error tracking
 
-None. No analytics service or error tracking runs in the app. If one is added, record the events here and
-what is never collected.
+PostHog page views, see [analytics](analytics.md) for the events and what is never collected. No error
+tracking.

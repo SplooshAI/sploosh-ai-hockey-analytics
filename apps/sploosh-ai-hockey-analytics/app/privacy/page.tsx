@@ -1,0 +1,39 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import { AnalyticsPreference } from '@/components/shared/analytics'
+import { SITE } from '@/lib/constants'
+
+export const metadata: Metadata = { title: `Privacy | ${SITE.name}` }
+
+export default function PrivacyPage() {
+  return (
+    <main className="mx-auto max-w-2xl p-4 sm:p-6 space-y-4 leading-relaxed [&_h2]:pt-4 [&_h2]:text-lg [&_h2]:font-semibold [&_ul]:list-disc [&_ul]:pl-5">
+      <Link href="/" className="inline-flex min-h-11 items-center underline">
+        Back to games
+      </Link>
+      <h1 className="text-2xl font-bold">Privacy</h1>
+      <p className="text-sm text-muted-foreground">Last updated 2026-11-28</p>
+
+      <h2>What we do not collect</h2>
+      <ul>
+        <li>There are no accounts, so no names, emails, or passwords.</li>
+        <li>We do not sell or share information about you with advertisers.</li>
+      </ul>
+
+      <h2>What stays on your device</h2>
+      <p>Your shot chart and timeline preferences, cached game data and images, and your analytics choice are saved in this browser.</p>
+
+      <h2>Analytics</h2>
+      <p>
+        On the live site, anonymous page views are on by default when analytics is configured. PostHog receives the page
+        path, whether you arrived at the plain address or a link to a game or date, whether the link set a time zone,
+        and a random ID kept in browser memory until you reload or close the page. We respect Do Not Track and use no
+        analytics cookies or session recordings. Your choice here is saved in this browser.
+      </p>
+      <AnalyticsPreference />
+
+      <h2>Game data</h2>
+      <p>Scores, play by play, images, and replays come from the NHL, and loading them contacts NHL servers.</p>
+    </main>
+  )
+}

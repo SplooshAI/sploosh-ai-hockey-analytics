@@ -8,6 +8,8 @@ services:
       args:
         GIT_HASH: ${GIT_HASH:-unknown}
         GIT_DATE: ${GIT_DATE:-unknown}
+        # PostHog write-only project token, empty turns analytics off
+        NEXT_PUBLIC_HOCKEY_POSTHOG_TOKEN: ${HOCKEY_POSTHOG_TOKEN:-}
     ports:
       - "3000:3000"
     environment:

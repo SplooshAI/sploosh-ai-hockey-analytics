@@ -21,6 +21,24 @@
       "click": "button:has(svg.lucide-menu)"
     },
     {
+      "name": "privacy-mobile",
+      "path": "/privacy",
+      "viewport": {
+        "width": 375,
+        "height": 1200
+      },
+      "waitFor": "body"
+    },
+    {
+      "name": "privacy-desktop",
+      "path": "/privacy",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "waitFor": "body"
+    },
+    {
       "name": "home",
       "path": "/",
       "viewport": {
