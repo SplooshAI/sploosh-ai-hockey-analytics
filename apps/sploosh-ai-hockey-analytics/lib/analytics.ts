@@ -263,8 +263,39 @@ export function captureSectionViewed(game: GameRef, section: Section) {
   capture('section_viewed', '/', { section, ...gameProperties(game, `Section: ${section}`) })
 }
 
+export function captureGameShared(game: GameRef, method: 'share_sheet' | 'copied') {
+  capture('game_shared', '/', { method, ...gameProperties(game, `Shared: ${method === 'copied' ? 'link copied' : 'share sheet'}`) })
+}
+
+const linkTargets: Record<string, 'nhl' | 'sploosh' | 'github'> = {
+  'www.nhl.com': 'nhl',
+  'www.sploosh.ai': 'sploosh',
+  'sploosh.ai': 'sploosh',
+  'github.com': 'github',
+}
+
+/** Reports a followed link by what it is, never its address. Unknown destinations send nothing. */
+export function captureLink(href: string, qrCode: boolean) {
+  let url: URL
+  try {
+    url = new URL(href)
+  } catch {
+    return
+  }
+  const target = linkTargets[url.hostname]
+  if (target) {
+    capture('outbound_link_opened', '/', { target, qr_code: qrCode, $screen_name: `Link: ${target}` })
+    return
+  }
+  // A share QR code opens this app, at a game or at its front page
+  if (!qrCode || url.hostname !== productionHost) return
+  const id = Number(url.searchParams.get('gameId'))
+  const kind = id ? 'game' : 'app'
+  capture('share_qr_opened', '/', { kind, ...(id ? { game_id: id } : {}), $screen_name: `Share QR: ${kind}${id ? ` #${id}` : ''}` })
+}
+
 function capture(
-  event: '$pageview' | 'game_viewed' | 'date_changed' | 'filter_changed' | 'section_viewed' | PlayEvent,
+  event: '$pageview' | 'game_viewed' | 'date_changed' | 'filter_changed' | 'section_viewed' | 'game_shared' | 'outbound_link_opened' | 'share_qr_opened' | PlayEvent,
   pathname: string,
   properties: Record<string, string | number | boolean>,
 ) {

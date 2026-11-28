@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { captureDateChanged, captureFilterChanged, captureSectionViewed, captureGameViewed, capturePageview, capturePlayEvent, entryKind, gameTitle, setAnalyticsEnabled } from './analytics'
+import { captureDateChanged, captureFilterChanged, captureGameShared, captureLink, captureSectionViewed, captureGameViewed, capturePageview, capturePlayEvent, entryKind, gameTitle, setAnalyticsEnabled } from './analytics'
 
 afterEach(() => {
   setAnalyticsEnabled(true)
@@ -190,5 +190,38 @@ describe('filter and section events', () => {
     const send = setup()
     captureSectionViewed(game, 'statistics')
     expect(JSON.parse(send.mock.calls[0][1].body).properties.$screen_name).toBe(`${base} - Section: statistics`)
+  })
+})
+
+describe('sharing and links', () => {
+  const events = (send: ReturnType<typeof setup>) => send.mock.calls.map((c) => JSON.parse(c[1].body))
+
+  it('sends how a game was shared', () => {
+    const send = setup()
+    captureGameShared(game, 'copied')
+    expect(events(send)[0]).toMatchObject({ event: 'game_shared', properties: { method: 'copied', $screen_name: `${base} - Shared: link copied` } })
+  })
+
+  it('names a link by what it is, never by its address', () => {
+    const send = setup()
+    captureLink('https://www.nhl.com/gamecenter/sea-vs-edm/1?x=private', false)
+    const [sent] = events(send)
+    expect(sent).toMatchObject({ event: 'outbound_link_opened', properties: { target: 'nhl', qr_code: false } })
+    expect(JSON.stringify(sent)).not.toContain('private')
+  })
+
+  it('tells a game share code from the app share code', () => {
+    const send = setup()
+    captureLink('https://hockey-preview.sploosh.ai/?gameId=2026020414', true)
+    captureLink('https://hockey-preview.sploosh.ai/', true)
+    expect(events(send).map((e) => e.properties.$screen_name)).toEqual(['Share QR: game #2026020414', 'Share QR: app'])
+  })
+
+  it('ignores other links', () => {
+    const send = setup()
+    captureLink('https://example.com/', false)
+    captureLink('https://hockey-preview.sploosh.ai/privacy', false)
+    captureLink('not a url', false)
+    expect(send).not.toHaveBeenCalled()
   })
 })

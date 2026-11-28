@@ -28,7 +28,7 @@ export default function PrivacyPage() {
         On the live site, anonymous page views and browsing events are on by default when analytics is configured.
         PostHog receives the page path, whether you arrived at the plain address or a link to a game or date, whether
         the link set a time zone, which games you open (teams, date, score and clock at that moment), which dates you
-        browse to, which sections of a game you view and which filters you change, which shot details and replays you open (with the team, player, time and score of that play) and whether a replay fails, and a random ID kept in browser memory until you reload or close the page. We respect Do Not Track
+        browse to, which sections of a game you view and which filters you change, whether you share a game, which share codes and outside links (NHL, Sploosh.AI, GitHub) you open, which shot details and replays you open (with the team, player, time and score of that play) and whether a replay fails, and a random ID kept in browser memory until you reload or close the page. We respect Do Not Track
         and use no analytics cookies or session recordings. Your choice here is saved in this browser.
       </p>
       <AnalyticsPreference />
