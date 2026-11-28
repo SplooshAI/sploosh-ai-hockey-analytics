@@ -20,10 +20,10 @@ beforeEach(() => {
 })
 afterEach(() => vi.unstubAllGlobals())
 
-function renderBar(status = '2nd Period - 13:38') {
+function renderBar(status = '2nd Period - 13:38', showSog = true) {
   const ref = createRef<HTMLDivElement>() as { current: HTMLDivElement | null }
   ref.current = document.createElement('div')
-  return render(<StickyScorebug targetRef={ref} away={{ abbrev: 'TOR', score: 2 }} home={{ abbrev: 'NYR', score: 1 }} status={status} />)
+  return render(<StickyScorebug targetRef={ref} away={{ abbrev: 'TOR', score: 2, sog: 21, record: '10-8-2' }} home={{ abbrev: 'NYR', score: 1, record: '12-6-1' }} status={status} showSog={showSog} />)
 }
 
 describe('StickyScorebug', () => {
@@ -38,7 +38,7 @@ describe('StickyScorebug', () => {
   it('shows score, period and clock once scrolled past, and hides again on the way back', () => {
     renderBar()
     scroll(false, -200)
-    expect(screen.getByRole('group').getAttribute('aria-label')).toBe('TOR 2, NYR 1, 2nd Period, 13:38 remaining')
+    expect(screen.getByRole('group').getAttribute('aria-label')).toBe('TOR 2 (21 SOG), NYR 1 (0 SOG), 2nd Period, 13:38 remaining')
     scroll(true, 0)
     expect(screen.queryByTestId('sticky-scorebug')).toBeNull()
   })
@@ -46,7 +46,15 @@ describe('StickyScorebug', () => {
   it('shows a status without a clock as it is', () => {
     renderBar('Final (OT)')
     scroll(false, -200)
-    expect(screen.getByRole('group').getAttribute('aria-label')).toBe('TOR 2, NYR 1, Final (OT)')
+    expect(screen.getByRole('group').getAttribute('aria-label')).toBe('TOR 2 (21 SOG), NYR 1 (0 SOG), Final (OT)')
+  })
+
+  it('shows records instead of shots before the game starts', () => {
+    renderBar('7:00 PM EST', false)
+    scroll(false, -200)
+    expect(screen.getByText('10-8-2')).toBeInTheDocument()
+    expect(screen.getByText('12-6-1')).toBeInTheDocument()
+    expect(screen.queryByText(/SOG/)).toBeNull()
   })
 
   it('stops observing when unmounted', () => {

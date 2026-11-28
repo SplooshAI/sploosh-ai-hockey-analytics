@@ -285,6 +285,7 @@ export const GameHeader: React.FC<GameHeaderProps> = ({ gameData, className = ''
         away={gameData.awayTeam}
         home={gameData.homeTeam}
         status={getGameStatus()}
+        showSog={['LIVE', 'CRIT', 'FINAL', 'OFF'].includes(gameData.gameState)}
       />
 
       {/* Special Event Name */}
