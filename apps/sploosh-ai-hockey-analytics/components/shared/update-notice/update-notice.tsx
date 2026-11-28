@@ -8,8 +8,9 @@ const CHECK_EVERY_MS = 10 * 60 * 1000
 
 /**
  * Tells an open tab that a newer version has been deployed. It asks when the tab comes back into
- * view and every ten minutes while it is visible, and never reloads on its own. It sits under the
- * replay window, so it waits while a replay is open.
+ * view, when its window regains focus (switching apps can leave a window visible), and every ten
+ * minutes while it is visible. It never reloads on its own. It sits under the replay window, so it
+ * waits while a replay is open.
  */
 export function UpdateNotice({ reload = () => window.location.reload() }: { reload?: () => void }) {
   const current = getVersionInfo().version
@@ -32,9 +33,11 @@ export function UpdateNotice({ reload = () => window.location.reload() }: { relo
   useEffect(() => {
     const timer = setInterval(check, CHECK_EVERY_MS)
     document.addEventListener('visibilitychange', check)
+    window.addEventListener('focus', check)
     return () => {
       clearInterval(timer)
       document.removeEventListener('visibilitychange', check)
+      window.removeEventListener('focus', check)
     }
   }, [check])
 
