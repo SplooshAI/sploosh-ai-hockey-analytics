@@ -343,6 +343,11 @@ export function captureViewLinkOpened(game: GameRef, surface: PlayRef['surface']
   capture('view_link_opened', '/', { surface, ...gameProperties(game, `Opened view link: ${surface}`) })
 }
 
+/** Only the kind of feedback, never its words or the sender */
+export function captureFeedbackSent(kind: 'bug' | 'feature' | 'feedback') {
+  capture('feedback_sent', '/', { kind, $screen_name: `Feedback sent: ${kind}` })
+}
+
 const linkTargets: Record<string, 'nhl' | 'sploosh' | 'github'> = {
   'www.nhl.com': 'nhl',
   'www.sploosh.ai': 'sploosh',
@@ -380,7 +385,7 @@ export function captureUpdateNotice(event: UpdateNoticeEvent, from: string, to: 
 }
 
 function capture(
-  event: UpdateNoticeEvent | '$pageview' | 'game_viewed' | 'date_changed' | 'filter_changed' | 'section_viewed' | 'game_shared' | 'view_shared' | 'view_link_opened' | 'shot_chart_exported' | 'shot_chart_export_previewed' | 'outbound_link_opened' | 'share_qr_opened' | PlayEvent,
+  event: UpdateNoticeEvent | '$pageview' | 'game_viewed' | 'date_changed' | 'filter_changed' | 'section_viewed' | 'game_shared' | 'feedback_sent' | 'view_shared' | 'view_link_opened' | 'shot_chart_exported' | 'shot_chart_export_previewed' | 'outbound_link_opened' | 'share_qr_opened' | PlayEvent,
   pathname: string,
   properties: Record<string, string | number | boolean>,
 ) {

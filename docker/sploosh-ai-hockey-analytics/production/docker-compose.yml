@@ -14,6 +14,10 @@ services:
       - "3000:3000"
     environment:
       - NODE_ENV=production
+      # Feedback email, see docs/deployment/feedback.md. Empty turns sending off
+      - POSTMARK_API_KEY=${HOCKEY_POSTMARK_TOKEN:-}
+      - FEEDBACK_FROM_ADDRESS=${HOCKEY_FEEDBACK_FROM:-}
+      - FEEDBACK_TO_ADDRESS=${HOCKEY_FEEDBACK_TO:-}
     restart: unless-stopped
     labels:
       ai.sploosh.application: "Next.js"

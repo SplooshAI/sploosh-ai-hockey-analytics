@@ -144,7 +144,7 @@ export async function GET(request: Request) {
         {liveMock && <div style={{ display: 'flex', justifyContent: 'center', fontSize: 16, letterSpacing: 2, marginBottom: 10 }}>LIVE MOCK</div>}
         <div style={{ display: 'flex', alignItems: 'center', gap: 36, flexGrow: eventLabel ? 1 : 0, padding: eventLabel ? '24px 54px' : 0 }}>
           <div style={{ display: 'flex', flexDirection: 'column', width: sideArt ? 456 : 720, margin: sideArt ? 0 : '0 auto', flexShrink: 0, borderRadius: 58, overflow: 'hidden', border: eventLabel ? '2px solid #c9d1db' : '2px solid #ffffff55' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', background: splitScorebugBackground(palette.away, palette.home, 105) }}>
+            <div style={{ display: 'flex', flexDirection: 'column', background: splitScorebugBackground(palette.away, palette.home) }}>
               <div style={{ display: 'flex', padding: '26px 18px 0' }}>
                 {teams.map((team, index) => (
                   <div key={team.id} style={{ display: 'flex', justifyContent: 'center', width: '50%', flexDirection: index === 0 ? 'row' : 'row-reverse', gap: 12 }}>
@@ -162,7 +162,7 @@ export async function GET(request: Request) {
                 ))}
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, padding: '17px 12px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, border: '1px solid #ffffff88', borderRadius: 8, backgroundColor: '#000b', padding: '6px 15px', fontSize: 23, fontWeight: 700, textTransform: 'uppercase', color: live ? (game.clock?.inIntermission ? '#fca5a5' : '#86efac') : '#fff' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, border: '1px solid #ffffff88', borderRadius: 8, backgroundColor: '#0b1220', padding: '6px 15px', fontSize: 23, fontWeight: 700, textTransform: 'uppercase', color: live ? (game.clock?.inIntermission ? '#fca5a5' : '#86efac') : '#fff' }}>
                   {live && !game.clock?.inIntermission && <div style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: '#4ade80' }} />}
                   {getShareGameStatus(game)}
                 </div>

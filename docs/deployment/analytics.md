@@ -36,6 +36,7 @@ links, Device details.
 | `play_link_opened` | A shared play link shows its play | `replay`, the same fields as `shot_detail_opened` | Do shared plays bring people in? |
 | `view_shared` | A Share view button succeeds | `surface` (`shot_chart`, `timeline`), `method`, game fields | Do people share filtered views? |
 | `view_link_opened` | A shared view applies its filters | `surface`, game fields | Do shared views bring people in? |
+| `feedback_sent` | The feedback form is accepted | `kind` (`bug`, `feature`, `feedback`), never the words | Is the form used, and for what? |
 | `replay_opened` | A replay is launched | the same, `surface` is `shot_chart` or `timeline` | Which replays get watched, and from where? |
 | `replay_failed` | The player reports the video cannot play | the same | Which replays are broken? |
 | `filter_changed` | A shot chart or timeline filter changes | `surface`, `filter` (`team`, `period`, `result`, `event_type`), `value`, `enabled`, game fields | Which filters get used? |
