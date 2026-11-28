@@ -11,6 +11,7 @@ import { getScores, getGameCenter } from '@/lib/api/nhl-edge'
 import { useDebounce } from '@/hooks/use-debounce'
 import { GamesListSkeleton } from './games-list-skeleton'
 import { shouldEnableAutoRefresh } from '@/lib/utils/game-state'
+import { keepGameDetails } from '@/lib/utils/keep-game-details'
 
 interface GamesListProps {
     date: Date
@@ -62,15 +63,12 @@ export function GamesList({ date, onGameSelect, onClose, onRefresh, onLoadingCha
                                 return { ...game, ...gameCenterData }
                             } catch (error) {
                                 console.error(`Failed to fetch game center data for game ${game.id}:`, error)
-                                return game
+                                return keepGameDetails(game, existingGame)
                             }
                         }
 
-                        // Otherwise, merge new scores data with existing special event data
-                        return {
-                            ...game,
-                            specialEvent: existingGame?.specialEvent
-                        }
+                        // Otherwise, merge new scores data with what only the first load fetched
+                        return keepGameDetails(game, existingGame)
                     })
                 )
                 setGames(enrichedGames)

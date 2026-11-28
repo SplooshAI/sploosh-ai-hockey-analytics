@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { captureDateChanged, captureFilterChanged, captureGameShared, captureShotChartExported, captureShotChartPreviewed, captureLink, captureUpdateNotice, captureSectionViewed, captureGameViewed, capturePageview, captureFeedbackSent, captureViewShared, captureViewLinkOpened, setCategoryEnabled, capturePlayEvent, entryKind, gameTitle, setAnalyticsEnabled } from './analytics'
+import { captureDateChanged, captureFilterChanged, captureGameShared, captureShotChartExported, captureShotChartPreviewed, captureLink, captureUpdateNotice, captureSectionViewed, captureGameViewed, capturePageview, captureUpdatesOpened, captureFeedbackSent, captureViewShared, captureViewLinkOpened, setCategoryEnabled, capturePlayEvent, entryKind, gameTitle, setAnalyticsEnabled } from './analytics'
 
 afterEach(() => {
   setAnalyticsEnabled(true)
@@ -235,6 +235,12 @@ describe('sharing and links', () => {
     const send = setup()
     captureFeedbackSent('bug')
     expect(events(send)[0]).toMatchObject({ event: 'feedback_sent', properties: { kind: 'bug' } })
+  })
+
+  it('counts the updates signup by where it was opened', () => {
+    const send = setup()
+    captureUpdatesOpened('footer')
+    expect(events(send)[0]).toMatchObject({ event: 'updates_opened', properties: { place: 'footer' } })
   })
 
   it('says how a play was shared', () => {

@@ -17,7 +17,7 @@ export default function PrivacyPage() {
 
       <h2>What we do not collect</h2>
       <ul>
-        <li>There are no accounts, so no names or passwords. An email address reaches us only if you give one with feedback.</li>
+        <li>There are no accounts, so no names or passwords. An email address reaches us only if you give one with feedback or sign up for updates.</li>
         <li>We do not sell or share information about you with advertisers.</li>
       </ul>
 
@@ -42,6 +42,13 @@ export default function PrivacyPage() {
         The feedback form emails us what you write, your email address if you give one, and, if you leave the box ticked,
         the page you were on, the app version, and your device type. It is sent through Postmark and used only to answer
         you and improve the app. It is not part of analytics, which records just that a message of that kind was sent.
+      </p>
+
+      <h2>Email updates</h2>
+      <p>
+        If you choose <strong>Keep me posted on updates and surprises</strong>, your name and email address go to Flodesk, the email service we
+        use, and are used only to send you news about this app. This app never sees or stores them. Flodesk&apos;s script and
+        form load only when you press that button. Unsubscribe from any email, any time.
       </p>
 
       <h2>Game data</h2>

@@ -58,3 +58,8 @@ A shared play previews with its own social card and headline.
 
 Done 2026-11-28: **Report a bug or send feedback** under the gear emails the message through Postmark. See
 [feedback](../deployment/feedback.md).
+
+## 10. Updates signup ✅
+
+Done 2026-11-28: **Keep me posted on updates and surprises** opens a Flodesk form, with a thank-you page at `/thanks`. See
+[Flodesk](../deployment/flodesk.md).
