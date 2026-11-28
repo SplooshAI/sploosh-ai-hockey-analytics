@@ -4,10 +4,10 @@
  * Bug: Goalie pulled situations were incorrectly showing as PPG/SHG
  * Fix: Check goalie status (positions 0 and 3 in situation code) before displaying badges
  * 
- * This test verifies that goals scored when ANY goalie is pulled display ENG badges instead of PPG/SHG
+ * This test verifies that goals scored when ANY goalie is pulled display those tags instead of Power play or Shorthanded
  * This includes:
- * - Empty net goals (opposing goalie pulled) - Shows "ENG" with cyan badge (icing on the cake)
- * - Goals scored with +1 skater - Shows "ENG (TEAM +1 skater)" with green badge (successful risky play)
+ * - Empty net goals (opposing goalie pulled) - Shows "Empty net" with cyan badge (icing on the cake)
+ * - Goals scored with +1 skater - Shows "Extra attacker" with green badge (successful risky play)
  */
 
 import { describe, it, expect, vi } from 'vitest'
@@ -26,7 +26,7 @@ describe('GameTimeline - Goalie Pulled', () => {
     rosterSpots: []
   }
 
-  it('should show cyan ENG badge for empty net goal (opposing goalie pulled)', () => {
+  it('should show cyan Empty net badge for empty net goal (opposing goalie pulled)', () => {
     const gameData = {
       ...baseGameData,
       plays: [{
@@ -47,15 +47,15 @@ describe('GameTimeline - Goalie Pulled', () => {
 
     const { container } = render(<GameTimeline gameData={gameData} />)
     
-    // Should show ENG badge for empty net goal with cyan background
-    expect(screen.getByText('ENG')).toBeInTheDocument()
+    // Should show Empty net badge for empty net goal with cyan background
+    expect(screen.getByText('Empty net')).toBeInTheDocument()
     const badge = container.querySelector('.bg-cyan-600')
     expect(badge).toBeInTheDocument()
-    // Should NOT show PPG badge
-    expect(screen.queryByText('PPG')).toBeNull()
+    // Should NOT show Power play badge
+    expect(screen.queryByText('Power play')).toBeNull()
   })
 
-  it('should show green ENG badge when own goalie is pulled (extra attacker)', () => {
+  it('should show green Extra attacker badge when own goalie is pulled (extra attacker)', () => {
     const gameData = {
       ...baseGameData,
       plays: [{
@@ -76,16 +76,16 @@ describe('GameTimeline - Goalie Pulled', () => {
 
     const { container } = render(<GameTimeline gameData={gameData} />)
     
-    // Should show ENG badge with team abbreviation and green background for goal with +1 skater
-    expect(screen.getByText(/ENG/)).toBeInTheDocument()
-    expect(screen.getByText(/TOR \+1 skater/)).toBeInTheDocument()
+    // Should show Empty net badge with team abbreviation and green background for goal with +1 skater
+    expect(screen.getByText('Extra attacker')).toBeInTheDocument()
+    expect(screen.getByText('Goal · TOR')).toBeInTheDocument()
     const badge = container.querySelector('.bg-green-600')
     expect(badge).toBeInTheDocument()
-    // Should NOT show PPG badge even though 6v4
-    expect(screen.queryByText('PPG')).toBeNull()
+    // Should NOT show Power play badge even though 6v4
+    expect(screen.queryByText('Power play')).toBeNull()
   })
 
-  it('should show PPG badge for legitimate power play goal (both goalies in)', () => {
+  it('should show Power play badge for legitimate power play goal (both goalies in)', () => {
     const gameData = {
       ...baseGameData,
       plays: [{
@@ -106,7 +106,7 @@ describe('GameTimeline - Goalie Pulled', () => {
 
     render(<GameTimeline gameData={gameData} />)
     
-    // Legitimate power play should show PPG badge
-    expect(screen.getByText('PPG')).toBeInTheDocument()
+    // Legitimate power play should show Power play badge
+    expect(screen.getByText('Power play')).toBeInTheDocument()
   })
 })
