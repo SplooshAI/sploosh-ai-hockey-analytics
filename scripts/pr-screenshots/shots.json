@@ -63,6 +63,15 @@
         "height": 720
       },
       "waitFor": "img"
+    },
+    {
+      "name": "share-play",
+      "path": "/api/share-image?gameId=2026020414&event=179",
+      "viewport": {
+        "width": 1200,
+        "height": 630
+      },
+      "waitFor": "img"
     }
   ]
 }

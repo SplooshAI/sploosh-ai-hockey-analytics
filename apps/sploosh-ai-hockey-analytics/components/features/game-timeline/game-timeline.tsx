@@ -5,6 +5,7 @@ import { Clock, AlertTriangle, Play, Target, Shield, XCircle, Circle, Users, Zap
 import { formatPeriodLabel } from '@/lib/utils/formatters'
 import { goalTags, rinkSpot, runningScores } from '@/lib/utils/event-view'
 import { MiniRink } from './mini-rink'
+import { describeEvent, EVENT_NAMES, getPlayerName, sentence } from '@/lib/utils/describe-play'
 import { EventScorebug } from './event-scorebug'
 import { excludeShootoutAttempts } from '@/lib/utils/shootout'
 import Image from 'next/image'
@@ -34,12 +35,6 @@ interface TimelineEvent {
   periodType?: string
   homeTeamDefendingSide?: string
   details: Record<string, any>  
-}
-
-function getPlayerName(playerId: number, rosterSpots: any[]): string {  
-  const player = rosterSpots.find((spot: any) => spot.playerId === playerId)  
-  if (!player) return 'Unknown'
-  return `${player.firstName?.default || ''} ${player.lastName?.default || ''}`.trim()
 }
 
 function parseTimelineEvents(gameData: any): TimelineEvent[] {  
@@ -118,19 +113,6 @@ function getEventTypeConfig(type: string): { icon: React.ReactNode; color: strin
   }
 }
 
-const EVENT_NAMES: Record<string, string> = {
-  goal: 'Goal',
-  penalty: 'Penalty',
-  'shot-on-goal': 'Shot on goal',
-  'missed-shot': 'Missed shot',
-  'blocked-shot': 'Blocked shot',
-  hit: 'Hit',
-  faceoff: 'Faceoff',
-  takeaway: 'Takeaway',
-  giveaway: 'Giveaway',
-  stoppage: 'Stoppage',
-}
-
 const ACCENTS: Record<string, string> = {
   goal: 'border-l-red-600',
   penalty: 'border-l-yellow-500',
@@ -140,47 +122,6 @@ const ACCENTS: Record<string, string> = {
   faceoff: 'border-l-cyan-500',
   takeaway: 'border-l-green-500',
   giveaway: 'border-l-pink-500',
-}
-
-const sentence = (value: string) => value.charAt(0).toUpperCase() + value.slice(1).replace(/-/g, ' ')
-
-/** The headline player and the supporting lines for each kind of play */
-function describeEvent(event: TimelineEvent, rosterSpots: any[]): { title: string; lines: string[] } {
-  const d = event.details
-  const name = (id?: number) => (id ? getPlayerName(id, rosterSpots) : 'Unknown')
-  const line = (label: string, id?: number) => (id ? `${label} ${getPlayerName(id, rosterSpots)}` : '')
-  const shot = d.shotType ? `${sentence(d.shotType)} shot` : ''
-  const lines = (...values: string[]) => values.filter(Boolean)
-
-  switch (event.type) {
-    case 'goal': {
-      const assists = [d.assist1PlayerId, d.assist2PlayerId].filter(Boolean).map(name)
-      const total = d.scoringPlayerTotal ? ` (${d.scoringPlayerTotal})` : ''
-      return {
-        title: `${name(d.scoringPlayerId)}${total}`,
-        lines: lines(assists.length ? `Assists: ${assists.join(', ')}` : 'Unassisted', shot),
-      }
-    }
-    case 'penalty':
-      return {
-        title: name(d.committedByPlayerId),
-        lines: lines(d.descKey ? sentence(d.descKey) : 'Unknown', line('Drawn by', d.drawnByPlayerId)),
-      }
-    case 'shot-on-goal':
-    case 'missed-shot':
-      return { title: name(d.shootingPlayerId), lines: lines(shot) }
-    case 'blocked-shot':
-      return { title: name(d.blockingPlayerId), lines: lines(line('Blocked a shot by', d.shootingPlayerId)) }
-    case 'hit':
-      return { title: name(d.hittingPlayerId), lines: lines(line('Hit on', d.hitteePlayerId)) }
-    case 'faceoff':
-      return { title: name(d.winningPlayerId), lines: lines(line('Won against', d.losingPlayerId)) }
-    default:
-      return {
-        title: event.playerId ? name(event.playerId) : '',
-        lines: lines(d.reason ? sentence(d.reason) : ''),
-      }
-  }
 }
 
 function EventCard({ event, score, gameData, rosterSpots, onReplay, linked, dimmed, onShowAll }: {
