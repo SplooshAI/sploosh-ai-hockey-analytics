@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { captureDateChanged, captureFilterChanged, captureGameShared, captureLink, captureUpdateNotice, captureSectionViewed, captureGameViewed, capturePageview, capturePlayEvent, entryKind, gameTitle, setAnalyticsEnabled } from './analytics'
+import { captureDateChanged, captureFilterChanged, captureGameShared, captureShotChartExported, captureShotChartPreviewed, captureLink, captureUpdateNotice, captureSectionViewed, captureGameViewed, capturePageview, capturePlayEvent, entryKind, gameTitle, setAnalyticsEnabled } from './analytics'
 
 afterEach(() => {
   setAnalyticsEnabled(true)
@@ -196,6 +196,18 @@ describe('filter and section events', () => {
 
 describe('sharing and links', () => {
   const events = (send: ReturnType<typeof setup>) => send.mock.calls.map((c) => JSON.parse(c[1].body))
+
+  it('reports the export preview, then the format and scorebug saved', () => {
+    const send = setup()
+    const view = { team: 'all', period: '2', shots: 'goal' }
+    captureShotChartPreviewed(game, view)
+    captureShotChartExported(game, { ...view, format: 'png', scorebug: 'large', legend: true, stats: false })
+    expect(events(send)[0]).toMatchObject({ event: 'shot_chart_export_previewed', properties: view })
+    expect(events(send)[1]).toMatchObject({
+      event: 'shot_chart_exported',
+      properties: { ...view, format: 'png', scorebug: 'large', legend: true, stats: false, $screen_name: `${base} - Exported shot chart: PNG, large scorebug` },
+    })
+  })
 
   it('sends how a game was shared', () => {
     const send = setup()

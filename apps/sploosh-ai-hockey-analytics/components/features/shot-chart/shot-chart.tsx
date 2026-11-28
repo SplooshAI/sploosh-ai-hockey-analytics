@@ -20,9 +20,13 @@ import { SHOT_CHART_MARKINGS_OPACITY } from '@/components/features/hockey-rink/n
 export { SHOT_CHART_MARKINGS_OPACITY } from '@/components/features/hockey-rink/nhl-edge-hockey-rink/rink-markings'
 import { ShotTooltip } from './shot-tooltip'
 import { VideoOverlay } from './video-overlay'
-import { captureFilterChanged, capturePlayEvent, type FilterChange, type PlayRef } from '@/lib/analytics'
+import { scorebugColors } from '@/components/features/game-header/scorebug'
+import { getShareGameStatus } from '@/lib/game-share-card'
+import { buildShotChartSvg, exportFileName, type ExportOptions } from '@/lib/shot-chart-export'
+import { captureFilterChanged, capturePlayEvent, captureShotChartExported, captureShotChartPreviewed, type FilterChange, type PlayRef } from '@/lib/analytics'
 import { useSectionView } from '@/components/shared/analytics'
-import { ShotStatistics } from './shot-statistics'
+import { ShotChartExportDialog } from './shot-chart-export-dialog'
+import { ShotStatistics, teamShotStats } from './shot-statistics'
 import { ShotChartOverlay } from './shot-chart-overlay'
 import {
   parseShotsFromEdge,
@@ -318,6 +322,55 @@ export const ShotChart: React.FC<ShotChartProps> = ({
     return Array.from(periodSet).sort((a, b) => a - b)
   }, [allShots])
 
+  const chartRef = React.useRef<HTMLDivElement>(null)
+  const [exportOpen, setExportOpen] = useState(false)
+  const closeExport = React.useCallback(() => setExportOpen(false), [])
+
+  // What is on the chart, as fixed values for analytics
+  const exportView = () => ({
+    team: [gameData.awayTeam, gameData.homeTeam].find((t) => t?.id === selectedTeam)?.abbrev ?? 'all',
+    period: selectedPeriod ? String(selectedPeriod) : 'all',
+    shots: [...new Set(selectedResults)].sort().join(',') || 'none',
+  })
+
+  const buildExport = ({ size, legend, stats }: ExportOptions) => {
+    const [rink, overlay] = Array.from(chartRef.current?.querySelectorAll<SVGSVGElement>(':scope > svg') ?? [])
+    if (!rink || !overlay) return null
+    const away = gameData.awayTeam?.abbrev ?? 'Away'
+    const home = gameData.homeTeam?.abbrev ?? 'Home'
+    const started = ['LIVE', 'CRIT', 'FINAL', 'OFF'].includes(gameData.gameState)
+    const [period, clock] = (started ? getShareGameStatus(gameData) : 'Scheduled').split(' - ')
+    const colors = scorebugColors(away, home)
+    const side = (info: any, abbrev: string, fill: string) => ({
+      abbrev,
+      color: fill,
+      score: info?.score ?? 0,
+      note: started ? `${info?.sog ?? 0} SOG` : info?.record,
+      logo: info?.logo || info?.darkLogo,
+    })
+    return buildShotChartSvg(rink, overlay, {
+      away: side(gameData.awayTeam, away, colors.away),
+      home: side(gameData.homeTeam, home, colors.home),
+      period,
+      clock,
+    }, size, {
+      legend: legend
+        ? [gameData.awayTeam, gameData.homeTeam].map((team) => ({
+            abbrev: team?.abbrev ?? '',
+            color: getTeamColorWithContrast(gameData.homeTeam?.id, gameData.awayTeam?.id, team?.id),
+          }))
+        : undefined,
+      // The same shots and counts as the cards on the page
+      stats: stats
+        ? [gameData.awayTeam, gameData.homeTeam].map((team, index) => ({
+            ...teamShotStats(shotsForStats, team, hasActiveFilters),
+            name: index ? homeTeamName : awayTeamName,
+            logo: team?.logo || team?.darkLogo,
+          }))
+        : undefined,
+    })
+  }
+
   return (
     <div ref={sectionRef} className={`flex flex-col gap-4 ${className}`}>
       {/* Filters and Legend */}
@@ -563,7 +616,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({
 
       {/* Shot Chart Visualization */}
       <div className="relative w-full">
-        <div className="relative w-full">
+        <div ref={chartRef} className="relative w-full">
           <NHLEdgeHockeyRink
             centerIceLogo={showCenterLogo ? centerIceLogo : undefined}
             centerIceLogoHeight={358}
@@ -633,6 +686,30 @@ export const ShotChart: React.FC<ShotChartProps> = ({
           </svg>
         </div>
         
+        <div className="mt-2 flex justify-end">
+          <button
+            type="button"
+            onClick={() => {
+              setHoveredShot(null)
+              setExportOpen(true)
+              captureShotChartPreviewed(gameData, exportView())
+            }}
+            className="min-h-[44px] px-4 text-sm font-medium rounded-md border border-border hover:bg-muted transition-colors"
+          >
+            Export shot chart
+          </button>
+        </div>
+        {exportOpen && (
+          <ShotChartExportDialog
+            build={buildExport}
+            fileName={(format) => exportFileName(gameData.gameDate, gameData.awayTeam?.abbrev ?? 'Away', gameData.homeTeam?.abbrev ?? 'Home', format)}
+            onExported={(format, { size, legend, stats }) =>
+              captureShotChartExported(gameData, { format, scorebug: size, legend, stats, ...exportView() })
+            }
+            onClose={closeExport}
+          />
+        )}
+
         {/* Render tooltip outside SVG */}
         {hoveredShot && (
           <ShotTooltip

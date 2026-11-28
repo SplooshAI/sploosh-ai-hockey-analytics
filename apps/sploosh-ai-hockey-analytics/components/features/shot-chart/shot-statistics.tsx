@@ -25,6 +25,12 @@ function calculateStats(shots: ShotEvent[]): ShotChartStats {
   }
 }
 
+/** One team's card. The official shots on goal count is used when nothing is filtered out */
+export function teamShotStats(shots: ShotEvent[], team: { id?: number; sog?: number } | undefined, hasActiveFilters: boolean) {
+  const calculated = calculateStats(filterShotsByTeam(shots, team?.id))
+  return { ...calculated, shotsOnGoal: !hasActiveFilters && team?.sog !== undefined ? team.sog : calculated.shotsOnGoal }
+}
+
 interface ShotStatisticsProps {
   gameData: any
   shotsForStats: ShotEvent[]
@@ -36,27 +42,14 @@ export function ShotStatistics({ gameData, shotsForStats, hasActiveFilters, clas
   const awayTeamName = gameData.awayTeam ? formatTeamFullName(gameData.awayTeam) : 'Away'
   const homeTeamName = gameData.homeTeam ? formatTeamFullName(gameData.homeTeam) : 'Home'
 
-  const awayStats = React.useMemo(() => {
-    const calculated = calculateStats(filterShotsByTeam(shotsForStats, gameData.awayTeam?.id))
-    // Use official SOG from API only when no filters are applied, otherwise use calculated value
-    return {
-      ...calculated,
-      shotsOnGoal: !hasActiveFilters && gameData.awayTeam?.sog !== undefined 
-        ? gameData.awayTeam.sog 
-        : calculated.shotsOnGoal
-    }
-  }, [shotsForStats, gameData.awayTeam, hasActiveFilters])
-
-  const homeStats = React.useMemo(() => {
-    const calculated = calculateStats(filterShotsByTeam(shotsForStats, gameData.homeTeam?.id))
-    // Use official SOG from API only when no filters are applied, otherwise use calculated value
-    return {
-      ...calculated,
-      shotsOnGoal: !hasActiveFilters && gameData.homeTeam?.sog !== undefined 
-        ? gameData.homeTeam.sog 
-        : calculated.shotsOnGoal
-    }
-  }, [shotsForStats, gameData.homeTeam, hasActiveFilters])
+  const awayStats = React.useMemo(
+    () => teamShotStats(shotsForStats, gameData.awayTeam, hasActiveFilters),
+    [shotsForStats, gameData.awayTeam, hasActiveFilters],
+  )
+  const homeStats = React.useMemo(
+    () => teamShotStats(shotsForStats, gameData.homeTeam, hasActiveFilters),
+    [shotsForStats, gameData.homeTeam, hasActiveFilters],
+  )
 
   return (
     <div className={className}>

@@ -29,6 +29,8 @@ with `?analytics=off`, and Do Not Track is respected. The visit ID lives in memo
 | `filter_changed` | A shot chart or timeline filter changes | `surface`, `filter` (`team`, `period`, `result`, `event_type`), `value`, `enabled`, game fields | Which filters get used? |
 | `section_viewed` | A section stays on screen for a second, once per game per visit | `section` (`header`, `shot_chart`, `statistics`, `timeline`), game fields | How far down a game do people get? |
 | `game_shared` | The Share button succeeds | `method` (`share_sheet`, `copied`), game fields | Do people share games, and how? |
+| `shot_chart_export_previewed` | The shot chart export preview opens | `team`, `period`, `shots` (filters on the chart), game fields | Do people find the export, and leave without saving? |
+| `shot_chart_exported` | A shot chart file is saved | `format` (`svg`, `png`, `jpg`), `scorebug` (`small`, `large`), `legend`, `stats` (included or not), `team`, `period`, `shots`, game fields | Which format, scorebug, and view do people save? |
 | `share_qr_opened` | A share QR code is tapped or clicked, scans with another device are not seen | `kind` (`game`, `app`), `game_id` | Are the share codes used? |
 | `outbound_link_opened` | A link to NHL, Sploosh.AI, or GitHub is followed | `target` (`nhl`, `sploosh`, `github`), `qr_code` | Where do people go next? |
 | `update_notice_shown`, `update_notice_refreshed`, `update_notice_dismissed` | The new version bar appears, or a button on it is used | `from_version`, `to_version`, `$screen_name` | Do open tabs get refreshed? |
