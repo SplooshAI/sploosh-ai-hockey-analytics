@@ -2,9 +2,10 @@
 
 **Written:** 2026-11-25, carried over from items 5 to 7 of the `sploosh-ai-web` roadmap.
 
-## 1. Analytics ✅
+## 1. Analytics
 
-Decided 2026-11-25: no analytics for the time being. None is installed.
+Decided 2026-11-28, replacing the 2026-11-25 decision to have none: PostHog, in the series listed in
+[analytics](../deployment/analytics.md).
 
 ## 2. VM disk
 

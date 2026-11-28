@@ -38,6 +38,9 @@ jobs:
           printf 'HOCKEY_VM_IP=%s\nHOCKEY_PUBLIC_HOSTNAME=hockey-preview.sploosh.ai\n' "$HOCKEY_VM_IP" > .env.deploy
 
       - name: Deploy the app to the Oracle VM
+        env:
+          # An environment variable, not a secret: the token ships in the browser bundle
+          HOCKEY_POSTHOG_TOKEN: ${{ vars.HOCKEY_POSTHOG_TOKEN }}
         run: ./scripts/deploy/deploy-to-oracle.sh up app
 
       - name: Verify the public site

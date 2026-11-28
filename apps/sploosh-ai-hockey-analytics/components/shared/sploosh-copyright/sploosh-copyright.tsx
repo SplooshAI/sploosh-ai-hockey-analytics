@@ -1,5 +1,7 @@
 'use client'
 
+import Link from 'next/link'
+
 /**
  * SplooshCopyright - Displays Sploosh.AI copyright and platform information
  * 
@@ -80,6 +82,9 @@ export function SplooshCopyright({ variant = 'footer' }: SplooshCopyrightProps) 
           <p>
             Advanced hockey analytics and visualization platform
           </p>
+          <Link href="/privacy" className="inline-flex min-h-11 items-center underline hover:text-primary transition-colors">
+            Privacy
+          </Link>
         </div>
       </div>
     </div>

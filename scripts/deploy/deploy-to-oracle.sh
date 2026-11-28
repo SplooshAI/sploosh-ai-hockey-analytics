@@ -24,7 +24,7 @@
 # service (optional):  app | tunnel   — default is both.
 #
 # Settings come from .env.deploy (see .env.deploy.example):
-#   HOCKEY_VM_IP, HOCKEY_PUBLIC_HOSTNAME, TUNNEL_TOKEN
+#   HOCKEY_VM_IP, HOCKEY_PUBLIC_HOSTNAME, TUNNEL_TOKEN, HOCKEY_POSTHOG_TOKEN
 #
 # When that file has no TUNNEL_TOKEN (the GitHub Actions deploy, which keeps the tunnel
 # token out of GitHub), it is not copied to the VM, so the VM keeps its own .env.deploy
@@ -107,7 +107,11 @@ case "$CMD" in
     echo "==> Building and starting ${SERVICE_ARG:-app + tunnel} at ${GIT_HASH:0:7}"
     # Always detached. An attached `docker compose up` over SSH stops every
     # container the moment the session's stdin closes (found on the CIP deploy).
-    remote "GIT_HASH=$GIT_HASH GIT_DATE=$GIT_DATE $COMPOSE up -d --build $SERVICES"
+    # The PostHog token is public and optional. Only a plain token is passed through, and an
+    # unset one leaves whatever the VM's own settings file says.
+    POSTHOG="${HOCKEY_POSTHOG_TOKEN:-$(env_get HOCKEY_POSTHOG_TOKEN)}"
+    [[ "$POSTHOG" =~ ^[A-Za-z0-9_]*$ ]] || { echo "HOCKEY_POSTHOG_TOKEN has unexpected characters." >&2; exit 1; }
+    remote "GIT_HASH=$GIT_HASH GIT_DATE=$GIT_DATE ${POSTHOG:+HOCKEY_POSTHOG_TOKEN=$POSTHOG} $COMPOSE up -d --build $SERVICES"
     # Every build leaves old layers and untagged images behind (about 1.5 GB a
     # deploy) on a disk shared with another project. Drop the untagged images
     # and keep only a 500 MB build cache so the next build stays fast. Never

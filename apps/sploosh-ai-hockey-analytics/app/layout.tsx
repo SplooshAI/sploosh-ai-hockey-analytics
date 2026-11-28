@@ -3,6 +3,8 @@ import { Inter } from "next/font/google"
 import "./globals.css"
 import { SITE } from "@/lib/constants"
 import { ErrorBoundary } from "@/components/shared/error"
+import { AnalyticsPageview } from "@/components/shared/analytics"
+import { Suspense } from "react"
 
 const inter = Inter({ subsets: ["latin"] })
 
@@ -33,6 +35,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={inter.className}>
+        <Suspense fallback={null}>
+          <AnalyticsPageview />
+        </Suspense>
         <ErrorBoundary>
           {children}
         </ErrorBoundary>
