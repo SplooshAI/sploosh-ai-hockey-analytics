@@ -60,6 +60,7 @@ const GoalMarker: React.FC<{
     <g>
       {/* Invisible larger touch target for mobile - 60 SVG units (≈44px on screen) */}
       <circle
+        data-export="skip"
         cx={cx}
         cy={cy}
         r={60}
@@ -140,6 +141,7 @@ const ShotMarker: React.FC<{
     <g>
       {/* Invisible larger touch target for mobile - 60 SVG units (≈44px on screen) */}
       <circle
+        data-export="skip"
         cx={cx}
         cy={cy}
         r={60}
@@ -205,6 +207,7 @@ const MissedShotMarker: React.FC<{
     <g>
       {/* Invisible larger touch target for mobile - 60 SVG units (≈44px on screen) */}
       <circle
+        data-export="skip"
         cx={cx}
         cy={cy}
         r={60}
@@ -368,6 +371,7 @@ export const ShotChartOverlay: React.FC<ShotChartOverlayProps> = ({
             <g key={`shot-${shot.eventId}-${idx}`}>
               {/* Large semi-transparent background circle */}
               <circle
+                data-export="skip"
                 cx={cx}
                 cy={cy}
                 r={80}
@@ -376,6 +380,7 @@ export const ShotChartOverlay: React.FC<ShotChartOverlayProps> = ({
               />
               {/* Bright outer ring */}
               <circle
+                data-export="skip"
                 cx={cx}
                 cy={cy}
                 r={75}
@@ -399,6 +404,7 @@ export const ShotChartOverlay: React.FC<ShotChartOverlayProps> = ({
               </circle>
               {/* Solid inner ring */}
               <circle
+                data-export="skip"
                 cx={cx}
                 cy={cy}
                 r={70}

@@ -268,6 +268,24 @@ export function captureGameShared(game: GameRef, method: 'share_sheet' | 'copied
   capture('game_shared', '/', { method, ...gameProperties(game, `Shared: ${method === 'copied' ? 'link copied' : 'share sheet'}`) })
 }
 
+/** The chart's filters at export time: a team abbreviation, a period number, and feed codes */
+export interface ChartView {
+  team: string
+  period: string
+  shots: string
+}
+
+export function captureShotChartPreviewed(game: GameRef, view: ChartView) {
+  capture('shot_chart_export_previewed', '/', { ...view, ...gameProperties(game, 'Shot chart export preview') })
+}
+
+export function captureShotChartExported(game: GameRef, choice: ChartView & { format: 'svg' | 'png' | 'jpg'; scorebug: 'small' | 'large'; legend: boolean; stats: boolean }) {
+  capture('shot_chart_exported', '/', {
+    ...choice,
+    ...gameProperties(game, `Exported shot chart: ${choice.format.toUpperCase()}, ${choice.scorebug} scorebug`),
+  })
+}
+
 const linkTargets: Record<string, 'nhl' | 'sploosh' | 'github'> = {
   'www.nhl.com': 'nhl',
   'www.sploosh.ai': 'sploosh',
@@ -305,7 +323,7 @@ export function captureUpdateNotice(event: UpdateNoticeEvent, from: string, to: 
 }
 
 function capture(
-  event: UpdateNoticeEvent | '$pageview' | 'game_viewed' | 'date_changed' | 'filter_changed' | 'section_viewed' | 'game_shared' | 'outbound_link_opened' | 'share_qr_opened' | PlayEvent,
+  event: UpdateNoticeEvent | '$pageview' | 'game_viewed' | 'date_changed' | 'filter_changed' | 'section_viewed' | 'game_shared' | 'shot_chart_exported' | 'shot_chart_export_previewed' | 'outbound_link_opened' | 'share_qr_opened' | PlayEvent,
   pathname: string,
   properties: Record<string, string | number | boolean>,
 ) {

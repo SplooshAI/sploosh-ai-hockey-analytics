@@ -1,0 +1,56 @@
+import { describe, expect, it } from 'vitest'
+import { buildShotChartSvg, exportFileName, exportLogoUrl } from './shot-chart-export'
+
+function svg(inner: string) {
+  const host = document.createElement('div')
+  host.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-full" viewBox="-75 -75 2550 1170">${inner}</svg>`
+  return host.querySelector('svg') as SVGSVGElement
+}
+
+describe('shot chart export', () => {
+  const result = buildShotChartSvg(
+    svg('<path id="rink"/>'),
+    svg('<rect data-export="skip"/><circle id="hit" data-export="skip"><title>Event ID: 1</title></circle><circle id="shot"/>'),
+    {
+      away: { abbrev: 'SEA', color: '#001628', score: 4, note: '31 SOG', logo: 'https://assets.nhle.com/logos/nhl/svg/SEA_light.svg' },
+      home: { abbrev: 'EDM', color: '#FF4C00', score: 2, note: '27 SOG' },
+      period: 'Final',
+    },
+  )
+
+  it('keeps the rink and markers and drops tap helpers', () => {
+    expect(result.querySelector('#rink')).not.toBeNull()
+    expect(result.querySelector('#shot')).not.toBeNull()
+    expect(result.querySelector('#hit')).toBeNull()
+    expect(result.querySelector('title')).toBeNull()
+  })
+
+  it('draws the scorebug with score, shots, status, and logo', () => {
+    const bug = result.querySelector('[data-export="scorebug"]')
+    for (const part of ['SEA', 'EDM', '4', '2', '31 SOG', '27 SOG', 'FINAL']) expect(bug?.textContent).toContain(part)
+    expect(bug?.querySelector('image')?.getAttribute('href')).toBe('/api/team-logo?path=%2Flogos%2Fnhl%2Fsvg%2FSEA_light.svg')
+    expect(exportLogoUrl('https://example.com/a.svg')).toBeUndefined()
+  })
+
+  it('adds only the scorebug above the rink', () => {
+    expect(result.getAttribute('viewBox')).toBe('-75 -245 2550 1340')
+    expect(result.textContent).not.toContain('sploosh.ai')
+  })
+
+  it('adds the legend and team stats only when asked', () => {
+    expect(result.querySelector('[data-export="legend"], [data-export="stats"]')).toBeNull()
+    const team = { name: 'Seattle Kraken', goals: 4, shotsOnGoal: 31, missedShots: 7, blockedShots: 12, totalShots: 54 }
+    const full = buildShotChartSvg(svg(''), svg(''), { away: { abbrev: 'SEA', color: '#001628', score: 4 }, home: { abbrev: 'EDM', color: '#FF4C00', score: 2 }, period: 'Final' }, 'small', {
+      legend: [{ abbrev: 'SEA', color: '#001628' }],
+      stats: [team],
+    })
+    expect(full.querySelector('[data-export="legend"]')?.textContent).toContain('Miss/Block')
+    expect(full.querySelector('[data-export="stats"]')?.textContent).toContain('Seattle Kraken')
+    expect(full.querySelector('[data-export="stats"]')?.textContent).toContain('54')
+    expect(full.getAttribute('viewBox')).toBe('-75 -245 2550 2070')
+  })
+
+  it('names the file after the game', () => {
+    expect(exportFileName('2026-11-27', 'SEA', 'EDM', 'png')).toBe('2026-11-27-SEA-at-EDM-shot-chart.png')
+  })
+})

@@ -39,7 +39,8 @@ Done 2026-11-28: an open tab asks `/api/version` when it comes back into view, w
 and every ten minutes while visible. A newer version shows a bar with Refresh and Later. It never reloads by itself. Only tabs that
 loaded this version or a later one can show it.
 
-## 7. Export the shot chart as shown
+## 7. Export the shot chart as shown ✅
 
-Export the shot chart as shown, with the current filters, as SVG, PNG, or JPG. Add PDF if annotations or notes
-are kept with the chart. New export controls send PostHog events.
+Done 2026-11-28: **Export shot chart** previews the chart as filtered, with a small or large scorebug and an optional
+legend and team stats, then saves SVG, PNG, or JPG. Both the preview and the download send PostHog events.
+Add PDF if annotations or notes are ever kept with the chart.
