@@ -31,6 +31,9 @@ with `?analytics=off`, and Do Not Track is respected. The visit ID lives in memo
 | `game_shared` | The Share button succeeds | `method` (`share_sheet`, `copied`), game fields | Do people share games, and how? |
 | `share_qr_opened` | A share QR code is tapped or clicked, scans with another device are not seen | `kind` (`game`, `app`), `game_id` | Are the share codes used? |
 | `outbound_link_opened` | A link to NHL, Sploosh.AI, or GitHub is followed | `target` (`nhl`, `sploosh`, `github`), `qr_code` | Where do people go next? |
+| `update_notice_shown`, `update_notice_refreshed`, `update_notice_dismissed` | The new version bar appears, or a button on it is used | `from_version`, `to_version`, `$screen_name` | Do open tabs get refreshed? |
+
+Every event also carries `app_version`.
 
 URL / Screen reads `Link: NHL`, `Link: Sploosh.AI`, or `Link: GitHub`.
 
