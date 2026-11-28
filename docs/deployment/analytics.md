@@ -23,12 +23,17 @@ with `?analytics=off`, and Do Not Track is respected. The visit ID lives in memo
 | `$pageview` | `/` or `/privacy` is opened | `entry` (`default`, `game`, `date`), `has_tz`, `$pathname`, `$current_url` | Plain address, or a game or date link? |
 | `game_viewed` | A game loads, once per opening, refreshes excluded | `via` (`link`, `sidebar`), `game_id`, `game_date`, `away`, `home`, `game_state`, `gamecenter_url`, `$screen_name` | Which games get opened, and live, final, or upcoming? |
 | `date_changed` | The visitor changes the date | `via` (`arrow`, `calendar`, `today`, `first_game`), `date`, `days_from_today`, `$screen_name` | Which dates get browsed? |
-| `shot_detail_opened` | A shot's details stay open for 0.8 seconds, once per shot per visit | `surface`, `event_type`, `period`, `event_id`, `game_id`, `game_date`, `away`, `home`, `$screen_name` | Which shots get a closer look? |
+| `shot_detail_opened` | A shot's details stay open for 0.8 seconds, once per shot per visit | `surface`, `event_type`, `period`, `event_id`, `game_id`, `game_date`, `away`, `home`, `team`, `player`, `sweater_number`, `time_remaining`, `away_score`, `home_score`, `$screen_name` | Which shots, teams, and players get a closer look? |
 | `replay_opened` | A replay is launched | the same, `surface` is `shot_chart` or `timeline` | Which replays get watched, and from where? |
 | `replay_failed` | The player reports the video cannot play | the same | Which replays are broken? |
 
 URL / Screen reads `2026.11.28 TOR @ NYR (#2026020182) - TOR 2 / NYR 0 (13:38 - 1st)` for a game, with the
 score and clock as they were when the event was sent, and `2026.11.28 games` for a date.
+
+For a play it reads
+`2026.11.28 TOR @ NYR (#2026020182) - Replay: TOR goal, <player> (15:00 - 1st) - TOR 1 / NYR 0`,
+with the time remaining and the score at that play. Player and team come from the public NHL feed
+and describe the play, never the visitor.
 
 ## Planned
 

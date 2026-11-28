@@ -116,10 +116,43 @@ export function captureDateChanged(date: Date, via: DateVia) {
   })
 }
 
+interface FeedPlay {
+  eventId: number
+  timeRemaining?: string
+  periodDescriptor?: { number?: number; periodType?: string }
+  typeDescKey?: string
+  details?: {
+    eventOwnerTeamId?: number
+    awayScore?: number
+    homeScore?: number
+    scoringPlayerId?: number
+    shootingPlayerId?: number
+    committedByPlayerId?: number
+    hittingPlayerId?: number
+    winningPlayerId?: number
+    playerId?: number
+  }
+}
+
+interface FeedPlayer {
+  playerId: number
+  teamId: number
+  firstName?: { default?: string }
+  lastName?: { default?: string }
+  sweaterNumber?: number
+}
+
 /** Which play, in which game, a shot detail or replay belongs to */
 export interface PlayRef {
   surface: 'shot_chart' | 'timeline'
-  game: { id: number; gameDate: string; awayTeam: { abbrev: string }; homeTeam: { abbrev: string } }
+  game: {
+    id: number
+    gameDate: string
+    awayTeam: { id?: number; abbrev: string }
+    homeTeam: { id?: number; abbrev: string }
+    plays?: unknown[]
+    rosterSpots?: unknown[]
+  }
   eventType: string
   period: number
   eventId: number
@@ -133,8 +166,51 @@ const playLabels: Record<PlayEvent, string> = {
   replay_failed: 'Replay failed',
 }
 
-export function capturePlayEvent(event: PlayEvent, { surface, game, eventType, period, eventId }: PlayRef) {
+type PlayDetails = Partial<{
+  team: string
+  player: string
+  sweater_number: number
+  time_remaining: string
+  away_score: number
+  home_score: number
+}>
+
+/** Team, player, clock and score for a play, from the public NHL feed. Missing values are left out. */
+export function playDetails({ game, eventId }: Pick<PlayRef, 'game' | 'eventId'>): PlayDetails {
+  const plays = (game.plays ?? []) as FeedPlay[]
+  const index = plays.findIndex((p) => p.eventId === eventId)
+  if (index < 0) return {}
+  const play = plays[index]
+  const d = play.details ?? {}
+  const playerId =
+    d.scoringPlayerId ?? d.shootingPlayerId ?? d.committedByPlayerId ?? d.hittingPlayerId ?? d.winningPlayerId ?? d.playerId
+  const player = ((game.rosterSpots ?? []) as FeedPlayer[]).find((p) => p.playerId === playerId)
+  const teamId = player?.teamId ?? d.eventOwnerTeamId
+  const team = [game.awayTeam, game.homeTeam].find((t) => t.id !== undefined && t.id === teamId)
+  const name = [player?.firstName?.default, player?.lastName?.default].filter(Boolean).join(' ')
+  // Goals carry the score including themselves. Other plays take it from the last goal before them.
+  const scored = plays.slice(0, index + 1).findLast((p) => p.details?.awayScore !== undefined)
+
+  return {
+    ...(team ? { team: team.abbrev } : {}),
+    ...(name ? { player: name } : {}),
+    ...(player?.sweaterNumber !== undefined ? { sweater_number: player.sweaterNumber } : {}),
+    ...(play.timeRemaining ? { time_remaining: play.timeRemaining } : {}),
+    away_score: scored?.details?.awayScore ?? 0,
+    home_score: scored?.details?.homeScore ?? 0,
+  }
+}
+
+export function capturePlayEvent(event: PlayEvent, ref: PlayRef) {
+  const { surface, game, eventType, period, eventId } = ref
   const { id, gameDate, awayTeam, homeTeam } = game
+  const details = playDetails(ref)
+  const { team, player, time_remaining: time, away_score: away, home_score: home } = details
+  const periodType = ((game.plays ?? []) as FeedPlay[]).find((p) => p.eventId === eventId)?.periodDescriptor?.periodType
+  const what = [[team, eventType].filter(Boolean).join(' '), player].filter(Boolean).join(', ')
+  const when = [time, periodName({ number: period, periodType })].filter(Boolean).join(' - ')
+  const score = away === undefined ? '' : ` - ${awayTeam.abbrev} ${away} / ${homeTeam.abbrev} ${home}`
+
   capture(event, '/', {
     surface,
     event_type: eventType,
@@ -144,7 +220,8 @@ export function capturePlayEvent(event: PlayEvent, { surface, game, eventType, p
     game_date: gameDate,
     away: awayTeam.abbrev,
     home: homeTeam.abbrev,
-    $screen_name: `${gameDate.replaceAll('-', '.')} ${awayTeam.abbrev} @ ${homeTeam.abbrev} (#${id}) - ${playLabels[event]}: ${eventType}, period ${period}`,
+    ...details,
+    $screen_name: `${gameDate.replaceAll('-', '.')} ${awayTeam.abbrev} @ ${homeTeam.abbrev} (#${id}) - ${playLabels[event]}: ${what} (${when})${score}`,
   })
 }
 
