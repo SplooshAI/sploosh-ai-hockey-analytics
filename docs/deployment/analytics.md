@@ -26,6 +26,8 @@ with `?analytics=off`, and Do Not Track is respected. The visit ID lives in memo
 | `shot_detail_opened` | A shot's details stay open for 0.8 seconds, once per shot per visit | `surface`, `event_type`, `period`, `event_id`, `game_id`, `game_date`, `away`, `home`, `team`, `player`, `sweater_number`, `time_remaining`, `away_score`, `home_score`, `$screen_name` | Which shots, teams, and players get a closer look? |
 | `replay_opened` | A replay is launched | the same, `surface` is `shot_chart` or `timeline` | Which replays get watched, and from where? |
 | `replay_failed` | The player reports the video cannot play | the same | Which replays are broken? |
+| `filter_changed` | A shot chart or timeline filter changes | `surface`, `filter` (`team`, `period`, `result`, `event_type`), `value`, `enabled`, game fields | Which filters get used? |
+| `section_viewed` | A section stays on screen for a second, once per game per visit | `section` (`header`, `shot_chart`, `statistics`, `timeline`), game fields | How far down a game do people get? |
 
 URL / Screen reads `2026.11.28 TOR @ NYR (#2026020182) - TOR 2 / NYR 0 (13:38 - 1st)` for a game, with the
 score and clock as they were when the event was sent, and `2026.11.28 games` for a date.
@@ -37,9 +39,8 @@ and describe the play, never the visitor.
 
 ## Planned
 
-1. Filters and sections: `filter_changed`, `section_viewed`
-2. Sharing and links: `share_qr_opened`, `outbound_link_opened`
-3. A dashboard for the questions above
+1. Sharing and links: `share_qr_opened`, `outbound_link_opened`
+2. A dashboard for the questions above
 
 ## After a deploy
 

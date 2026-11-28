@@ -15,6 +15,7 @@ import { Cache } from '@/lib/utils/cache'
 import { cacheImage, getImageUrl } from '@/lib/utils/image-cache'
 import { Check, Copy, Download } from 'lucide-react'
 import type { NHLEdgePlayByPlay } from '../lib/api/nhl-edge/types/nhl-edge'
+import { useSectionView } from '@/components/shared/analytics'
 import { captureGameViewed, type GameVia, type ViewedGame } from '@/lib/analytics'
 
 type HeaderTeamInfo = { awayRecord?: string; homeRecord?: string; standings: Record<string, TeamStanding> }
@@ -191,6 +192,8 @@ function HomeContent() {
     captureGameViewed(playByPlayData as unknown as ViewedGame, gameViaRef.current)
   }, [playByPlayData, selectedGameId])
 
+  const headerRef = useSectionView<HTMLDivElement>('header', playByPlayData?.id === selectedGameId ? playByPlayData : null)
+
   // Load game from URL on mount or when URL changes
   useEffect(() => {
     const gameIdParam = searchParams.get('gameId')
@@ -350,7 +353,7 @@ function HomeContent() {
           )}
           
           {/* Game Header */}
-          <div className="bg-card rounded-lg p-6 shadow-sm">
+          <div ref={headerRef} className="bg-card rounded-lg p-6 shadow-sm">
             { }
             <GameHeader 
               gameData={{
