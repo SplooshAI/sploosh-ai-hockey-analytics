@@ -60,6 +60,6 @@ describe('GameTimeline event cards', () => {
     expect(penalty.getByText('2 min')).toBeInTheDocument()
     expect(penalty.getByRole('group').getAttribute('aria-label')).toMatch(/^SEA 1, EDM 0, /)
     expect(penalty.getByRole('img')).toHaveAttribute('data-zoom', 'full')
-    expect(penalty.queryByRole('button')).toBeNull()
+    expect(penalty.queryByRole('button', { name: 'Watch the replay' })).toBeNull()
   })
 })

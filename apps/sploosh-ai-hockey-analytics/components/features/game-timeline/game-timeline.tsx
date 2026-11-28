@@ -10,8 +10,10 @@ import { excludeShootoutAttempts } from '@/lib/utils/shootout'
 import Image from 'next/image'
 import { RedLightIcon } from './red-light-icon'
 import { VideoOverlay } from '../shot-chart/video-overlay'
-import { captureFilterChanged, type FilterChange, type PlayRef } from '@/lib/analytics'
+import { captureFilterChanged, capturePlayEvent, type FilterChange, type PlayRef } from '@/lib/analytics'
 import { useSectionView } from '@/components/shared/analytics'
+import { SharePlayButton } from '@/components/shared/share-play/share-play-button'
+import { linkedPlayId, linkWantsReplay } from '@/lib/share-url'
 
 interface GameTimelineProps {
    
@@ -181,7 +183,12 @@ function describeEvent(event: TimelineEvent, rosterSpots: any[]): { title: strin
   }
 }
 
-function EventCard({ event, score, gameData, rosterSpots, onReplay }: {
+function EventCard({ event, score, gameData, rosterSpots, onReplay, linked, dimmed, onShowAll }: {
+  /** True for the play a shared link points at */
+  linked?: boolean
+  /** True for the other plays while one is linked */
+  dimmed?: boolean
+  onShowAll?: () => void
   event: TimelineEvent
   score: { away: number; home: number }
   gameData: any
@@ -204,12 +211,23 @@ function EventCard({ event, score, gameData, rosterSpots, onReplay }: {
       : []
   const { title, lines } = describeEvent(event, rosterSpots)
   const kind = EVENT_NAMES[event.type] ?? sentence(event.type)
+  const playRef: PlayRef = { surface: 'timeline', game: gameData, eventType: event.type, period: event.period, eventId: event.eventId }
 
   return (
     <article
+      id={`play-${event.eventId}`}
       data-event-type={event.type}
-      className={`rounded-xl border-l-8 bg-gradient-to-br from-[#0b1d33] to-[#123a5c] p-3 text-white shadow sm:p-4 ${ACCENTS[event.type] ?? 'border-l-slate-500'}`}
+      data-linked={linked || undefined}
+      className={`${linked ? 'ring-4 ring-amber-400 ring-offset-4 ring-offset-background shadow-[0_0_32px_8px_rgba(251,191,36,0.55)]' : ''} ${dimmed ? 'opacity-40' : ''} scroll-mt-24 transition-opacity rounded-xl border-l-8 bg-gradient-to-br from-[#0b1d33] to-[#123a5c] p-3 text-white shadow sm:p-4 ${ACCENTS[event.type] ?? 'border-l-slate-500'}`}
     >
+      {linked && (
+        <div className="-mx-3 -mt-3 mb-3 flex items-center justify-between gap-2 rounded-tr-lg bg-amber-400 pl-3 text-slate-900 sm:-mx-4 sm:-mt-4 sm:pl-4">
+          <p className="whitespace-nowrap text-xs font-extrabold uppercase tracking-wide min-[360px]:text-sm">★ Shared with you</p>
+          <button type="button" onClick={onShowAll} className="min-h-11 whitespace-nowrap px-3 text-xs font-bold underline min-[360px]:text-sm">
+            Show all
+          </button>
+        </div>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           {logo && (
@@ -257,7 +275,7 @@ function EventCard({ event, score, gameData, rosterSpots, onReplay }: {
                 url: `https://players.brightcove.net/6415718365001/EXtG1xJ7H_default/index.html?videoId=${event.highlightClipId}`,
                 playerName: getPlayerName(event.details.scoringPlayerId, rosterSpots),
                 teamAbbrev: team?.abbrev,
-                play: { surface: 'timeline', game: gameData, eventType: event.type, period: event.period, eventId: event.eventId },
+                play: playRef,
               })
             }
             className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-full bg-white px-4 text-sm font-extrabold text-slate-900 transition-colors hover:bg-sky-100 sm:self-end"
@@ -266,6 +284,11 @@ function EventCard({ event, score, gameData, rosterSpots, onReplay }: {
             Watch the replay
           </button>
         )}
+        <SharePlayButton
+          play={playRef}
+          title={[team?.abbrev, kind.toLowerCase(), title && `by ${title}`].filter(Boolean).join(' ')}
+          className="self-start text-sky-100 hover:bg-white/10 sm:self-end"
+        />
       </div>
     </article>
   )
@@ -319,6 +342,11 @@ export function GameTimeline({ gameData, className = '' }: GameTimelineProps) {
     return hasGoals ? ['goal'] : availableEventTypes
   })
   
+  const periods = useMemo(() => {
+    const uniquePeriods = [...new Set(events.map(e => e.period))].sort((a, b) => a - b)
+    return uniquePeriods
+  }, [events])
+
   // Video overlay state
   const [videoOverlay, setVideoOverlay] = useState<{
     url: string
@@ -327,10 +355,50 @@ export function GameTimeline({ gameData, className = '' }: GameTimelineProps) {
     play: PlayRef
   } | null>(null)
 
-  const periods = useMemo(() => {
-    const uniquePeriods = [...new Set(events.map(e => e.period))].sort((a, b) => a - b)
-    return uniquePeriods
-  }, [events])
+  // A shared link's play shows, whatever the saved filters say, until the visitor picks a filter
+  const [linkedId, setLinkedId] = useState<number | null>(null)
+  const openedLinkRef = React.useRef<string | null>(null)
+  React.useEffect(() => {
+    const eventId = linkedPlayId(window.location.search, gameData.id)
+    const play = events.find((e) => e.eventId === eventId)
+    const key = `${gameData.id}:${eventId}`
+    if (!play || openedLinkRef.current === key) return
+    openedLinkRef.current = key
+    setLinkedId(play.eventId)
+    const ref: PlayRef = { surface: 'timeline', game: gameData, eventType: play.type, period: play.period, eventId: play.eventId }
+    const replay = linkWantsReplay(window.location.search) && play.type === 'goal' && Boolean(play.highlightClipId)
+    capturePlayEvent('play_link_opened', ref, { replay })
+    if (replay) {
+      const rosterSpots = gameData.rosterSpots || []
+      setVideoOverlay({
+        // Browsers only start a video unasked when it starts muted
+        url: `https://players.brightcove.net/6415718365001/EXtG1xJ7H_default/index.html?videoId=${play.highlightClipId}&autoplay=muted&playsinline=true`,
+        playerName: getPlayerName(play.details.scoringPlayerId, rosterSpots),
+        teamAbbrev: [gameData.awayTeam, gameData.homeTeam].find((t) => t?.id === play.teamId)?.abbrev,
+        play: ref,
+      })
+    }
+  }, [events, gameData])
+
+  React.useEffect(() => {
+    if (linkedId === null) return
+    // Waits for the chart and images above to take their places
+    const show = () => document.getElementById(`play-${linkedId}`)?.scrollIntoView({ block: 'center' })
+    const timers = [600, 2000].map((delay) => setTimeout(show, delay))
+    return () => timers.forEach(clearTimeout)
+  }, [linkedId])
+
+  // A tap anywhere off the shared play brings the rest back. The replay and other dialogs do not count
+  React.useEffect(() => {
+    if (linkedId === null) return
+    const onClick = (event: MouseEvent) => {
+      const target = event.target as Element
+      if (!target.isConnected || target.closest(`#play-${linkedId}, [role="dialog"], [data-keeps-link]`)) return
+      setLinkedId(null)
+    }
+    document.addEventListener('click', onClick)
+    return () => document.removeEventListener('click', onClick)
+  }, [linkedId])
 
   const filteredEvents = useMemo(() => {
     let filtered = events
@@ -345,8 +413,13 @@ export function GameTimeline({ gameData, className = '' }: GameTimelineProps) {
       filtered = filtered.filter(e => selectedEventTypes.includes(e.type))
     }
 
+    const linked = events.find(e => e.eventId === linkedId)
+    if (linked && !filtered.includes(linked)) {
+      filtered = events.filter(e => e === linked || filtered.includes(e))
+    }
+
     return filtered
-  }, [events, selectedPeriod, selectedEventTypes])
+  }, [events, selectedPeriod, selectedEventTypes, linkedId])
 
   // Events filtered by period only (for summary stats)
   const periodFilteredEvents = useMemo(() => {
@@ -357,8 +430,10 @@ export function GameTimeline({ gameData, className = '' }: GameTimelineProps) {
   }, [events, selectedPeriod])
 
   const sectionRef = useSectionView<HTMLDivElement>('timeline', gameData)
-  const trackFilter = (filter: FilterChange['filter'], value: string, enabled?: boolean) =>
+  const trackFilter = (filter: FilterChange['filter'], value: string, enabled?: boolean) => {
+    setLinkedId(null)
     captureFilterChanged(gameData, { surface: 'timeline', filter, value, enabled })
+  }
 
   const toggleEventType = (type: string) => {
     trackFilter('event_type', type, !selectedEventTypes.includes(type))
@@ -502,6 +577,9 @@ export function GameTimeline({ gameData, className = '' }: GameTimelineProps) {
               gameData={gameData}
               rosterSpots={rosterSpots}
               onReplay={setVideoOverlay}
+              linked={event.eventId === linkedId}
+              dimmed={linkedId !== null && event.eventId !== linkedId}
+              onShowAll={() => setLinkedId(null)}
             />
           ))
         )}

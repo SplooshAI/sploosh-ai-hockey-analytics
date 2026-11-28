@@ -25,6 +25,7 @@ import { getShareGameStatus } from '@/lib/game-share-card'
 import { buildShotChartSvg, exportFileName, type ExportOptions } from '@/lib/shot-chart-export'
 import { captureFilterChanged, capturePlayEvent, captureShotChartExported, captureShotChartPreviewed, type FilterChange, type PlayRef } from '@/lib/analytics'
 import { useSectionView } from '@/components/shared/analytics'
+import { SharePlayButton } from '@/components/shared/share-play/share-play-button'
 import { ShotChartExportDialog } from './shot-chart-export-dialog'
 import { ShotStatistics, teamShotStats } from './shot-statistics'
 import { ShotChartOverlay } from './shot-chart-overlay'
@@ -736,6 +737,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({
               }
             }}
             visible={true}
+            shareButton={<SharePlayButton play={playRef(hoveredShot.shot)} title={`${hoveredShot.teamAbbrev ?? ''} ${hoveredShot.shot.result.replace(/-/g, ' ')} by ${hoveredShot.playerName}`.trim()} />}
             x={hoveredShot.x}
             y={hoveredShot.y}
             onMouseEnter={handleTooltipMouseEnter}
