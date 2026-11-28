@@ -13,10 +13,11 @@
 'use client'
 
 import * as React from 'react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { NHLEdgeHockeyRink } from '@/components/features/hockey-rink/nhl-edge-hockey-rink/nhl-edge-hockey-rink'
 import { ShotTooltip } from './shot-tooltip'
 import { VideoOverlay } from './video-overlay'
+import { capturePlayEvent, type PlayRef } from '@/lib/analytics'
 import { ShotStatistics } from './shot-statistics'
 import { ShotChartOverlay } from './shot-chart-overlay'
 import {
@@ -122,7 +123,30 @@ export const ShotChart: React.FC<ShotChartProps> = ({
     url: string
     playerName: string
     teamAbbrev?: string
+    play: PlayRef
   } | null>(null)
+
+  // A detail counts once it has stayed open, so sweeping the pointer across markers is not counted
+  const reportedShotsRef = React.useRef(new Set<string>())
+  const playRef = (shot: ShotEvent): PlayRef => ({
+    surface: 'shot_chart',
+    game: gameData,
+    eventType: shot.result,
+    period: shot.period,
+    eventId: shot.eventId,
+  })
+  const openShot = hoveredShot?.shot
+  useEffect(() => {
+    if (!openShot) return
+    const key = `${gameData.id}:${openShot.eventId}`
+    if (reportedShotsRef.current.has(key)) return
+    const timer = setTimeout(() => {
+      reportedShotsRef.current.add(key)
+      capturePlayEvent('shot_detail_opened', playRef(openShot))
+    }, 800)
+    return () => clearTimeout(timer)
+    // Only a different shot restarts the wait, not a refresh of the game data
+  }, [openShot?.eventId, gameData.id])
 
   const handleShotHover = (shot: ShotEvent | null, clientX?: number, clientY?: number) => {
     // Clear any pending hide timeout
@@ -605,6 +629,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({
                   url: embedUrl,
                   playerName: hoveredShot.playerName,
                   teamAbbrev: hoveredShot.teamAbbrev,
+                  play: playRef(hoveredShot.shot),
                 })
               }
             }}
@@ -623,6 +648,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({
             videoUrl={videoOverlay.url}
             playerName={videoOverlay.playerName}
             teamAbbrev={videoOverlay.teamAbbrev}
+            play={videoOverlay.play}
             onClose={() => setVideoOverlay(null)}
           />
         )}

@@ -7,6 +7,7 @@ import { excludeShootoutAttempts } from '@/lib/utils/shootout'
 import Image from 'next/image'
 import { RedLightIcon } from './red-light-icon'
 import { VideoOverlay } from '../shot-chart/video-overlay'
+import type { PlayRef } from '@/lib/analytics'
 
 interface GameTimelineProps {
    
@@ -113,7 +114,7 @@ function renderEventDetails(
   teamLogo: string | undefined, 
   teamAbbrev: string,
   gameData: any,  
-  setVideoOverlay: (overlay: { url: string; playerName: string; teamAbbrev?: string } | null) => void
+  setVideoOverlay: (overlay: { url: string; playerName: string; teamAbbrev?: string; play: PlayRef } | null) => void
 ) {
   return (
     <div className="space-y-2">
@@ -235,6 +236,7 @@ function renderEventDetails(
                       url: embedUrl,
                       playerName,
                       teamAbbrev,
+                      play: { surface: 'timeline', game: gameData, eventType: event.type, period: event.period, eventId: event.eventId },
                     })
                   }}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-blue-600 hover:bg-blue-700 text-white transition-colors"
@@ -404,6 +406,7 @@ export function GameTimeline({ gameData, className = '' }: GameTimelineProps) {
     url: string
     playerName: string
     teamAbbrev?: string
+    play: PlayRef
   } | null>(null)
 
   const periods = useMemo(() => {
@@ -635,6 +638,7 @@ export function GameTimeline({ gameData, className = '' }: GameTimelineProps) {
           videoUrl={videoOverlay.url}
           playerName={videoOverlay.playerName}
           teamAbbrev={videoOverlay.teamAbbrev}
+          play={videoOverlay.play}
           onClose={() => setVideoOverlay(null)}
         />
       )}
