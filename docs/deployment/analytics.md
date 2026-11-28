@@ -42,9 +42,11 @@ For a play it reads
 with the time remaining and the score at that play. Player and team come from the public NHL feed
 and describe the play, never the visitor.
 
-## Planned
+## Dashboard
 
-1. A dashboard for the questions above
+[Hockey Analytics - how people use it](https://us.posthog.com/project/774446/dashboard/2425797): how visitors
+arrive, games opened, sections reached, filters used, dates browsed, replays watched and failed, replays by
+player, and sharing and outbound links, over the last 30 days.
 
 ## After a deploy
 
