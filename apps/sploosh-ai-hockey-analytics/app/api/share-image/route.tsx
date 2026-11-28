@@ -142,11 +142,11 @@ export async function GET(request: Request) {
                 {venue && <div style={{ display: 'flex', fontSize: 17, textAlign: 'center', letterSpacing: 1 }}>{venue.toUpperCase()}</div>}
               </div>
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2, backgroundColor: '#f8fafc', color: '#15191f', padding: '6px 36px 8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 14, backgroundColor: '#f8fafc', color: '#15191f', padding: '8px 24px' }}>
               {wordmark ? (
-                <img src={`data:image/png;base64,${wordmark.toString('base64')}`} width={140} height={39} alt="Sploosh.AI" />
+                <img src={`data:image/png;base64,${wordmark.toString('base64')}`} width={140} height={39} alt="Sploosh.AI" style={{ position: 'relative', top: -4 }} />
               ) : <span style={{ fontSize: 24, fontWeight: 800 }}>Sploosh.AI</span>}
-              <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 18, fontWeight: 800, color: '#0f172a', lineHeight: 1.1 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 18, fontWeight: 800, color: '#0f172a', lineHeight: 1 }}>
                 <svg width="18" height="18" viewBox="0 0 24 24">
                   <path d="M20 2 11 17c-1.5 2.6-2.6 3.4-5.3 3.4H2.5" fill="none" stroke="#985a2c" strokeWidth="3" strokeLinecap="round" />
                   <path d="M20 2 16.5 8" fill="none" stroke="#c83b39" strokeWidth="3" strokeLinecap="round" />
