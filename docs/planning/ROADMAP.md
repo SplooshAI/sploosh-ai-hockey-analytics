@@ -50,4 +50,6 @@ Add PDF if annotations or notes are ever kept with the chart.
 Done 2026-11-28: every play card and shot detail has a Share button. A link opens on that play, highlighted, and a goal
 link opens its replay muted. The gear in the sidebar holds analytics switches.
 
-Next: shared links that keep the shot chart view and play-by-play filters, and a social card for a goal.
+A shared play previews with its own social card and headline.
+
+Next: shared links that keep the shot chart view and play-by-play filters.

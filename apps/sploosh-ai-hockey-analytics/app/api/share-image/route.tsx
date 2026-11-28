@@ -10,6 +10,8 @@ import path from 'node:path'
 import { fetchNHLEdge } from '@/lib/api/nhl-edge/server/client'
 import { NHL_EDGE_ENDPOINTS } from '@/lib/api/nhl-edge/endpoints'
 import { getShareGameId, getShareGameStatus, getShareShots, type ShareGame } from '@/lib/game-share-card'
+import { getSharePlayId, longDate, playSummary, teamFullName, type ShareFeed } from '@/lib/play-share'
+import { PlayCard } from './play-card'
 
 async function loadNhlArtwork(logo: string | undefined, kind: 'team' | 'event') {
   if (!logo) return null
@@ -48,6 +50,30 @@ export async function GET(request: Request) {
     }
   } catch {
     return Response.redirect(new URL('/opengraph-image', url), 307)
+  }
+
+  // A shared play gets its own card. An unknown play falls through to the game's card
+  const eventId = getSharePlayId(url.searchParams.get('event'))
+  const play = eventId ? playSummary(game as unknown as ShareFeed, eventId) : null
+  if (play) {
+    const [away, home, wordmarkFile] = await Promise.all([
+      loadNhlArtwork(game.awayTeam.logo, 'team'),
+      loadNhlArtwork(game.homeTeam.logo, 'team'),
+      readFile(path.join(process.cwd(), 'public/sploosh.ai/sploosh-ai-wordmark.png')).catch(() => null),
+    ])
+    const colors = scorebugColors(game.awayTeam.abbrev, game.homeTeam.abbrev)
+    return new ImageResponse(
+      <PlayCard
+        play={play}
+        away={{ abbrev: game.awayTeam.abbrev, logo: away, color: colors.away }}
+        home={{ abbrev: game.homeTeam.abbrev, logo: home, color: colors.home }}
+        matchup={`${teamFullName((game as unknown as ShareFeed).awayTeam)} vs ${teamFullName((game as unknown as ShareFeed).homeTeam)}`}
+        venue={[game.venue?.default, formatVenueLocation(game.venue?.default, game.venueLocation?.default)].filter(Boolean).join(', ') || undefined}
+        details={[longDate(game.gameDate), `NHL Game ID ${gameId}`].filter(Boolean).join(' · ')}
+        wordmark={wordmarkFile ? `data:image/png;base64,${wordmarkFile.toString('base64')}` : null}
+      />,
+      { width: 1200, height: 630, headers: { 'Cache-Control': 'public, max-age=60, s-maxage=60' } },
+    )
   }
 
   const mock = process.env.NODE_ENV === 'development' ? url.searchParams.get('mock') : null
