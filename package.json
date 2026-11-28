@@ -32,6 +32,7 @@
     "docker:nhl:prod:down": "docker compose -f docker/sploosh-ai-hockey-analytics/production/docker-compose.yml -p sploosh-ai-hockey-analytics-prod down -v",
     "deploy:provision": "./scripts/deploy/provision-vm.sh \"$(grep -m1 ^HOCKEY_VM_IP= .env.deploy | cut -d= -f2-)\"",
     "deploy:token": "./scripts/deploy/set-tunnel-token.sh",
+    "deploy:posthog-token": "./scripts/deploy/set-posthog-token.sh",
     "deploy:sync": "./scripts/deploy/deploy-to-oracle.sh sync",
     "deploy": "./scripts/deploy/deploy-to-oracle.sh up",
     "deploy:stop": "./scripts/deploy/deploy-to-oracle.sh stop",

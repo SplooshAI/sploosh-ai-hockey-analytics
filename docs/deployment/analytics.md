@@ -5,9 +5,11 @@ Client IP discard is on.
 
 ## Turning it on
 
-The write-only project token goes in the `HOCKEY_POSTHOG_TOKEN` variable of the `hockey-preview`
-GitHub environment. The next Deploy Preview run builds it into the app. Clear the variable and
-deploy again to turn collection off. For a deploy from a laptop, set it in `.env.deploy`.
+Copy the write-only project token from the
+[project settings](https://us.posthog.com/project/774446/settings/project), then run
+`npm run deploy:posthog-token`. It saves `HOCKEY_POSTHOG_TOKEN` to `.env.deploy` and to the
+`hockey-preview` GitHub environment variable. The next Deploy Preview run builds it into the app. Clear the variable and
+deploy again to turn collection off.
 
 ## What is sent
 
