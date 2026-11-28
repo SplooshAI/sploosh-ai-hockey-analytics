@@ -50,6 +50,13 @@ describe('UpdateNotice', () => {
     expect(captureUpdateNotice).toHaveBeenCalledWith('update_notice_refreshed', current, '99.0.0')
   })
 
+  it('asks when the window regains focus', async () => {
+    render(<UpdateNotice />)
+    live = '99.0.0'
+    await act(async () => void window.dispatchEvent(new Event('focus')))
+    expect(screen.getByRole('status')).toHaveTextContent('A new version is ready')
+  })
+
   it('stays away after Later until an even newer version', async () => {
     render(<UpdateNotice />)
     live = '99.0.0'
