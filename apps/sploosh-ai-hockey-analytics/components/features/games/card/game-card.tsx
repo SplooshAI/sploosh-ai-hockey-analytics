@@ -6,6 +6,7 @@ import { formatInTimeZone } from 'date-fns-tz'
 import { useSearchParams } from 'next/navigation'
 import { specialGameBadge, specialEventTheme, needsGeneratedBanner } from '@/lib/utils/special-game'
 import { SpecialEventBanner } from '@/components/shared/special-event-banner/special-event-banner'
+import { formatScorebugFinalStatus, formatScorebugLiveStatus } from '@/lib/utils/formatters'
 import { formatVenueLine } from '@/lib/utils/venue-location'
 import { SpecialGameBadge } from '@/components/shared/special-game-badge/special-game-badge'
 import { Scorebug } from '@/components/features/game-header/scorebug'
@@ -33,12 +34,6 @@ export function GameCard({ game, onSelectGame, onClose }: GameCardProps) {
     }
 
     // Helper function to get the OT period display (OT, 2OT, 3OT, etc.)
-    const getOTPeriodDisplay = (periodNumber: number) => {
-        // Calculate OT period number (4th period is 1OT, 5th is 2OT, etc.)
-        const otPeriodNum = periodNumber - 3;
-        return otPeriodNum > 1 ? `${otPeriodNum}OT` : 'OT';
-    }
-
     const handleGameClick = (e: React.MouseEvent) => {
         if (onSelectGame) {
             onSelectGame(game.id)
@@ -48,49 +43,11 @@ export function GameCard({ game, onSelectGame, onClose }: GameCardProps) {
         }
     }
 
-    const getOrdinalNum = (n: number) => {
-        // Special case: 11, 12, 13 always end with "th"
-        if (n % 100 >= 11 && n % 100 <= 13) {
-            return n + 'th';
-        }
-
-        // All other numbers follow the simple pattern
-        switch (n % 10) {
-            case 1: return n + 'st';
-            case 2: return n + 'nd';
-            case 3: return n + 'rd';
-            default: return n + 'th';
-        }
-    }
-
     const getGameStatus = () => {
         switch (game.gameState) {
             case 'CRIT':
             case 'LIVE':
-                if (game.clock?.inIntermission) {
-                    if (game.periodDescriptor?.periodType === 'OT') {
-                        const otDisplay = getOTPeriodDisplay(game.periodDescriptor.number);
-                        return `${otDisplay} INT - ${game.clock?.timeRemaining}`
-                    } else if (game.periodDescriptor?.periodType === 'SO') {
-                        return `SO INT - ${game.clock?.timeRemaining}`
-                    } else {
-                        const ordinalPeriod = game.periodDescriptor?.number === 1 ? '1st' :
-                            game.periodDescriptor?.number === 2 ? '2nd' :
-                                game.periodDescriptor?.number === 3 ? '3rd' : `${game.periodDescriptor?.number}th`;
-                        return `${ordinalPeriod} INT - ${game.clock?.timeRemaining}`
-                    }
-                }
-                if (game.periodDescriptor) {
-                    if (game.periodDescriptor.periodType === 'OT') {
-                        const otDisplay = getOTPeriodDisplay(game.periodDescriptor.number);
-                        return `${otDisplay} - ${game.clock?.timeRemaining}`
-                    } else if (game.periodDescriptor.periodType === 'SO') {
-                        return `SO - ${game.clock?.timeRemaining}`
-                    } else {
-                        return `${getOrdinalNum(game.periodDescriptor.number)} Period - ${game.clock?.timeRemaining}`
-                    }
-                }
-                return `Period ${game.period} - ${game.clock?.timeRemaining}`
+                return formatScorebugLiveStatus(game)
             case 'FUT':
             case 'PRE':
                 return formatInTimeZone(
@@ -100,13 +57,7 @@ export function GameCard({ game, onSelectGame, onClose }: GameCardProps) {
                 )
             case 'FINAL':
             case 'OFF':
-                if (game.periodDescriptor?.periodType === 'OT') {
-                    const otDisplay = getOTPeriodDisplay(game.periodDescriptor.number);
-                    return `Final (${otDisplay})`
-                } else if (game.periodDescriptor?.periodType === 'SO') {
-                    return 'Final (SO)'
-                }
-                return 'Final'
+                return formatScorebugFinalStatus(game.periodDescriptor)
             default:
                 console.error(`Unexpected game state: ${game.gameState}`)
                 return game.gameState

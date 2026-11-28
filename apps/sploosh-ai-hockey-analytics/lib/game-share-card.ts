@@ -1,3 +1,4 @@
+import { formatScorebugFinalStatus, formatScorebugLiveStatus } from '@/lib/utils/formatters'
 import type { NHLEdgeGame, NHLEdgePlay, NHLEdgeTeam } from '@/lib/api/nhl-edge/types/nhl-edge'
 
 type ShareTeam = Pick<NHLEdgeTeam, 'id' | 'abbrev' | 'record' | 'score' | 'sog'> & Partial<Pick<NHLEdgeTeam, 'logo'>>
@@ -7,25 +8,22 @@ export type ShareGame = {
   gameDate?: string
   awayTeam: ShareTeam
   homeTeam: ShareTeam
-  plays: Pick<NHLEdgePlay, 'typeDescKey' | 'details'>[]
-} & Partial<Pick<NHLEdgeGame, 'periodDescriptor' | 'clock' | 'startTimeUTC' | 'specialEvent' | 'venue' | 'venueLocation' | 'neutralSite'>>
+  plays: (Pick<NHLEdgePlay, 'typeDescKey' | 'details'> & {
+    periodDescriptor?: { number: number }
+    timeRemaining?: string
+  })[]
+} & Partial<Pick<NHLEdgeGame, 'periodDescriptor' | 'period' | 'clock' | 'startTimeUTC' | 'specialEvent' | 'venue' | 'venueLocation' | 'neutralSite'>>
 
 export function getShareGameId(value: string | string[] | null | undefined) {
   return typeof value === 'string' && /^\d{10}$/.test(value) ? value : null
 }
 
 export function getShareGameStatus(game: ShareGame) {
-  const period = game.periodDescriptor?.number
-  const periodType = game.periodDescriptor?.periodType
-  const suffix = periodType === 'OT' || periodType === 'SO' ? periodType : null
-
   if (game.gameState === 'OFF' || game.gameState === 'FINAL') {
-    return suffix ? `Final / ${suffix}` : 'Final'
+    return formatScorebugFinalStatus(game.periodDescriptor)
   }
   if (game.gameState === 'LIVE' || game.gameState === 'CRIT') {
-    const label = suffix ?? (period ? `Period ${period}` : 'Live')
-    if (game.clock?.inIntermission) return `${label} intermission`
-    return game.clock?.timeRemaining ? `${label} · ${game.clock.timeRemaining}` : label
+    return formatScorebugLiveStatus(game)
   }
 
   const start = new Date(game.startTimeUTC ?? '')

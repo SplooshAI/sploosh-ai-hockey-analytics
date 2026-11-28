@@ -8,6 +8,7 @@ import { useState, useEffect, useRef } from 'react'
 import { getGameCenterUrl, getGameShareUrl } from '@/lib/share-url'
 import { specialGameBadge, specialEventTheme, needsGeneratedBanner } from '@/lib/utils/special-game'
 import { SpecialEventBanner } from '@/components/shared/special-event-banner/special-event-banner'
+import { formatScorebugFinalStatus, formatScorebugLiveStatus } from '@/lib/utils/formatters'
 import { formatVenueLine } from '@/lib/utils/venue-location'
 import { SpecialGameBadge } from '@/components/shared/special-game-badge/special-game-badge'
 import { QrCard, QrDivider } from './qr-code'
@@ -110,12 +111,6 @@ export const GameHeader: React.FC<GameHeaderProps> = ({ gameData, className = ''
   const awayTeamName = gameData.awayTeam?.abbrev || 'Away'
   const homeTeamName = gameData.homeTeam?.abbrev || 'Home'
 
-  // Helper function to get the OT period display (OT, 2OT, 3OT, etc.)
-  const getOTPeriodDisplay = (periodNumber: number) => {
-    const otPeriodNum = periodNumber - 3
-    return otPeriodNum > 1 ? `${otPeriodNum}OT` : 'OT'
-  }
-
   const getOrdinalNum = (n: number) => {
     // Special case: 11, 12, 13 always end with "th"
     if (n % 100 >= 11 && n % 100 <= 13) {
@@ -135,28 +130,7 @@ export const GameHeader: React.FC<GameHeaderProps> = ({ gameData, className = ''
     switch (gameData.gameState) {
       case 'CRIT':
       case 'LIVE':
-        if (gameData.clock?.inIntermission) {
-          if (gameData.periodDescriptor?.periodType === 'OT') {
-            const otDisplay = getOTPeriodDisplay(gameData.periodDescriptor.number)
-            return `${otDisplay} INT - ${gameData.clock?.timeRemaining}`
-          } else if (gameData.periodDescriptor?.periodType === 'SO') {
-            return `SO INT - ${gameData.clock?.timeRemaining}`
-          } else {
-            const ordinalPeriod = getOrdinalNum(gameData.periodDescriptor?.number || 1)
-            return `${ordinalPeriod} INT - ${gameData.clock?.timeRemaining}`
-          }
-        }
-        if (gameData.periodDescriptor) {
-          if (gameData.periodDescriptor.periodType === 'OT') {
-            const otDisplay = getOTPeriodDisplay(gameData.periodDescriptor.number)
-            return `${otDisplay} - ${gameData.clock?.timeRemaining}`
-          } else if (gameData.periodDescriptor.periodType === 'SO') {
-            return `SO - ${gameData.clock?.timeRemaining}`
-          } else {
-            return `${getOrdinalNum(gameData.periodDescriptor.number)} Period - ${gameData.clock?.timeRemaining}`
-          }
-        }
-        return `Period ${gameData.period} - ${gameData.clock?.timeRemaining}`
+        return formatScorebugLiveStatus(gameData)
       case 'FUT':
       case 'PRE':
         if (gameData.startTimeUTC) {
@@ -169,13 +143,7 @@ export const GameHeader: React.FC<GameHeaderProps> = ({ gameData, className = ''
         return 'Scheduled'
       case 'FINAL':
       case 'OFF':
-        if (gameData.periodDescriptor?.periodType === 'OT') {
-          const otDisplay = getOTPeriodDisplay(gameData.periodDescriptor.number)
-          return `Final (${otDisplay})`
-        } else if (gameData.periodDescriptor?.periodType === 'SO') {
-          return 'Final (SO)'
-        }
-        return 'Final'
+        return formatScorebugFinalStatus(gameData.periodDescriptor)
       default:
         return gameData.gameState
     }
