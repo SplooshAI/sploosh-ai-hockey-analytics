@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { captureDateChanged, captureFilterChanged, captureGameShared, captureShotChartExported, captureShotChartPreviewed, captureLink, captureUpdateNotice, captureSectionViewed, captureGameViewed, capturePageview, setCategoryEnabled, capturePlayEvent, entryKind, gameTitle, setAnalyticsEnabled } from './analytics'
+import { captureDateChanged, captureFilterChanged, captureGameShared, captureShotChartExported, captureShotChartPreviewed, captureLink, captureUpdateNotice, captureSectionViewed, captureGameViewed, capturePageview, captureViewShared, captureViewLinkOpened, setCategoryEnabled, capturePlayEvent, entryKind, gameTitle, setAnalyticsEnabled } from './analytics'
 
 afterEach(() => {
   setAnalyticsEnabled(true)
@@ -222,6 +222,13 @@ describe('sharing and links', () => {
     expect(events(send).map((e) => e.event)).toEqual(['date_changed'])
     expect(events(send)[0].properties).not.toHaveProperty('$device_type')
     expect(events(send)[0].properties).not.toHaveProperty('$screen_width')
+  })
+
+  it('says which filtered view was shared or opened', () => {
+    const send = setup()
+    captureViewShared(game, 'timeline', 'copied')
+    captureViewLinkOpened(game, 'shot_chart')
+    expect(events(send).map((e) => [e.event, e.properties.surface])).toEqual([['view_shared', 'timeline'], ['view_link_opened', 'shot_chart']])
   })
 
   it('says how a play was shared', () => {

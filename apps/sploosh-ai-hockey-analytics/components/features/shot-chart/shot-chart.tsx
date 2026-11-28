@@ -23,8 +23,10 @@ import { VideoOverlay } from './video-overlay'
 import { scorebugColors } from '@/components/features/game-header/scorebug'
 import { getShareGameStatus } from '@/lib/game-share-card'
 import { buildShotChartSvg, exportFileName, type ExportOptions } from '@/lib/shot-chart-export'
-import { captureFilterChanged, capturePlayEvent, captureShotChartExported, captureShotChartPreviewed, type FilterChange, type PlayRef } from '@/lib/analytics'
+import { captureFilterChanged, capturePlayEvent, captureViewLinkOpened, captureShotChartExported, captureShotChartPreviewed, type FilterChange, type PlayRef } from '@/lib/analytics'
 import { useSectionView } from '@/components/shared/analytics'
+import { ShareViewButton } from '@/components/shared/share-play/share-view-button'
+import { readViewLink, SHOT_RESULTS, type ShotResult } from '@/lib/view-link'
 import { SharePlayButton } from '@/components/shared/share-play/share-play-button'
 import { ShotChartExportDialog } from './shot-chart-export-dialog'
 import { ShotStatistics, teamShotStats } from './shot-statistics'
@@ -99,11 +101,17 @@ export const ShotChart: React.FC<ShotChartProps> = ({
 
   const savedPrefs = loadPreferences()
   
+  // A shared view's filters win over the saved ones, and are not saved over them
+  const [linkedView] = useState(() => (typeof window === 'undefined' ? null : readViewLink(window.location.search, gameData.id, 'shot_chart')))
+  const fromLinkRef = React.useRef(Boolean(linkedView))
+
   // Filter state with localStorage defaults
-  const [selectedTeam, setSelectedTeam] = useState<number | undefined>(undefined)
-  const [selectedPeriod, setSelectedPeriod] = useState<number | undefined>(undefined)
+  const [selectedTeam, setSelectedTeam] = useState<number | undefined>(
+    () => [gameData.awayTeam, gameData.homeTeam].find((t) => t?.abbrev === linkedView?.team)?.id,
+  )
+  const [selectedPeriod, setSelectedPeriod] = useState<number | undefined>(linkedView?.period)
   const [selectedResults, setSelectedResults] = useState<Array<'goal' | 'shot-on-goal' | 'missed-shot' | 'blocked-shot'>>(
-    savedPrefs?.selectedResults ?? [
+    (linkedView ? SHOT_RESULTS.filter((r) => linkedView.show.includes(r)) as ShotResult[] : undefined) ?? savedPrefs?.selectedResults ?? [
       'goal',
       'shot-on-goal',
       'missed-shot',
@@ -243,8 +251,18 @@ export const ShotChart: React.FC<ShotChartProps> = ({
 
   const sectionRef = useSectionView<HTMLDivElement>('shot_chart', gameData)
   const statisticsRef = useSectionView<HTMLDivElement>('statistics', gameData)
-  const trackFilter = (filter: FilterChange['filter'], value: string, enabled?: boolean) =>
+  const trackFilter = (filter: FilterChange['filter'], value: string, enabled?: boolean) => {
+    fromLinkRef.current = false
     captureFilterChanged(gameData, { surface: 'shot_chart', filter, value, enabled })
+  }
+
+  useEffect(() => {
+    if (!linkedView) return
+    captureViewLinkOpened(gameData, 'shot_chart')
+    // Waits for the header above to take its place
+    const timer = setTimeout(() => document.getElementById('shot-chart')?.scrollIntoView({ block: 'start' }), 600)
+    return () => clearTimeout(timer)
+  }, [])
 
   // Clear filters to defaults
   const handleClearFilters = () => {
@@ -266,7 +284,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({
 
   // Save preferences to localStorage whenever they change
   React.useEffect(() => {
-    if (typeof window === 'undefined') return
+    if (typeof window === 'undefined' || fromLinkRef.current) return
     
     try {
       const preferences = {
@@ -373,7 +391,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({
   }
 
   return (
-    <div ref={sectionRef} className={`flex flex-col gap-4 ${className}`}>
+    <div ref={sectionRef} id="shot-chart" className={`flex scroll-mt-20 flex-col gap-4 ${className}`}>
       {/* Filters and Legend */}
       <div className="bg-muted/50 p-3 sm:p-4 rounded-lg">
         <div className="flex flex-col lg:flex-row gap-4 lg:gap-6">
@@ -485,7 +503,10 @@ export const ShotChart: React.FC<ShotChartProps> = ({
                   max="3"
                   step="0.1"
                   value={markerScale}
-                  onChange={(e) => setMarkerScale(Number(e.target.value))}
+                  onChange={(e) => {
+                    fromLinkRef.current = false
+                    setMarkerScale(Number(e.target.value))
+                  }}
                   className="flex-1 h-2 bg-muted rounded-lg appearance-none cursor-pointer accent-primary"
                 />
                 <span className="text-xs text-muted-foreground w-8 text-right tabular-nums">
@@ -687,7 +708,16 @@ export const ShotChart: React.FC<ShotChartProps> = ({
           </svg>
         </div>
         
-        <div className="mt-2 flex justify-end">
+        <div className="mt-2 flex justify-end gap-2">
+          <ShareViewButton
+            game={gameData}
+            surface="shot_chart"
+            filters={() => ({
+              team: [gameData.awayTeam, gameData.homeTeam].find((t) => t?.id === selectedTeam)?.abbrev,
+              period: selectedPeriod,
+              show: SHOT_RESULTS.filter((r) => selectedResults.includes(r)),
+            })}
+          />
           <button
             type="button"
             onClick={() => {
@@ -697,7 +727,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({
             }}
             className="min-h-[44px] px-4 text-sm font-medium rounded-md border border-border hover:bg-muted transition-colors"
           >
-            Export shot chart
+            Export chart
           </button>
         </div>
         {exportOpen && (
