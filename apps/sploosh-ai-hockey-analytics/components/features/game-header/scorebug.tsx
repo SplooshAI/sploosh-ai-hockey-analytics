@@ -266,7 +266,7 @@ export const Scorebug: React.FC<ScorebugProps> = ({ variant = 'keeper', awayTeam
         </div>
       </div>
       {venue && (
-        <div data-testid="scorebug-venue" className="relative mt-3 whitespace-nowrap text-center text-[clamp(6px,2.6vw,10px)] font-semibold uppercase tracking-[0.08em] opacity-75 sm:text-xs sm:tracking-[0.25em]">{venue}</div>
+        <div data-testid="scorebug-venue" className="relative mt-3 whitespace-nowrap text-center text-[clamp(6px,2.6vw,10px)] font-semibold uppercase tracking-[0.08em] opacity-75 max-[399px]:tracking-normal sm:text-xs sm:tracking-[0.25em]">{venue}</div>
       )}
     </div>
   )

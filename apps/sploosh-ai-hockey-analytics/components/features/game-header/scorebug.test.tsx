@@ -77,6 +77,8 @@ describe('Scorebug', () => {
   it('keeps the arena line and the ribbon on one line at any width', () => {
     renderBug()
     expect(screen.getByTestId('scorebug-venue').className).toContain('whitespace-nowrap')
+    // Letter spacing closes up on narrow phones so a long arena line still fits
+    expect(screen.getByTestId('scorebug-venue').className).toContain('max-[399px]:tracking-normal')
     expect(screen.getByTestId('scorebug-badge').querySelector('span')?.className).toContain('whitespace-nowrap')
   })
 
