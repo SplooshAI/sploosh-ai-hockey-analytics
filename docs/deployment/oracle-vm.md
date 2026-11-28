@@ -131,11 +131,15 @@ matches what shipped.
 
 ### Automatic deploys from GitHub Actions
 
-After the version-bump PR merges, the `deploy` job in `.github/workflows/main-merge.yml`
-runs `deploy-to-oracle.sh up app` from `main` and then checks that the public site
-returns 200. It runs unattended: every merge to `main` ships to production in about five
-minutes. To require an approval first, add Required reviewers to the `hockey-preview`
-GitHub Environment (Settings > Environments).
+After the version-bump PR merges, Main Branch Merge starts the **Deploy Preview**
+workflow (`.github/workflows/deploy-preview.yml`), so each deploy shows as its own run
+in the Actions list. It runs `deploy-to-oracle.sh up app` from `main` and then checks
+that the public site returns 200. It runs unattended: every merge to `main` ships to
+the live site in about five minutes. To deploy by hand, use Actions > Deploy Preview >
+Run workflow. To require an approval first, add Required reviewers to the
+`hockey-preview` GitHub Environment (Settings > Environments).
+
+A failed deploy fails the Deploy Preview run, not the Main Branch Merge run.
 
 Set up once in the repository settings:
 

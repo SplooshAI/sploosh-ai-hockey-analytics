@@ -41,7 +41,9 @@ deployment. The main workflows are:
 2. **pr-build-check.yml**: Runs build checks on pull requests
 3. **main-merge.yml**: Automatically bumps version and creates version
    bump PRs when changes are merged to main
-4. **cleanup_ghcr.yml**: Cleans up old container images from GitHub Container Registry
+4. **deploy-preview.yml**: Deploys `main` to hockey-preview.sploosh.ai,
+   started by main-merge.yml or by hand
+5. **cleanup_ghcr.yml**: Cleans up old container images from GitHub Container Registry
 
 ## Semantic Versioning
 
@@ -65,6 +67,7 @@ When a PR is merged to main:
 3. A PR is automatically created with the version updates
 4. Once checks pass, the version bump PR is automatically merged
 5. The temporary branch is cleaned up
+6. The Deploy Preview workflow is started
 
 ## PR Title Requirements
 
