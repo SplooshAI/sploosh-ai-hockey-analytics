@@ -38,3 +38,8 @@ so each deploy shows as its own run in the Actions list.
 Done 2026-11-28: an open tab asks `/api/version` when it comes back into view and every ten minutes while
 visible. A newer version shows a bar with Refresh and Later. It never reloads by itself. Only tabs that
 loaded this version or a later one can show it.
+
+## 7. Export the shot chart as shown
+
+Export the shot chart as shown, with the current filters, as SVG, PNG, or JPG. Add PDF if annotations or notes
+are kept with the chart. New export controls send PostHog events.
