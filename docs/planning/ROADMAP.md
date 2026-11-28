@@ -32,3 +32,11 @@ in the visitor's time zone, and a link to the repository. Keep the three reading
 
 Done 2026-11-28: Main Branch Merge starts [Deploy Preview](../deployment/oracle-vm.md#automatic-deploys-from-github-actions),
 so each deploy shows as its own run in the Actions list.
+
+## 6. Tell visitors a new version is available
+
+Brainstorm how an open tab could notice that a newer version has been deployed and invite the visitor to
+refresh. A tab left open keeps running the old code until it is reloaded.
+
+Questions to settle: how the app learns the live version, how often it checks, what the notice looks like
+on a phone, whether it ever refreshes by itself, and what to track in analytics.
