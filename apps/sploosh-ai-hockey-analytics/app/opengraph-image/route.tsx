@@ -1,13 +1,10 @@
 import { ImageResponse } from 'next/og'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
-import { SITE } from '@/lib/constants'
 
-export const alt = SITE.name
-export const size = { width: 1200, height: 630 }
-export const contentType = 'image/png'
+const size = { width: 1200, height: 630 }
 
-export default async function Image() {
+export async function GET() {
   const logo = await readFile(
     path.join(process.cwd(), 'public/sploosh.ai/sploosh-ai-character-transparent.png')
   )

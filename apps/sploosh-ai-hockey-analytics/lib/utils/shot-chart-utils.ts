@@ -373,3 +373,11 @@ export function filterShotsByResult(
   if (results.length === 0) return [] // No filters selected = no shots shown
   return shots.filter(shot => results.includes(shot.result))
 }
+
+export function getGoalStarPoints(cx: number, cy: number, outerRadius: number) {
+  return Array.from({ length: 10 }, (_, index) => {
+    const radius = index % 2 === 0 ? outerRadius : outerRadius * 0.45
+    const angle = (index * Math.PI) / 5 - Math.PI / 2
+    return `${cx + radius * Math.cos(angle)},${cy + radius * Math.sin(angle)}`
+  }).join(' ')
+}
