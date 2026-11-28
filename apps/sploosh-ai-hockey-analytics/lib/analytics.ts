@@ -335,6 +335,14 @@ export function captureShotChartExported(game: GameRef, choice: ChartView & { fo
   })
 }
 
+export function captureViewShared(game: GameRef, surface: PlayRef['surface'], method: 'share_sheet' | 'copied') {
+  capture('view_shared', '/', { surface, method, ...gameProperties(game, `Shared view: ${surface}`) })
+}
+
+export function captureViewLinkOpened(game: GameRef, surface: PlayRef['surface']) {
+  capture('view_link_opened', '/', { surface, ...gameProperties(game, `Opened view link: ${surface}`) })
+}
+
 const linkTargets: Record<string, 'nhl' | 'sploosh' | 'github'> = {
   'www.nhl.com': 'nhl',
   'www.sploosh.ai': 'sploosh',
@@ -372,7 +380,7 @@ export function captureUpdateNotice(event: UpdateNoticeEvent, from: string, to: 
 }
 
 function capture(
-  event: UpdateNoticeEvent | '$pageview' | 'game_viewed' | 'date_changed' | 'filter_changed' | 'section_viewed' | 'game_shared' | 'shot_chart_exported' | 'shot_chart_export_previewed' | 'outbound_link_opened' | 'share_qr_opened' | PlayEvent,
+  event: UpdateNoticeEvent | '$pageview' | 'game_viewed' | 'date_changed' | 'filter_changed' | 'section_viewed' | 'game_shared' | 'view_shared' | 'view_link_opened' | 'shot_chart_exported' | 'shot_chart_export_previewed' | 'outbound_link_opened' | 'share_qr_opened' | PlayEvent,
   pathname: string,
   properties: Record<string, string | number | boolean>,
 ) {

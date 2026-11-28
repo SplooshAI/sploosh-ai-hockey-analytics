@@ -46,7 +46,8 @@ describe('opening a play link', () => {
     expect(screen.getByText('★ Shared with you')).toBeInTheDocument()
     expect(card('goal')).toHaveClass('opacity-40')
     fireEvent.click(screen.getByRole('button', { name: 'Show all' }))
-    expect(card('goal')).not.toHaveClass('opacity-40')
+    expect(card('goal')).toBeNull()
+    expect(card('penalty')).not.toHaveClass('opacity-40')
     expect(screen.queryByText('★ Shared with you')).toBeNull()
   })
 
@@ -59,6 +60,15 @@ describe('opening a play link', () => {
     expect(screen.getByText('★ Shared with you')).toBeInTheDocument()
     fireEvent.click(document.body)
     expect(screen.queryByText('★ Shared with you')).toBeNull()
+  })
+
+  it('shows every period of the shared kind after leaving, without saving it', () => {
+    window.history.replaceState({}, '', '/?gameId=7&event=2')
+    const later = { ...play(3, 'penalty'), periodDescriptor: { number: 3, periodType: 'REG' } }
+    render(<GameTimeline gameData={{ ...game, plays: [...game.plays, later] }} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Show all' }))
+    expect([...document.querySelectorAll('article')].map((a) => a.id)).toEqual(['play-2', 'play-3'])
+    expect(window.localStorage.getItem('gameTimelinePreferences')).toBe(JSON.stringify({ selectedEventTypes: ['goal'] }))
   })
 
   it('opens the replay for a goal link that asks for it', () => {

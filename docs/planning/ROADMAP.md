@@ -52,4 +52,4 @@ link opens its replay muted. The gear in the sidebar holds analytics switches.
 
 A shared play previews with its own social card and headline.
 
-Next: shared links that keep the shot chart view and play-by-play filters.
+**Share view** on the shot chart and play-by-play keeps their filters in the link.

@@ -11,9 +11,11 @@ import { excludeShootoutAttempts } from '@/lib/utils/shootout'
 import Image from 'next/image'
 import { RedLightIcon } from './red-light-icon'
 import { VideoOverlay } from '../shot-chart/video-overlay'
-import { captureFilterChanged, capturePlayEvent, type FilterChange, type PlayRef } from '@/lib/analytics'
+import { captureFilterChanged, capturePlayEvent, captureViewLinkOpened, type FilterChange, type PlayRef } from '@/lib/analytics'
 import { useSectionView } from '@/components/shared/analytics'
 import { SharePlayButton } from '@/components/shared/share-play/share-play-button'
+import { ShareViewButton } from '@/components/shared/share-play/share-view-button'
+import { readViewLink } from '@/lib/view-link'
 import { linkedPlayId, linkWantsReplay } from '@/lib/share-url'
 
 interface GameTimelineProps {
@@ -257,7 +259,11 @@ export function GameTimeline({ gameData, className = '' }: GameTimelineProps) {
 
   const savedPrefs = loadPreferences()
   
-  const [selectedPeriod, setSelectedPeriod] = useState<number | undefined>(undefined)
+  // A shared view's filters win over the saved ones, and are not saved over them
+  const [linkedView] = useState(() => (typeof window === 'undefined' ? null : readViewLink(window.location.search, gameData.id, 'timeline')))
+  const fromLinkRef = React.useRef(Boolean(linkedView))
+
+  const [selectedPeriod, setSelectedPeriod] = useState<number | undefined>(linkedView?.period)
   
   // Get unique event types from the data, sorted alphabetically by label
   const availableEventTypes = useMemo(() => {
@@ -277,6 +283,7 @@ export function GameTimeline({ gameData, className = '' }: GameTimelineProps) {
   // Default to showing only goals if goals exist, otherwise show all events
   // Use saved preferences if they exist
   const [selectedEventTypes, setSelectedEventTypes] = useState<string[]>(() => {
+    if (linkedView) return linkedView.show
     if (savedPrefs?.selectedEventTypes !== undefined) {
       return savedPrefs.selectedEventTypes
     }
@@ -329,17 +336,30 @@ export function GameTimeline({ gameData, className = '' }: GameTimelineProps) {
     return () => timers.forEach(clearTimeout)
   }, [linkedId])
 
+  // Leaving a shared play shows every period of that kind of play, without saving over the visitor's choices
+  const leaveLinkedPlay = React.useCallback(() => {
+    const play = events.find((e) => e.eventId === linkedId)
+    if (play) {
+      fromLinkRef.current = true
+      setSelectedPeriod(undefined)
+      setSelectedEventTypes([play.type])
+    }
+    setLinkedId(null)
+  }, [events, linkedId])
+
   // A tap anywhere off the shared play brings the rest back. The replay and other dialogs do not count
   React.useEffect(() => {
     if (linkedId === null) return
     const onClick = (event: MouseEvent) => {
       const target = event.target as Element
       if (!target.isConnected || target.closest(`#play-${linkedId}, [role="dialog"], [data-keeps-link]`)) return
-      setLinkedId(null)
+      // A control, such as a filter, does what it says
+      if (target.closest('button, a, input, select, label')) setLinkedId(null)
+      else leaveLinkedPlay()
     }
     document.addEventListener('click', onClick)
     return () => document.removeEventListener('click', onClick)
-  }, [linkedId])
+  }, [linkedId, leaveLinkedPlay])
 
   const filteredEvents = useMemo(() => {
     let filtered = events
@@ -373,6 +393,7 @@ export function GameTimeline({ gameData, className = '' }: GameTimelineProps) {
   const sectionRef = useSectionView<HTMLDivElement>('timeline', gameData)
   const trackFilter = (filter: FilterChange['filter'], value: string, enabled?: boolean) => {
     setLinkedId(null)
+    fromLinkRef.current = false
     captureFilterChanged(gameData, { surface: 'timeline', filter, value, enabled })
   }
 
@@ -387,7 +408,7 @@ export function GameTimeline({ gameData, className = '' }: GameTimelineProps) {
 
   // Save preferences to localStorage whenever selectedEventTypes changes
   React.useEffect(() => {
-    if (typeof window === 'undefined') return
+    if (typeof window === 'undefined' || fromLinkRef.current) return
     
     try {
       const preferences = {
@@ -399,10 +420,17 @@ export function GameTimeline({ gameData, className = '' }: GameTimelineProps) {
     }
   }, [selectedEventTypes])
 
+  React.useEffect(() => {
+    if (!linkedView) return
+    captureViewLinkOpened(gameData, 'timeline')
+    const timer = setTimeout(() => document.getElementById('play-by-play')?.scrollIntoView({ block: 'start' }), 600)
+    return () => clearTimeout(timer)
+  }, [])
+
   const rosterSpots = gameData.rosterSpots || []
 
   return (
-    <div ref={sectionRef} className={`space-y-6 ${className}`}>
+    <div ref={sectionRef} id="play-by-play" className={`scroll-mt-20 space-y-6 ${className}`}>
       {/* Header */}
       <div className="flex items-center justify-between">
         <h2 className="text-2xl font-bold">Game Timeline</h2>
@@ -503,6 +531,10 @@ export function GameTimeline({ gameData, className = '' }: GameTimelineProps) {
         </div>
       </div>
 
+      <div className="flex justify-end">
+        <ShareViewButton game={gameData} surface="timeline" filters={() => ({ period: selectedPeriod, show: selectedEventTypes })} />
+      </div>
+
       {/* Timeline */}
       <div className="space-y-4">
         {filteredEvents.length === 0 ? (
@@ -520,7 +552,7 @@ export function GameTimeline({ gameData, className = '' }: GameTimelineProps) {
               onReplay={setVideoOverlay}
               linked={event.eventId === linkedId}
               dimmed={linkedId !== null && event.eventId !== linkedId}
-              onShowAll={() => setLinkedId(null)}
+              onShowAll={leaveLinkedPlay}
             />
           ))
         )}

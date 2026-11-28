@@ -34,6 +34,8 @@ links, Device details.
 | `shot_detail_opened` | A shot's details stay open for 0.8 seconds, once per shot per visit | `surface`, `event_type`, `period`, `event_id`, `game_id`, `game_date`, `away`, `home`, `team`, `player`, `sweater_number`, `time_remaining`, `away_score`, `home_score`, `$screen_name` | Which shots, teams, and players get a closer look? |
 | `play_shared` | A play's Share button succeeds | `method` (`share_sheet`, `copied`), `replay` (the link opens the video), the same fields as `shot_detail_opened` | Which plays do people pass along, and from where? |
 | `play_link_opened` | A shared play link shows its play | `replay`, the same fields as `shot_detail_opened` | Do shared plays bring people in? |
+| `view_shared` | A Share view button succeeds | `surface` (`shot_chart`, `timeline`), `method`, game fields | Do people share filtered views? |
+| `view_link_opened` | A shared view applies its filters | `surface`, game fields | Do shared views bring people in? |
 | `replay_opened` | A replay is launched | the same, `surface` is `shot_chart` or `timeline` | Which replays get watched, and from where? |
 | `replay_failed` | The player reports the video cannot play | the same | Which replays are broken? |
 | `filter_changed` | A shot chart or timeline filter changes | `surface`, `filter` (`team`, `period`, `result`, `event_type`), `value`, `enabled`, game fields | Which filters get used? |
