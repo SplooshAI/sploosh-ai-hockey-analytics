@@ -2,11 +2,21 @@
 import { useEffect, useState, type RefObject } from 'react'
 import { EventScorebug } from '@/components/features/game-timeline/event-scorebug'
 
+interface StickyTeam {
+  abbrev?: string
+  logo?: string
+  score?: number
+  sog?: number
+  record?: string
+}
+
 interface StickyScorebugProps {
   /** The full-size scorebug; the compact bar shows once it has scrolled off the top */
   targetRef: RefObject<HTMLElement | null>
-  away?: { abbrev?: string; logo?: string; score?: number }
-  home?: { abbrev?: string; logo?: string; score?: number }
+  away?: StickyTeam
+  home?: StickyTeam
+  /** True once the game has started: shots on goal show instead of the records */
+  showSog: boolean
   /** The header's status line; "2nd Period - 13:38" is split into period and clock */
   status: string
 }
@@ -15,7 +25,7 @@ interface StickyScorebugProps {
  * The collapsed form of the game header, pinned to the top of the content column. It is fixed rather
  * than sticky because sticky would let go at the end of the header's own card.
  */
-export function StickyScorebug({ targetRef, away, home, status }: StickyScorebugProps) {
+export function StickyScorebug({ targetRef, away, home, status, showSog }: StickyScorebugProps) {
   const [scrolledPast, setScrolledPast] = useState(false)
 
   useEffect(() => {
@@ -32,6 +42,7 @@ export function StickyScorebug({ targetRef, away, home, status }: StickyScorebug
 
   if (!scrolledPast) return null
   const [period, clock] = status.split(' - ')
+  const note = (team?: StickyTeam) => (showSog ? `${team?.sog ?? 0} SOG` : team?.record)
 
   return (
     <div
@@ -45,6 +56,7 @@ export function StickyScorebug({ targetRef, away, home, status }: StickyScorebug
         score={{ away: away?.score ?? 0, home: home?.score ?? 0 }}
         period={period}
         clock={clock}
+        notes={{ away: note(away), home: note(home) }}
       />
     </div>
   )
