@@ -20,6 +20,8 @@ interface ShotTooltipProps {
   goalieInNetName?: string
   gameData?: any
   onWatchReplay?: () => void
+  /** The button that shares this play */
+  shareButton?: React.ReactNode
   visible: boolean
   x: number
   y: number
@@ -40,6 +42,7 @@ export const ShotTooltip: React.FC<ShotTooltipProps> = ({
   goalieInNetName,
   gameData,
   onWatchReplay,
+  shareButton,
   visible,
   x,
   y,
@@ -366,6 +369,8 @@ export const ShotTooltip: React.FC<ShotTooltipProps> = ({
             </div>
           )}
           
+          {shareButton && <div className="mt-2 flex justify-center">{shareButton}</div>}
+
           {/* Watch Replay button for goals */}
           {shot.result === 'goal' && shot.highlightClipId && onWatchReplay && (
             <div className="mt-2 pt-2 border-t border-border">

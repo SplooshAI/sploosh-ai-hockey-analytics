@@ -122,6 +122,7 @@ export const VideoOverlay: React.FC<VideoOverlayProps> = ({
   return (
     <div
       ref={overlayRef}
+      data-keeps-link
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto"
       onClick={handleOverlayClick}
     >

@@ -166,6 +166,8 @@ function HomeContent() {
     try {
       const url = new URL(window.location.href)
       url.searchParams.set('gameId', gameId.toString())
+      // A shared play belongs to the game it was shared from
+      url.searchParams.delete('event')
       window.history.replaceState({}, '', url)
     } catch (err) {
       console.error('Failed to update URL:', err)

@@ -18,12 +18,22 @@ cookies, person profiles, session recording, the raw address bar, or a Referer h
 Capture happens only on `hockey-preview.sploosh.ai`. Visitors can turn it off on `/privacy` or
 with `?analytics=off`, and Do Not Track is respected. The visit ID lives in memory only.
 
+While the Device details choice is on, every event also carries `$device_type`, `$os`, `$browser`,
+`$screen_width`, `$screen_height`, and, where the browser reports them truthfully, `$browser_version`, `$os_version`,
+and `device_model` (`lib/device.ts`). Apple browsers never report a model, and desktop user agents repeat a frozen
+system version, so those are left out. The user agent itself is never sent. Which devices are people using, and for what?
+
+The gear in the sidebar and `/privacy` turn off all analytics, or one of: Browsing, Plays and replays, Sharing and
+links, Device details.
+
 | Event | When | Properties | Question |
 | --- | --- | --- | --- |
 | `$pageview` | `/` or `/privacy` is opened | `entry` (`default`, `game`, `date`), `has_tz`, `$pathname`, `$current_url` | Plain address, or a game or date link? |
 | `game_viewed` | A game loads, once per opening, refreshes excluded | `via` (`link`, `sidebar`), `game_id`, `game_date`, `away`, `home`, `game_state`, `gamecenter_url`, `$screen_name` | Which games get opened, and live, final, or upcoming? |
 | `date_changed` | The visitor changes the date | `via` (`arrow`, `calendar`, `today`, `first_game`), `date`, `days_from_today`, `$screen_name` | Which dates get browsed? |
 | `shot_detail_opened` | A shot's details stay open for 0.8 seconds, once per shot per visit | `surface`, `event_type`, `period`, `event_id`, `game_id`, `game_date`, `away`, `home`, `team`, `player`, `sweater_number`, `time_remaining`, `away_score`, `home_score`, `$screen_name` | Which shots, teams, and players get a closer look? |
+| `play_shared` | A play's Share button succeeds | `method` (`share_sheet`, `copied`), `replay` (the link opens the video), the same fields as `shot_detail_opened` | Which plays do people pass along, and from where? |
+| `play_link_opened` | A shared play link shows its play | `replay`, the same fields as `shot_detail_opened` | Do shared plays bring people in? |
 | `replay_opened` | A replay is launched | the same, `surface` is `shot_chart` or `timeline` | Which replays get watched, and from where? |
 | `replay_failed` | The player reports the video cannot play | the same | Which replays are broken? |
 | `filter_changed` | A shot chart or timeline filter changes | `surface`, `filter` (`team`, `period`, `result`, `event_type`), `value`, `enabled`, game fields | Which filters get used? |

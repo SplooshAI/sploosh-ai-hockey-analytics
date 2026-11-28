@@ -5,6 +5,7 @@ import { X } from 'lucide-react'
 import { GamesList } from '@/components/features/games/list/games-list'
 import { Version } from '../../shared/version/version'
 import { NHLAttribution } from '../../shared/nhl-attribution/nhl-attribution'
+import { SettingsButton } from '@/components/shared/settings/settings-button'
 import { GamesDatePicker } from '@/components/features/games/date-picker/games-date-picker'
 import { isSameDay, startOfDay } from 'date-fns'
 
@@ -52,6 +53,7 @@ export default function Sidebar({ onClose, onGameSelect, onRefresh }: SidebarPro
                     >
                         NHL Games
                     </button>
+                    <SettingsButton />
                 </div>
 
                 <div className="relative z-10">

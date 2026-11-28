@@ -44,3 +44,10 @@ loaded this version or a later one can show it.
 Done 2026-11-28: **Export shot chart** previews the chart as filtered, with a small or large scorebug and an optional
 legend and team stats, then saves SVG, PNG, or JPG. Both the preview and the download send PostHog events.
 Add PDF if annotations or notes are ever kept with the chart.
+
+## 8. Share a play
+
+Done 2026-11-28: every play card and shot detail has a Share button. A link opens on that play, highlighted, and a goal
+link opens its replay muted. The gear in the sidebar holds analytics switches.
+
+Next: shared links that keep the shot chart view and play-by-play filters, and a social card for a goal.

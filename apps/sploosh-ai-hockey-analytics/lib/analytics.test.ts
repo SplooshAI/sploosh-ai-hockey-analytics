@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { captureDateChanged, captureFilterChanged, captureGameShared, captureShotChartExported, captureShotChartPreviewed, captureLink, captureUpdateNotice, captureSectionViewed, captureGameViewed, capturePageview, capturePlayEvent, entryKind, gameTitle, setAnalyticsEnabled } from './analytics'
+import { captureDateChanged, captureFilterChanged, captureGameShared, captureShotChartExported, captureShotChartPreviewed, captureLink, captureUpdateNotice, captureSectionViewed, captureGameViewed, capturePageview, setCategoryEnabled, capturePlayEvent, entryKind, gameTitle, setAnalyticsEnabled } from './analytics'
 
 afterEach(() => {
   setAnalyticsEnabled(true)
@@ -13,6 +13,7 @@ function setup({ hostname = 'hockey-preview.sploosh.ai', token = 'test-token', d
     location: { hostname, search: '?email=private', hash: '#secret' },
     localStorage: window.localStorage,
     dispatchEvent: window.dispatchEvent.bind(window),
+    screen: { width: 1280, height: 800 },
   })
   vi.stubGlobal('navigator', { doNotTrack })
   const send = vi.fn().mockResolvedValue(new Response())
@@ -35,6 +36,11 @@ describe('capturePageview', () => {
       properties: {
         entry: 'game',
         has_tz: false,
+        $device_type: expect.any(String),
+        $os: expect.any(String),
+        $browser: expect.any(String),
+        $screen_width: expect.any(Number),
+        $screen_height: expect.any(Number),
         $pathname: '/',
         app_version: expect.any(String),
         $current_url: 'https://hockey-preview.sploosh.ai/',
@@ -196,6 +202,33 @@ describe('filter and section events', () => {
 
 describe('sharing and links', () => {
   const events = (send: ReturnType<typeof setup>) => send.mock.calls.map((c) => JSON.parse(c[1].body))
+
+  it('adds the broad device categories to every event, and no user agent', () => {
+    const send = setup()
+    captureGameShared(game, 'copied')
+    const { properties } = events(send)[0]
+    expect(properties).toMatchObject({ $device_type: expect.any(String), $os: expect.any(String), $browser: expect.any(String) })
+    expect(JSON.stringify(properties)).not.toContain('Mozilla')
+  })
+
+  it('leaves out a category or the device details once turned off', () => {
+    const send = setup()
+    setCategoryEnabled('sharing', false)
+    setCategoryEnabled('device', false)
+    captureGameShared(game, 'copied')
+    captureDateChanged(new Date(), 'arrow')
+    setCategoryEnabled('sharing', true)
+    setCategoryEnabled('device', true)
+    expect(events(send).map((e) => e.event)).toEqual(['date_changed'])
+    expect(events(send)[0].properties).not.toHaveProperty('$device_type')
+    expect(events(send)[0].properties).not.toHaveProperty('$screen_width')
+  })
+
+  it('says how a play was shared', () => {
+    const send = setup()
+    capturePlayEvent('play_shared', { surface: 'timeline', game, period: 1, eventId: 1, eventType: 'goal' }, { method: 'copied' })
+    expect(events(send)[0]).toMatchObject({ event: 'play_shared', properties: { method: 'copied', surface: 'timeline', event_id: 1 } })
+  })
 
   it('reports the export preview, then the format and scorebug saved', () => {
     const send = setup()

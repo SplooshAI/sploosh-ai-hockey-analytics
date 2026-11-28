@@ -1,4 +1,5 @@
 import { differenceInCalendarDays, format } from 'date-fns'
+import { deviceDetails, deviceKind, loadDeviceHints } from './device'
 import { getVersionInfo } from './version'
 
 // All PostHog events go through this file. Send allowlisted values only, never the raw
@@ -11,6 +12,8 @@ const routes = new Set(['/', '/privacy'])
 
 let optedOutInMemory: boolean | undefined
 let visitId: string | undefined
+
+if (typeof navigator !== 'undefined') void loadDeviceHints()
 
 export function optedOut(): boolean {
   try {
@@ -31,6 +34,49 @@ export function setAnalyticsEnabled(enabled: boolean) {
   }
   if (!enabled) visitId = undefined
   window.dispatchEvent(new Event(preferenceEvent))
+}
+
+export const analyticsCategories = [
+  { id: 'browsing', label: 'Browsing', detail: 'Pages, games, dates, sections, and filters' },
+  { id: 'plays', label: 'Plays and replays', detail: 'Shot details and replays you open' },
+  { id: 'sharing', label: 'Sharing and links', detail: 'Shares, shot chart exports, share codes, and outside links' },
+  { id: 'device', label: 'Device details', detail: 'Device type and model, system and browser versions, and screen size' },
+] as const
+
+export type AnalyticsCategory = (typeof analyticsCategories)[number]['id']
+
+const categoriesKey = 'hockey-analytics-categories-off'
+let categoriesInMemory: string | undefined
+
+// A comma separated string, so React sees the same value until something changes
+export function categoriesOff(): string {
+  try {
+    return categoriesInMemory ?? window.localStorage.getItem(categoriesKey) ?? ''
+  } catch {
+    return categoriesInMemory ?? ''
+  }
+}
+
+export const categoryEnabled = (category: AnalyticsCategory) => !categoriesOff().split(',').includes(category)
+
+export function setCategoryEnabled(category: AnalyticsCategory, enabled: boolean) {
+  const off = new Set(categoriesOff().split(',').filter(Boolean))
+  if (enabled) off.delete(category)
+  else off.add(category)
+  const value = [...off].join(',')
+  categoriesInMemory = value
+  try {
+    window.localStorage.setItem(categoriesKey, value)
+    categoriesInMemory = undefined
+  } catch {
+    // The in-memory preference still applies if the browser blocks storage.
+  }
+  window.dispatchEvent(new Event(preferenceEvent))
+}
+
+function categoryOf(event: string): AnalyticsCategory {
+  if (event === 'shot_detail_opened' || event === 'replay_opened' || event === 'replay_failed') return 'plays'
+  return /share|export|link/.test(event) ? 'sharing' : 'browsing'
 }
 
 export function subscribeToAnalyticsPreference(listener: () => void) {
@@ -159,12 +205,14 @@ export interface PlayRef {
   eventId: number
 }
 
-export type PlayEvent = 'shot_detail_opened' | 'replay_opened' | 'replay_failed'
+export type PlayEvent = 'shot_detail_opened' | 'replay_opened' | 'replay_failed' | 'play_shared' | 'play_link_opened'
 
 const playLabels: Record<PlayEvent, string> = {
   shot_detail_opened: 'Shot detail',
   replay_opened: 'Replay',
   replay_failed: 'Replay failed',
+  play_shared: 'Shared play',
+  play_link_opened: 'Opened play link',
 }
 
 type PlayDetails = Partial<{
@@ -202,7 +250,7 @@ export function playDetails({ game, eventId }: Pick<PlayRef, 'game' | 'eventId'>
   }
 }
 
-export function capturePlayEvent(event: PlayEvent, ref: PlayRef) {
+export function capturePlayEvent(event: PlayEvent, ref: PlayRef, extra: { method?: 'share_sheet' | 'copied'; replay?: boolean } = {}) {
   const { surface, game, eventType, period, eventId } = ref
   const { id, gameDate, awayTeam, homeTeam } = game
   const details = playDetails(ref)
@@ -214,6 +262,7 @@ export function capturePlayEvent(event: PlayEvent, ref: PlayRef) {
 
   capture(event, '/', {
     surface,
+    ...extra,
     event_type: eventType,
     period,
     event_id: eventId,
@@ -330,6 +379,15 @@ function capture(
   const token = process.env.NEXT_PUBLIC_HOCKEY_POSTHOG_TOKEN
   if (!token || window.location.hostname !== productionHost || optedOut() || navigator.doNotTrack === '1') return
 
+  if (!categoryEnabled(categoryOf(event))) return
+  const device = categoryEnabled('device')
+    ? {
+        ...deviceKind(navigator.userAgent ?? '', navigator.maxTouchPoints),
+        ...deviceDetails(navigator.userAgent ?? ''),
+        ...(window.screen ? { $screen_width: window.screen.width, $screen_height: window.screen.height } : {}),
+      }
+    : {}
+
   visitId ??= crypto.randomUUID()
   void fetch(endpoint, {
     method: 'POST',
@@ -342,6 +400,7 @@ function capture(
       distinct_id: visitId,
       properties: {
         ...properties,
+        ...device,
         $pathname: pathname,
         // So reports can tell tabs still running old code apart
         app_version: getVersionInfo().version,
