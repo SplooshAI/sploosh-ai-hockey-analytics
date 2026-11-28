@@ -9,6 +9,8 @@ interface NHLEdgeHockeyRinkProps {
   iceTexturePattern?: string;
   zamboniImage?: string;
   displayZamboni?: boolean;
+  /** How strongly the painted lines, circles, and creases show, 0 to 1 */
+  markingsOpacity?: number;
 }
 
 const DEFAULT_CENTER_ICE_LOGO_SPLOOSH_AI = "/sploosh.ai/sploosh-ai-character-transparent.png"
@@ -22,7 +24,8 @@ export const NHLEdgeHockeyRink = ({
   className = "w-full h-auto",
   iceTexturePattern = DEFAULT_ICE_TEXTURE_PATTERN_URL,
   zamboniImage = DEFAULT_ZAMBONI_IMAGE,
-  displayZamboni = false
+  displayZamboni = false,
+  markingsOpacity = 1
 }: NHLEdgeHockeyRinkProps) => {
   const [logoError, setLogoError] = useState(false)
   const [isClient, setIsClient] = useState(false)
@@ -104,6 +107,7 @@ export const NHLEdgeHockeyRink = ({
       />
     )}
     {/* Team names removed - misleading since teams switch ends between periods */}
+    <g data-testid="rink-markings" opacity={markingsOpacity}>
     <rect x={1194} width={12} height={1020} className="sc-hZlppA eaOGAc" />
     <g>
       <path
@@ -475,6 +479,7 @@ export const NHLEdgeHockeyRink = ({
     />
     <g>
       <circle fill="#3366CC" cx={1200} cy={510} r={6} />
+    </g>
     </g>
 
     {/* Wrap any Zamboni-related elements in a conditional render */}
