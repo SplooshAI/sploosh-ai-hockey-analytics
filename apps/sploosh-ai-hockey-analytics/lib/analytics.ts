@@ -274,6 +274,9 @@ const linkTargets: Record<string, 'nhl' | 'sploosh' | 'github'> = {
   'github.com': 'github',
 }
 
+// How each destination reads in URL / Screen
+const linkNames = { nhl: 'NHL', sploosh: 'Sploosh.AI', github: 'GitHub' }
+
 /** Reports a followed link by what it is, never its address. Unknown destinations send nothing. */
 export function captureLink(href: string, qrCode: boolean) {
   let url: URL
@@ -284,7 +287,7 @@ export function captureLink(href: string, qrCode: boolean) {
   }
   const target = linkTargets[url.hostname]
   if (target) {
-    capture('outbound_link_opened', '/', { target, qr_code: qrCode, $screen_name: `Link: ${target}` })
+    capture('outbound_link_opened', '/', { target, qr_code: qrCode, $screen_name: `Link: ${linkNames[target]}` })
     return
   }
   // A share QR code opens this app, at a game or at its front page

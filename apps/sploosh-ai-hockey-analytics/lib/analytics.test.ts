@@ -210,6 +210,16 @@ describe('sharing and links', () => {
     expect(JSON.stringify(sent)).not.toContain('private')
   })
 
+  it.each([
+    ['https://www.nhl.com/x', 'Link: NHL'],
+    ['https://www.sploosh.ai/', 'Link: Sploosh.AI'],
+    ['https://github.com/SplooshAI', 'Link: GitHub'],
+  ])('shows %s as "%s"', (href, title) => {
+    const send = setup()
+    captureLink(href, false)
+    expect(events(send)[0].properties.$screen_name).toBe(title)
+  })
+
   it('tells a game share code from the app share code', () => {
     const send = setup()
     captureLink('https://hockey-preview.sploosh.ai/?gameId=2026020414', true)

@@ -32,6 +32,8 @@ with `?analytics=off`, and Do Not Track is respected. The visit ID lives in memo
 | `share_qr_opened` | A share QR code is tapped or clicked, scans with another device are not seen | `kind` (`game`, `app`), `game_id` | Are the share codes used? |
 | `outbound_link_opened` | A link to NHL, Sploosh.AI, or GitHub is followed | `target` (`nhl`, `sploosh`, `github`), `qr_code` | Where do people go next? |
 
+URL / Screen reads `Link: NHL`, `Link: Sploosh.AI`, or `Link: GitHub`.
+
 URL / Screen reads `2026.11.28 TOR @ NYR (#2026020182) - TOR 2 / NYR 0 (13:38 - 1st)` for a game, with the
 score and clock as they were when the event was sent, and `2026.11.28 games` for a date.
 
