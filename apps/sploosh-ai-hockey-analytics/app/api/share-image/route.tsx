@@ -50,6 +50,30 @@ export async function GET(request: Request) {
     return Response.redirect(new URL('/opengraph-image', url), 307)
   }
 
+  const mock = process.env.NODE_ENV === 'development' ? url.searchParams.get('mock') : null
+  const intermissionMock = mock === 'intermission'
+  const liveMock = mock === 'live' || intermissionMock
+  if (liveMock) {
+    const plays = game.plays.filter(({ periodDescriptor, timeRemaining }) =>
+      periodDescriptor?.number === 1 || (periodDescriptor?.number === 2 && (timeRemaining ?? '') >= (intermissionMock ? '00:00' : '08:42'))
+    )
+    const snapshotTeam = (team: ShareGame['awayTeam']) => {
+      const events = plays.filter((play) => play.details?.eventOwnerTeamId === team.id)
+      const score = events.filter((play) => play.typeDescKey === 'goal').length
+      const sog = score + events.filter((play) => play.typeDescKey === 'shot-on-goal').length
+      return { ...team, score, sog }
+    }
+    game = {
+      ...game,
+      plays,
+      gameState: 'LIVE',
+      clock: { timeRemaining: intermissionMock ? '14:26' : '08:42', inIntermission: intermissionMock },
+      periodDescriptor: { number: 2, periodType: 'REG', maxRegulationPeriods: 3 },
+      awayTeam: snapshotTeam(game.awayTeam),
+      homeTeam: snapshotTeam(game.homeTeam),
+    }
+  }
+
   const pregame = game.gameState === 'FUT' || game.gameState === 'PRE'
   const live = game.gameState === 'LIVE' || game.gameState === 'CRIT'
   const zamboni = pregame
@@ -62,10 +86,11 @@ export async function GET(request: Request) {
       signal: AbortSignal.timeout(2500),
     }).then(({ games }) => games.find((entry) => String(entry.id) === gameId)).catch(() => undefined)
     : undefined
-  const [awayLogo, homeLogo, mascot, scheduleGame] = await Promise.all([
+  const [awayLogo, homeLogo, mascot, wordmark, scheduleGame] = await Promise.all([
     loadNhlArtwork(game.awayTeam.logo, 'team'),
     loadNhlArtwork(game.homeTeam.logo, 'team'),
     readFile(path.join(process.cwd(), 'public/sploosh.ai/sploosh-ai-character-transparent.png')).catch(() => null),
+    readFile(path.join(process.cwd(), 'public/sploosh.ai/sploosh-ai-wordmark.png')).catch(() => null),
     schedule,
   ])
   const mascotSrc = mascot ? `data:image/png;base64,${mascot.toString('base64')}` : null
@@ -89,34 +114,46 @@ export async function GET(request: Request) {
             {eventArtwork ? <img src={eventArtwork} width={760} height={116} alt={eventLabel} style={{ objectFit: 'contain' }} /> : eventLabel.toUpperCase()}
           </div>
         )}
+        {liveMock && <div style={{ display: 'flex', justifyContent: 'center', fontSize: 16, letterSpacing: 2, marginBottom: 10 }}>LIVE MOCK</div>}
         <div style={{ display: 'flex', alignItems: 'center', gap: 36, flexGrow: eventLabel ? 1 : 0, padding: eventLabel ? '24px 54px' : 0 }}>
-          <div style={{ display: 'flex', flexDirection: 'column', width: sideArt ? 456 : 720, margin: sideArt ? 0 : '0 auto', flexShrink: 0, borderRadius: 58, overflow: 'hidden', border: eventLabel ? '2px solid #c9d1db' : '2px solid #ffffff55', background: splitScorebugBackground(palette.away, palette.home, 115) }}>
-            <div style={{ display: 'flex', padding: '26px 18px 0' }}>
-              {teams.map((team, index) => (
-                <div key={team.id} style={{ display: 'flex', justifyContent: index === 0 ? 'flex-end' : 'flex-start', width: '50%', flexDirection: index === 0 ? 'row' : 'row-reverse', gap: 16, padding: '0 18px' }}>
-                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 66, height: 66, borderRadius: '50%', backgroundColor: '#fff', color: '#334155', fontSize: 20, fontWeight: 700 }}>
-                      {logos[index] ? <img src={logos[index]!} width={54} height={54} alt="" /> : team.abbrev}
+          <div style={{ display: 'flex', flexDirection: 'column', width: sideArt ? 456 : 720, margin: sideArt ? 0 : '0 auto', flexShrink: 0, borderRadius: 58, overflow: 'hidden', border: eventLabel ? '2px solid #c9d1db' : '2px solid #ffffff55' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', background: splitScorebugBackground(palette.away, palette.home, 105) }}>
+              <div style={{ display: 'flex', padding: '26px 18px 0' }}>
+                {teams.map((team, index) => (
+                  <div key={team.id} style={{ display: 'flex', justifyContent: 'center', width: '50%', flexDirection: index === 0 ? 'row' : 'row-reverse', gap: 12 }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, width: 82 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 66, height: 66, borderRadius: '50%', backgroundColor: '#fff', color: '#334155', fontSize: 20, fontWeight: 700 }}>
+                        {logos[index] ? <img src={logos[index]!} width={54} height={54} alt="" /> : team.abbrev}
+                      </div>
+                      <span style={{ fontSize: 25, fontWeight: 700 }}>{team.abbrev}</span>
+                      {(pregame ? team.record : team.sog != null) && (
+                        <span style={{ fontSize: 19 }}>{pregame ? team.record : `${team.sog} SOG`}</span>
+                      )}
                     </div>
-                    <span style={{ fontSize: 25, fontWeight: 700 }}>{team.abbrev}</span>
-                    {(pregame ? team.record : team.sog != null) && (
-                      <span style={{ fontSize: 19 }}>{pregame ? team.record : `${team.sog} SOG`}</span>
-                    )}
+                    {!pregame && <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minWidth: 72, height: 66, fontSize: 64, fontWeight: 900 }}>{team.score ?? '–'}</div>}
                   </div>
-                  {!pregame && <div style={{ display: 'flex', alignItems: 'center', height: 66, fontSize: 64, fontWeight: 900 }}>{team.score ?? '–'}</div>}
-                </div>
-              ))}
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, padding: '17px 12px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, border: '1px solid #ffffff88', borderRadius: 8, backgroundColor: '#000b', padding: '6px 15px', fontSize: 23, fontWeight: 700 }}>
-                {live && <div style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: '#4ade80' }} />}
-                {getShareGameStatus(game)}
+                ))}
               </div>
-              {venue && <div style={{ display: 'flex', fontSize: 17, textAlign: 'center', letterSpacing: 1 }}>{venue.toUpperCase()}</div>}
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, padding: '17px 12px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, border: '1px solid #ffffff88', borderRadius: 8, backgroundColor: '#000b', padding: '6px 15px', fontSize: 23, fontWeight: 700, textTransform: 'uppercase', color: live ? (game.clock?.inIntermission ? '#fca5a5' : '#86efac') : '#fff' }}>
+                  {live && !game.clock?.inIntermission && <div style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: '#4ade80' }} />}
+                  {getShareGameStatus(game)}
+                </div>
+                {venue && <div style={{ display: 'flex', fontSize: 17, textAlign: 'center', letterSpacing: 1 }}>{venue.toUpperCase()}</div>}
+              </div>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9, backgroundColor: '#000c', padding: '14px 36px', fontSize: 17, letterSpacing: 1, fontWeight: 700 }}>
-              {mascotSrc && <img src={mascotSrc} width={24} height={22} alt="" />}
-              SPLOOSH.AI HOCKEY ANALYTICS
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2, backgroundColor: '#f8fafc', color: '#15191f', padding: '6px 36px 8px' }}>
+              {wordmark ? (
+                <img src={`data:image/png;base64,${wordmark.toString('base64')}`} width={140} height={39} alt="Sploosh.AI" />
+              ) : <span style={{ fontSize: 24, fontWeight: 800 }}>Sploosh.AI</span>}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 18, fontWeight: 800, color: '#0f172a', lineHeight: 1.1 }}>
+                <svg width="18" height="18" viewBox="0 0 24 24">
+                  <path d="M20 2 11 17c-1.5 2.6-2.6 3.4-5.3 3.4H2.5" fill="none" stroke="#985a2c" strokeWidth="3" strokeLinecap="round" />
+                  <path d="M20 2 16.5 8" fill="none" stroke="#c83b39" strokeWidth="3" strokeLinecap="round" />
+                  <ellipse cx="16.5" cy="21" rx="3.2" ry="1.8" fill="#0f172a" />
+                </svg>
+                Hockey Analytics
+              </div>
             </div>
           </div>
           {zamboni && (
@@ -158,6 +195,6 @@ export async function GET(request: Request) {
         </div>
       </div>
     ),
-    { width: 1200, height: 630, headers: { 'Cache-Control': 'public, max-age=60, s-maxage=60' } },
+    { width: 1200, height: 630, headers: { 'Cache-Control': liveMock ? 'no-store' : 'public, max-age=60, s-maxage=60' } },
   )
 }

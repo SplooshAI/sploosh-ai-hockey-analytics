@@ -49,7 +49,6 @@
     {
       "name": "share-regular",
       "path": "/api/share-image?gameId=2026020414",
-      "beforePath": "/opengraph-image",
       "viewport": {
         "width": 1280,
         "height": 720
@@ -59,7 +58,6 @@
     {
       "name": "share-global-series",
       "path": "/api/share-image?gameId=2026020309",
-      "beforePath": "/opengraph-image",
       "viewport": {
         "width": 1280,
         "height": 720

@@ -24,9 +24,12 @@ describe('game share cards', () => {
   })
 
   it('labels live, intermission, final and scheduled games', () => {
-    expect(getShareGameStatus(game)).toBe('Period 2 · 05:16')
-    expect(getShareGameStatus({ ...game, clock: { ...game.clock, inIntermission: true } })).toBe('Period 2 intermission')
-    expect(getShareGameStatus({ ...game, gameState: 'OFF', periodDescriptor: { ...game.periodDescriptor, periodType: 'SO' } })).toBe('Final / SO')
+    expect(getShareGameStatus(game)).toBe('2nd Period - 05:16')
+    expect(getShareGameStatus({ ...game, clock: { ...game.clock, inIntermission: true } })).toBe('2nd INT - 05:16')
+    expect(getShareGameStatus({ ...game, gameState: 'OFF', periodDescriptor: { ...game.periodDescriptor, periodType: 'SO' } })).toBe('Final (SO)')
+    const overtime = { ...game.periodDescriptor, number: 5, periodType: 'OT' as const }
+    expect(getShareGameStatus({ ...game, periodDescriptor: overtime })).toBe('2OT - 05:16')
+    expect(getShareGameStatus({ ...game, gameState: 'FINAL', periodDescriptor: overtime })).toBe('Final (2OT)')
     expect(getShareGameStatus({ ...game, gameState: 'FUT' })).toContain('10:00 PM EST')
   })
 

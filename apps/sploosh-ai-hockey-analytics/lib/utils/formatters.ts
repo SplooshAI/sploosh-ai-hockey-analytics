@@ -123,6 +123,38 @@ function getOrdinalSuffix(num: number): string {
   return 'th'
 }
 
+type ScorebugPeriod = { number: number; periodType: string }
+
+function getExtraPeriodLabel(period?: ScorebugPeriod) {
+  if (period?.periodType === 'SO') return 'SO'
+  if (period?.periodType !== 'OT') return null
+  const overtime = period.number - 3
+  return overtime > 1 ? `${overtime}OT` : 'OT'
+}
+
+export function formatScorebugLiveStatus(game: {
+  periodDescriptor?: ScorebugPeriod
+  period?: number
+  clock?: { inIntermission?: boolean; timeRemaining?: string }
+}) {
+  const { periodDescriptor, clock } = game
+  const extraPeriod = getExtraPeriodLabel(periodDescriptor)
+  const period = periodDescriptor?.number ?? game.period
+  const ordinal = period == null ? '' : `${period}${getOrdinalSuffix(period)}`
+  let label: string
+  if (clock?.inIntermission) {
+    label = [extraPeriod ?? ordinal, 'INT'].filter(Boolean).join(' ')
+  } else {
+    label = extraPeriod ?? (ordinal ? `${ordinal} Period` : 'Live')
+  }
+  return clock?.timeRemaining ? `${label} - ${clock.timeRemaining}` : label
+}
+
+export function formatScorebugFinalStatus(period?: ScorebugPeriod) {
+  const extraPeriod = getExtraPeriodLabel(period)
+  return extraPeriod ? `Final (${extraPeriod})` : 'Final'
+}
+
 /**
  * Format game time for display - returns elapsed and remaining time separately
  * 
