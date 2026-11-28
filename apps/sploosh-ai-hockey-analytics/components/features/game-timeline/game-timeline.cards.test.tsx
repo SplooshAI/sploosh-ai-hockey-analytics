@@ -1,0 +1,65 @@
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { GameTimeline } from './game-timeline'
+
+vi.mock('next/image', () => ({
+  default: ({ src, alt }: { src: string; alt: string }) => <img src={src} alt={alt} />,
+}))
+
+const player = (playerId: number, last: string) => ({ playerId, firstName: { default: 'Test' }, lastName: { default: last } })
+const play = (eventId: number, typeDescKey: string, details: object, extra: object = {}) => ({
+  eventId,
+  typeDescKey,
+  periodDescriptor: { number: 1, periodType: 'REG' },
+  timeInPeriod: `0${eventId}:00`,
+  timeRemaining: `1${eventId}:00`,
+  situationCode: '1551',
+  homeTeamDefendingSide: 'left',
+  details,
+  ...extra,
+})
+
+const game = {
+  id: 1,
+  gameDate: '2026-11-27',
+  awayTeam: { id: 1, abbrev: 'SEA' },
+  homeTeam: { id: 2, abbrev: 'EDM' },
+  rosterSpots: [player(10, 'Scorer'), player(11, 'Helper'), player(20, 'Offender'), player(21, 'Victim')],
+  plays: [
+    play(1, 'goal', { eventOwnerTeamId: 1, scoringPlayerId: 10, assist1PlayerId: 11, awayScore: 1, homeScore: 0, xCoord: -85, yCoord: -6, shotType: 'slap', highlightClip: 99 }),
+    play(2, 'penalty', { eventOwnerTeamId: 2, committedByPlayerId: 20, drawnByPlayerId: 21, descKey: 'cross-checking', duration: 2, xCoord: -4, yCoord: -40 }),
+  ],
+}
+
+const card = (type: string) => within(document.querySelector(`[data-event-type="${type}"]`) as HTMLElement)
+
+beforeEach(() => {
+  window.localStorage.clear()
+  window.localStorage.setItem('gameTimelinePreferences', JSON.stringify({ selectedEventTypes: [] }))
+})
+
+describe('GameTimeline event cards', () => {
+  it('shows a goal with its scorebug, rink view, shot facts and replay', () => {
+    render(<GameTimeline gameData={game} />)
+    const goal = card('goal')
+    expect(goal.getByText('Test Scorer')).toBeInTheDocument()
+    expect(goal.getByText('Assists: Test Helper')).toBeInTheDocument()
+    expect(goal.getByText('Slap shot')).toBeInTheDocument()
+    expect(goal.getByRole('group').getAttribute('aria-label')).toMatch(/^SEA 1, EDM 0, .+, 11:00 remaining$/)
+    expect(goal.getByRole('img', { name: 'Crease view, 7 feet from the net' })).toHaveAttribute('data-zoom', 'crease')
+    fireEvent.click(goal.getByRole('button', { name: 'Watch the replay' }))
+    expect(screen.getByTitle('Test Scorer Goal Highlight')).toBeInTheDocument()
+  })
+
+  it('shows a penalty in the same style, with the score at that moment', () => {
+    render(<GameTimeline gameData={game} />)
+    const penalty = card('penalty')
+    expect(penalty.getByText('Test Offender')).toBeInTheDocument()
+    expect(penalty.getByText('Cross checking')).toBeInTheDocument()
+    expect(penalty.getByText('Drawn by Test Victim')).toBeInTheDocument()
+    expect(penalty.getByText('2 min')).toBeInTheDocument()
+    expect(penalty.getByRole('group').getAttribute('aria-label')).toMatch(/^SEA 1, EDM 0, /)
+    expect(penalty.getByRole('img')).toHaveAttribute('data-zoom', 'full')
+    expect(penalty.queryByRole('button')).toBeNull()
+  })
+})

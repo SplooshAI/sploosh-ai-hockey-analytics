@@ -2,7 +2,10 @@
 
 import React, { useMemo, useState } from 'react'
 import { Clock, AlertTriangle, Play, Target, Shield, XCircle, Circle, Users, Zap, StopCircle } from 'lucide-react'
-import { formatPeriodLabel, formatSituationCode } from '@/lib/utils/formatters'
+import { formatPeriodLabel } from '@/lib/utils/formatters'
+import { goalTags, rinkSpot, runningScores } from '@/lib/utils/event-view'
+import { MiniRink } from './mini-rink'
+import { EventScorebug } from './event-scorebug'
 import { excludeShootoutAttempts } from '@/lib/utils/shootout'
 import Image from 'next/image'
 import { RedLightIcon } from './red-light-icon'
@@ -26,6 +29,8 @@ interface TimelineEvent {
   playerId?: number
   situationCode?: string
   highlightClipId?: number
+  periodType?: string
+  homeTeamDefendingSide?: string
   details: Record<string, any>  
 }
 
@@ -53,6 +58,8 @@ function parseTimelineEvents(gameData: any): TimelineEvent[] {
       teamId: play.details?.eventOwnerTeamId,
       situationCode: play.situationCode,
       highlightClipId: play.details?.highlightClip,
+      periodType: play.periodDescriptor?.periodType,
+      homeTeamDefendingSide: play.homeTeamDefendingSide,
       details: play.details || {},
     }
 
@@ -109,258 +116,168 @@ function getEventTypeConfig(type: string): { icon: React.ReactNode; color: strin
   }
 }
 
-function renderEventDetails(
-  event: TimelineEvent, 
-  rosterSpots: any[],  
-  teamLogo: string | undefined, 
-  teamAbbrev: string,
-  gameData: any,  
-  setVideoOverlay: (overlay: { url: string; playerName: string; teamAbbrev?: string; play: PlayRef } | null) => void
-) {
+const EVENT_NAMES: Record<string, string> = {
+  goal: 'Goal',
+  penalty: 'Penalty',
+  'shot-on-goal': 'Shot on goal',
+  'missed-shot': 'Missed shot',
+  'blocked-shot': 'Blocked shot',
+  hit: 'Hit',
+  faceoff: 'Faceoff',
+  takeaway: 'Takeaway',
+  giveaway: 'Giveaway',
+  stoppage: 'Stoppage',
+}
+
+const ACCENTS: Record<string, string> = {
+  goal: 'border-l-red-600',
+  penalty: 'border-l-yellow-500',
+  'shot-on-goal': 'border-l-blue-500',
+  'blocked-shot': 'border-l-purple-500',
+  hit: 'border-l-orange-500',
+  faceoff: 'border-l-cyan-500',
+  takeaway: 'border-l-green-500',
+  giveaway: 'border-l-pink-500',
+}
+
+const sentence = (value: string) => value.charAt(0).toUpperCase() + value.slice(1).replace(/-/g, ' ')
+
+/** The headline player and the supporting lines for each kind of play */
+function describeEvent(event: TimelineEvent, rosterSpots: any[]): { title: string; lines: string[] } {
+  const d = event.details
+  const name = (id?: number) => (id ? getPlayerName(id, rosterSpots) : 'Unknown')
+  const line = (label: string, id?: number) => (id ? `${label} ${getPlayerName(id, rosterSpots)}` : '')
+  const shot = d.shotType ? `${sentence(d.shotType)} shot` : ''
+  const lines = (...values: string[]) => values.filter(Boolean)
+
+  switch (event.type) {
+    case 'goal': {
+      const assists = [d.assist1PlayerId, d.assist2PlayerId].filter(Boolean).map(name)
+      const total = d.scoringPlayerTotal ? ` (${d.scoringPlayerTotal})` : ''
+      return {
+        title: `${name(d.scoringPlayerId)}${total}`,
+        lines: lines(assists.length ? `Assists: ${assists.join(', ')}` : 'Unassisted', shot),
+      }
+    }
+    case 'penalty':
+      return {
+        title: name(d.committedByPlayerId),
+        lines: lines(d.descKey ? sentence(d.descKey) : 'Unknown', line('Drawn by', d.drawnByPlayerId)),
+      }
+    case 'shot-on-goal':
+    case 'missed-shot':
+      return { title: name(d.shootingPlayerId), lines: lines(shot) }
+    case 'blocked-shot':
+      return { title: name(d.blockingPlayerId), lines: lines(line('Blocked a shot by', d.shootingPlayerId)) }
+    case 'hit':
+      return { title: name(d.hittingPlayerId), lines: lines(line('Hit on', d.hitteePlayerId)) }
+    case 'faceoff':
+      return { title: name(d.winningPlayerId), lines: lines(line('Won against', d.losingPlayerId)) }
+    default:
+      return {
+        title: event.playerId ? name(event.playerId) : '',
+        lines: lines(d.reason ? sentence(d.reason) : ''),
+      }
+  }
+}
+
+function EventCard({ event, score, gameData, rosterSpots, onReplay }: {
+  event: TimelineEvent
+  score: { away: number; home: number }
+  gameData: any
+  rosterSpots: any[]
+  onReplay: (overlay: { url: string; playerName: string; teamAbbrev?: string; play: PlayRef }) => void
+}) {
+  const isAway = event.teamId === gameData.awayTeam?.id
+  const team = event.teamId ? (isAway ? gameData.awayTeam : gameData.homeTeam) : undefined
+  const logo = team?.logo || team?.darkLogo
+  const isGoal = event.type === 'goal'
+  const shootout = event.periodType === 'SO'
+  const spot = rinkSpot(
+    { eventId: event.eventId, typeDescKey: event.type, homeTeamDefendingSide: event.homeTeamDefendingSide, details: event.details },
+    !isAway,
+  )
+  const tags = isGoal
+    ? goalTags({ eventId: event.eventId, situationCode: event.situationCode, periodDescriptor: { periodType: event.periodType } }, isAway)
+    : event.type === 'penalty' && event.details.duration
+      ? [{ label: `${event.details.duration} min`, color: 'bg-yellow-600' }]
+      : []
+  const { title, lines } = describeEvent(event, rosterSpots)
+  const kind = EVENT_NAMES[event.type] ?? sentence(event.type)
+
   return (
-    <div className="space-y-2">
-      <div className="flex items-center gap-2 flex-wrap">
-        {teamLogo && (
-          <div className="relative w-6 h-6">
-            <Image
-              src={teamLogo}
-              alt={teamAbbrev}
-              fill
-              className="object-contain"
-            />
-          </div>
-        )}
-        <span className="font-bold text-lg">
-          {event.type.split('-').map(word => word.toUpperCase()).join(' ')} - {teamAbbrev}
-        </span>
-        
-        {/* Show score for goals */}
-        {event.type === 'goal' && (
-          <>
-            {(() => {
-              const situation = formatSituationCode(event.situationCode)
-              if (!situation || situation.type === 'even') return null
-              
-              // Check if this is a goalie pulled situation (empty net)
-              // Situation code format: ABCD where A=away goalie, D=home goalie (1=in, 0=pulled)
-              const situationCode = event.situationCode || ''
-              if (situationCode.length === 4) {
-                const awayGoalieIn = situationCode[0] === '1'
-                const homeGoalieIn = situationCode[3] === '1'
-                const isAwayTeam = event.teamId === gameData.awayTeam?.id
-                
-                // If ANY goalie is pulled, show ENG badge instead of PPG/SHG
-                if (!awayGoalieIn || !homeGoalieIn) {
-                  // Determine if it's an empty net goal or goal with own goalie pulled
-                  const isEmptyNet = (isAwayTeam && !homeGoalieIn) || (!isAwayTeam && !awayGoalieIn)
-                  
-                  // Get team abbreviation for clarity
-                  const scoringTeamAbbrev = isAwayTeam ? gameData.awayTeam?.abbrev : gameData.homeTeam?.abbrev
-                  
-                  // Different colors: cyan for empty net (icing on the cake), green for extra attacker (successful risky play)
-                  const badgeColor = isEmptyNet ? 'bg-cyan-600' : 'bg-green-600'
-                  
-                  return (
-                    <span className={`px-2 py-0.5 text-xs font-semibold rounded ${badgeColor} text-white`}>
-                      {isEmptyNet ? 'ENG' : `ENG (${scoringTeamAbbrev} +1 skater)`}
-                    </span>
-                  )
-                }
-              }
-              
-              // Determine if this team scored on PP or SH
-              const isAwayTeam = event.teamId === gameData.awayTeam?.id
-              const awaySkaters = parseInt(event.situationCode?.[1] || '5')
-              const homeSkaters = parseInt(event.situationCode?.[2] || '5')
-              
-              const isPowerPlay = isAwayTeam 
-                ? awaySkaters > homeSkaters 
-                : homeSkaters > awaySkaters
-              
-              return (
-                <span className={`px-2 py-0.5 text-xs font-semibold rounded ${
-                  isPowerPlay 
-                    ? 'bg-orange-500 text-white' 
-                    : 'bg-blue-500 text-white'
-                }`}>
-                  {isPowerPlay ? 'PPG' : 'SHG'}
-                </span>
-              )
-            })()}
-            <span className="text-muted-foreground">
-              {event.details.awayScore} - {event.details.homeScore}
+    <article
+      data-event-type={event.type}
+      className={`rounded-xl border-l-8 bg-gradient-to-br from-[#0b1d33] to-[#123a5c] p-3 text-white shadow sm:p-4 ${ACCENTS[event.type] ?? 'border-l-slate-500'}`}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          {logo && (
+            <span className="relative h-8 w-8 shrink-0">
+              <Image src={logo} alt={team.abbrev} fill className="object-contain" />
             </span>
-          </>
-        )}
+          )}
+          <span className="text-xs font-extrabold uppercase tracking-wide text-sky-200">
+            {kind}{team?.abbrev ? ` · ${team.abbrev}` : ''}
+          </span>
+          {tags.map((tag) => (
+            <span key={tag.label} className={`rounded px-2 py-0.5 text-xs font-bold uppercase text-white ${tag.color}`}>
+              {tag.label}
+            </span>
+          ))}
+        </div>
+        <EventScorebug
+          away={gameData.awayTeam}
+          home={gameData.homeTeam}
+          score={score}
+          period={shootout ? 'Shootout' : formatPeriodLabel(event.period, gameData)}
+          clock={shootout ? undefined : event.timeRemaining}
+        />
       </div>
-      
-      {/* Event-specific details */}
-      <div className="text-sm">
-        {event.type === 'goal' && (
-          <>
-            <div>
-              <span className="font-medium">Scored by:</span>{' '}
-              {event.details.scoringPlayerId
-                ? getPlayerName(event.details.scoringPlayerId, rosterSpots)
-                : 'Unknown'}
-              {event.details.scoringPlayerTotal && (
-                <span className="text-muted-foreground">
-                  {' '}({event.details.scoringPlayerTotal})
-                </span>
-              )}
-            </div>
-            {(event.details.assist1PlayerId || event.details.assist2PlayerId) && (
-              <div>
-                <span className="font-medium">Assists:</span>{' '}
-                {[
-                  event.details.assist1PlayerId
-                    ? getPlayerName(event.details.assist1PlayerId, rosterSpots)
-                    : null,
-                  event.details.assist2PlayerId
-                    ? getPlayerName(event.details.assist2PlayerId, rosterSpots)
-                    : null,
-                ]
-                  .filter(Boolean)
-                  .join(', ')}
-              </div>
-            )}
-            {/* Watch Replay Button */}
-            {event.highlightClipId && (
-              <div className="mt-2">
-                <button
-                  onClick={() => {
-                    const embedUrl = `https://players.brightcove.net/6415718365001/EXtG1xJ7H_default/index.html?videoId=${event.highlightClipId}`
-                    const playerName = event.details.scoringPlayerId
-                      ? getPlayerName(event.details.scoringPlayerId, rosterSpots)
-                      : 'Unknown'
-                    setVideoOverlay({
-                      url: embedUrl,
-                      playerName,
-                      teamAbbrev,
-                      play: { surface: 'timeline', game: gameData, eventType: event.type, period: event.period, eventId: event.eventId },
-                    })
-                  }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-blue-600 hover:bg-blue-700 text-white transition-colors"
-                >
-                  <Play className="h-3 w-3" />
-                  Watch Replay
-                </button>
-              </div>
-            )}
-          </>
-        )}
-        
-        {event.type === 'penalty' && (
-          <>
-            <div>
-              <span className="font-medium">Player:</span>{' '}
-              {event.details.committedByPlayerId
-                ? getPlayerName(event.details.committedByPlayerId, rosterSpots)
-                : 'Unknown'}
-            </div>
-            <div>
-              <span className="font-medium">Type:</span>{' '}
-              {event.details.descKey?.replace(/-/g, ' ').toUpperCase() || 'Unknown'}
-              {event.details.duration && (
-                <span className="text-muted-foreground">
-                  {' '}({event.details.duration} min)
-                </span>
-              )}
-            </div>
-          </>
-        )}
-        
-        {(event.type === 'shot-on-goal' || event.type === 'missed-shot') && (
-          <>
-            <div>
-              <span className="font-medium">Shooter:</span>{' '}
-              {event.details.shootingPlayerId
-                ? getPlayerName(event.details.shootingPlayerId, rosterSpots)
-                : 'Unknown'}
-            </div>
-            {event.details.shotType && (
-              <div>
-                <span className="font-medium">Shot Type:</span>{' '}
-                {event.details.shotType}
-              </div>
-            )}
-          </>
-        )}
-        
-        {event.type === 'blocked-shot' && (
-          <>
-            <div>
-              <span className="font-medium">Blocked by:</span>{' '}
-              {event.details.blockingPlayerId
-                ? getPlayerName(event.details.blockingPlayerId, rosterSpots)
-                : 'Unknown'}
-            </div>
-            {event.details.shootingPlayerId && (
-              <div>
-                <span className="font-medium">Shooter:</span>{' '}
-                {getPlayerName(event.details.shootingPlayerId, rosterSpots)}
-              </div>
-            )}
-          </>
-        )}
-        
-        {event.type === 'hit' && (
-          <>
-            <div>
-              <span className="font-medium">Hitter:</span>{' '}
-              {event.details.hittingPlayerId
-                ? getPlayerName(event.details.hittingPlayerId, rosterSpots)
-                : 'Unknown'}
-            </div>
-            {event.details.hitteePlayerId && (
-              <div>
-                <span className="font-medium">Hit on:</span>{' '}
-                {getPlayerName(event.details.hitteePlayerId, rosterSpots)}
-              </div>
-            )}
-          </>
-        )}
-        
-        {event.type === 'faceoff' && (
-          <>
-            <div>
-              <span className="font-medium">Won by:</span>{' '}
-              {event.details.winningPlayerId
-                ? getPlayerName(event.details.winningPlayerId, rosterSpots)
-                : 'Unknown'}
-            </div>
-            {event.details.losingPlayerId && (
-              <div>
-                <span className="font-medium">Lost by:</span>{' '}
-                {getPlayerName(event.details.losingPlayerId, rosterSpots)}
-              </div>
-            )}
-          </>
-        )}
-        
-        {(event.type === 'takeaway' || event.type === 'giveaway') && (
-          <div>
-            <span className="font-medium">Player:</span>{' '}
-            {event.details.playerId
-              ? getPlayerName(event.details.playerId, rosterSpots)
-              : 'Unknown'}
+
+      <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
+        {spot && (
+          <div className="flex w-full shrink-0 justify-center sm:w-48">
+            <MiniRink spot={spot} isGoal={isGoal} />
           </div>
         )}
-        
-        {/* Generic fallback for other event types */}
-        {!['goal', 'penalty', 'shot-on-goal', 'missed-shot', 'blocked-shot', 'hit', 'faceoff', 'takeaway', 'giveaway'].includes(event.type) && event.playerId && (
-          <div>
-            <span className="font-medium">Player:</span>{' '}
-            {getPlayerName(event.playerId, rosterSpots)}
-          </div>
+        <div className="min-w-0 flex-1">
+          {title && <p className="break-words text-xl font-extrabold leading-tight">{title}</p>}
+          {lines.map((text) => (
+            <p key={text} className="text-sm text-sky-100">{text}</p>
+          ))}
+          <p className="mt-1 text-xs text-sky-200/80">
+            {spot?.distance !== undefined ? `${spot.distance} ft · ` : ''}{event.timeInPeriod} elapsed
+          </p>
+        </div>
+        {isGoal && event.highlightClipId && (
+          <button
+            onClick={() =>
+              onReplay({
+                url: `https://players.brightcove.net/6415718365001/EXtG1xJ7H_default/index.html?videoId=${event.highlightClipId}`,
+                playerName: getPlayerName(event.details.scoringPlayerId, rosterSpots),
+                teamAbbrev: team?.abbrev,
+                play: { surface: 'timeline', game: gameData, eventType: event.type, period: event.period, eventId: event.eventId },
+              })
+            }
+            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-full bg-white px-4 text-sm font-extrabold text-slate-900 transition-colors hover:bg-sky-100 sm:self-end"
+          >
+            <Play className="h-4 w-4 fill-red-600 text-red-600" aria-hidden="true" />
+            Watch the replay
+          </button>
         )}
       </div>
-    </div>
+    </article>
   )
 }
 
 export function GameTimeline({ gameData, className = '' }: GameTimelineProps) {
   const events = useMemo(() => parseTimelineEvents(gameData), [gameData])
+  // From every play, so the score is right whatever the filters hide
+  const scores = useMemo(
+    () => runningScores(events.map((e) => ({ eventId: e.eventId, periodDescriptor: { periodType: e.periodType }, details: e.details }))),
+    [events],
+  )
   
   // Load preferences from localStorage
   const loadPreferences = () => {
@@ -577,53 +494,16 @@ export function GameTimeline({ gameData, className = '' }: GameTimelineProps) {
             No events to display
           </div>
         ) : (
-          filteredEvents.map((event, index) => {
-            const team = event.teamId === gameData.awayTeam?.id
-              ? gameData.awayTeam
-              : gameData.homeTeam
-            const teamLogo = team?.logo || team?.darkLogo
-            const teamAbbrev = team?.abbrev || 'UNK'
-
-            return (
-              <div
-                key={event.eventId}
-                className="flex gap-4 items-start relative"
-              >
-                {/* Timeline line */}
-                {index < filteredEvents.length - 1 && (
-                  <div className="absolute left-6 top-12 bottom-0 w-0.5 bg-border" />
-                )}
-
-                {/* Icon */}
-                <div className={`flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center ${
-                  getEventTypeConfig(event.type).bgColor
-                }/20 ${
-                  getEventTypeConfig(event.type).color
-                }`}>
-                  <div className="scale-150">
-                    {getEventTypeConfig(event.type).icon}
-                  </div>
-                </div>
-
-                {/* Event Details */}
-                <div className="flex-1 bg-card rounded-lg p-4 shadow-sm">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex-1">
-                      {/* Time and Period */}
-                      <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
-                        <span className="font-medium">{formatPeriodLabel(event.period)}</span>
-                        <span>•</span>
-                        <span>{event.timeInPeriod} ({event.timeRemaining} remaining)</span>
-                      </div>
-
-                      {/* Event Type and Details */}
-                      {renderEventDetails(event, rosterSpots, teamLogo, teamAbbrev, gameData, setVideoOverlay)}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )
-          })
+          filteredEvents.map((event) => (
+            <EventCard
+              key={event.eventId}
+              event={event}
+              score={scores.get(event.eventId) ?? { away: 0, home: 0 }}
+              gameData={gameData}
+              rosterSpots={rosterSpots}
+              onReplay={setVideoOverlay}
+            />
+          ))
         )}
       </div>
 

@@ -1,0 +1,101 @@
+// How a play is shown on its card: strength, running score, and how close to zoom on the rink.
+
+export interface PlayLike {
+  eventId: number
+  typeDescKey?: string
+  situationCode?: string
+  periodDescriptor?: { number?: number; periodType?: string }
+  homeTeamDefendingSide?: string
+  details?: {
+    xCoord?: number
+    yCoord?: number
+    eventOwnerTeamId?: number
+    awayScore?: number
+    homeScore?: number
+  }
+}
+
+export interface Tag {
+  label: string
+  color: string
+}
+
+/**
+ * Strength and period tags for a goal. The situation code reads away goalie, away skaters,
+ * home skaters, home goalie. A pulled goalie wins over the skater count, so an empty net
+ * goal is never called a power play.
+ */
+export function goalTags(play: PlayLike, scoringTeamIsAway: boolean): Tag[] {
+  if (play.periodDescriptor?.periodType === 'SO') return [{ label: 'Shootout', color: 'bg-violet-600' }]
+
+  const tags: Tag[] = []
+  const code = play.situationCode ?? ''
+  if (/^\d{4}$/.test(code)) {
+    const [awayGoalie, awaySkaters, homeSkaters, homeGoalie] = code.split('').map(Number)
+    const [ours, theirs] = scoringTeamIsAway ? [awaySkaters, homeSkaters] : [homeSkaters, awaySkaters]
+    const [ourGoalie, theirGoalie] = scoringTeamIsAway ? [awayGoalie, homeGoalie] : [homeGoalie, awayGoalie]
+    // One shooter against one goalie and nobody else
+    if (awaySkaters + homeSkaters === 1) tags.push({ label: 'Penalty shot', color: 'bg-violet-600' })
+    else if (!theirGoalie) tags.push({ label: 'Empty net', color: 'bg-cyan-600' })
+    else if (!ourGoalie) tags.push({ label: 'Extra attacker', color: 'bg-green-600' })
+    else if (ours > theirs) tags.push({ label: 'Power play', color: 'bg-orange-500' })
+    else if (ours < theirs) tags.push({ label: 'Shorthanded', color: 'bg-blue-500' })
+  }
+  if (play.periodDescriptor?.periodType === 'OT') tags.push({ label: 'Overtime', color: 'bg-violet-600' })
+  return tags
+}
+
+/** The score after each play, including a goal's own. Shootout attempts leave it tied. */
+export function runningScores(plays: PlayLike[]): Map<number, { away: number; home: number }> {
+  const scores = new Map<number, { away: number; home: number }>()
+  let current = { away: 0, home: 0 }
+  for (const play of plays) {
+    const { awayScore, homeScore } = play.details ?? {}
+    if (play.periodDescriptor?.periodType !== 'SO' && awayScore !== undefined && homeScore !== undefined) {
+      current = { away: awayScore, home: homeScore }
+    }
+    scores.set(play.eventId, current)
+  }
+  return scores
+}
+
+export type ZoomLevel = 'crease' | 'net-front' | 'zone' | 'full'
+
+/** Feet from the middle of the goal line */
+export const NET_X = 89
+
+export function zoomForDistance(feet: number): ZoomLevel {
+  if (feet < 10) return 'crease'
+  if (feet < 20) return 'net-front'
+  return feet <= 60 ? 'zone' : 'full'
+}
+
+const SHOTS = new Set(['goal', 'shot-on-goal', 'missed-shot'])
+
+export interface RinkSpot {
+  x: number
+  y: number
+  zoom: ZoomLevel
+  /** Feet to the net, for shots only */
+  distance?: number
+}
+
+/**
+ * Where to mark a play on a rink drawn with y downwards. Shots are turned so the attacked net is
+ * always on the left; the feed says which side the home team defends, so a long shot from the
+ * shooter's own end stays long. Other plays are marked where they happened on the full rink.
+ */
+export function rinkSpot(play: PlayLike, shootingTeamIsHome: boolean): RinkSpot | undefined {
+  const { xCoord, yCoord } = play.details ?? {}
+  if (xCoord === undefined || yCoord === undefined) return undefined
+  if (!SHOTS.has(play.typeDescKey ?? '')) return { x: xCoord, y: -yCoord, zoom: 'full' }
+
+  let attacksRight: boolean
+  if (play.homeTeamDefendingSide) attacksRight = (play.homeTeamDefendingSide === 'left') === shootingTeamIsHome
+  else attacksRight = xCoord > 0
+  // Half a turn, so left and right wings keep their sides
+  const x = attacksRight ? -xCoord : xCoord
+  const y = attacksRight ? yCoord : -yCoord
+  const distance = Math.round(Math.hypot(x + NET_X, y))
+  return { x, y, distance, zoom: zoomForDistance(distance) }
+}
