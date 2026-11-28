@@ -9,7 +9,7 @@ with different outcomes for testing and demonstration purposes.
 
 | Outcome | Game ID | Description | Local URL | Production URL |
 | ------- | ------- | ----------- | --------- | -------------- |
-| **Win** | `2024020053` | Seattle Kraken 7-3 vs Nashville Predators | `http://localhost:3000/?gameId=2024020053` | `https://hockey-preview.sploosh.ai/?gameId=2024020053` |
+| **Win** | `2026020414` | Seattle Kraken 4-2 at Edmonton Oilers, 2026-11-27 | `http://localhost:3000/?gameId=2026020414` | `https://hockey-preview.sploosh.ai/?gameId=2026020414` |
 | **Loss** | `2024020003` | Seattle Kraken 2-3 vs St. Louis Blues | `http://localhost:3000/?gameId=2024020003` | `https://hockey-preview.sploosh.ai/?gameId=2024020003` |
 | **OT Win** | `2024020087` | Seattle Kraken 2-1 OT vs Calgary Flames | `http://localhost:3000/?gameId=2024020087` | `https://hockey-preview.sploosh.ai/?gameId=2024020087` |
 | **OT Loss** | `2024010068` | Seattle Kraken 3-4 OTL vs Calgary Flames | `http://localhost:3000/?gameId=2024010068` | `https://hockey-preview.sploosh.ai/?gameId=2024010068` |

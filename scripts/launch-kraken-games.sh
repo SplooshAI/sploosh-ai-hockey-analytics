@@ -12,7 +12,7 @@ BROWSER="open"  # macOS open command
 
 # Game examples - Updated with actual Seattle Kraken game IDs
 # Format: outcome:game_id
-win="2024020053"           # Regular season regulation win (SEA vs NSH 7-3)
+win="2026020414"           # Regular season regulation win (SEA at EDM 4-2, 2026-11-27)
 loss="2024020003"          # Regular season regulation loss (STL vs SEA 3-2)
 ot_win="2024020087"        # Regular season overtime win (CGY vs SEA 2-1 OT)
 ot_loss="2024010068"       # Regular season overtime loss (SEA vs CGY 4-3 OTL)

@@ -1,9 +1,9 @@
 {
-  "comment": "Pages captured for every PR that touches visible output. A finished historical game is used so before and after show the same data; the sidebar game list is live and may differ. Add a page here when a PR changes something these do not show. The app scrolls inside its own container, so a tall viewport (not fullPage) is what captures the whole page. `click` is an optional selector clicked after the page renders, used to close the mobile sidebar that opens by default.",
+  "comment": "Pages captured for every PR that touches visible output. A finished historical game is used so before and after show the same data; the sidebar game list is live and may differ. Add a page here when a PR changes something these do not show. The app scrolls inside its own container, so a tall viewport (not fullPage) is what captures the whole page. `click` is an optional selector clicked after the page renders. The mobile sidebar stays closed on a game link, so game shots need no click.",
   "shots": [
     {
       "name": "game-desktop",
-      "path": "/?gameId=2024020053",
+      "path": "/?gameId=2026020414",
       "viewport": {
         "width": 1280,
         "height": 2600
@@ -12,13 +12,12 @@
     },
     {
       "name": "game-mobile",
-      "path": "/?gameId=2024020053",
+      "path": "/?gameId=2026020414",
       "viewport": {
         "width": 390,
         "height": 3200
       },
-      "waitFor": "text=Game Timeline",
-      "click": "button:has(svg.lucide-menu)"
+      "waitFor": "text=Game Timeline"
     },
     {
       "name": "privacy-mobile",
