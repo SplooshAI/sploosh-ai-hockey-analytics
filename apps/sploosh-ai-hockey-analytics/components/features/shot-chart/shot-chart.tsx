@@ -17,7 +17,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { NHLEdgeHockeyRink } from '@/components/features/hockey-rink/nhl-edge-hockey-rink/nhl-edge-hockey-rink'
 import { ShotTooltip } from './shot-tooltip'
 import { VideoOverlay } from './video-overlay'
-import { capturePlayEvent, type PlayRef } from '@/lib/analytics'
+import { captureFilterChanged, capturePlayEvent, type FilterChange, type PlayRef } from '@/lib/analytics'
+import { useSectionView } from '@/components/shared/analytics'
 import { ShotStatistics } from './shot-statistics'
 import { ShotChartOverlay } from './shot-chart-overlay'
 import {
@@ -230,8 +231,14 @@ export const ShotChart: React.FC<ShotChartProps> = ({
     setHoveredShot(null)
   }
 
+  const sectionRef = useSectionView<HTMLDivElement>('shot_chart', gameData)
+  const statisticsRef = useSectionView<HTMLDivElement>('statistics', gameData)
+  const trackFilter = (filter: FilterChange['filter'], value: string, enabled?: boolean) =>
+    captureFilterChanged(gameData, { surface: 'shot_chart', filter, value, enabled })
+
   // Clear filters to defaults
   const handleClearFilters = () => {
+    trackFilter('result', 'all', false)
     setSelectedTeam(undefined)
     setSelectedPeriod(undefined)
     setSelectedResults([]) // Clear all shot type selections
@@ -307,7 +314,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({
   }, [allShots])
 
   return (
-    <div className={`flex flex-col gap-4 ${className}`}>
+    <div ref={sectionRef} className={`flex flex-col gap-4 ${className}`}>
       {/* Filters and Legend */}
       <div className="bg-muted/50 p-3 sm:p-4 rounded-lg">
         <div className="flex flex-col lg:flex-row gap-4 lg:gap-6">
@@ -320,7 +327,12 @@ export const ShotChart: React.FC<ShotChartProps> = ({
                 <label className="text-sm font-medium whitespace-nowrap">Team:</label>
                 <select
                   value={selectedTeam || ''}
-                  onChange={(e) => setSelectedTeam(e.target.value ? Number(e.target.value) : undefined)}
+                  onChange={(e) => {
+                    const id = e.target.value ? Number(e.target.value) : undefined
+                    const team = [gameData.awayTeam, gameData.homeTeam].find((t) => t?.id === id)
+                    trackFilter('team', team?.abbrev ?? 'all')
+                    setSelectedTeam(id)
+                  }}
                   className="px-3 py-1.5 rounded-md border bg-background text-sm cursor-pointer"
                 >
                   <option value="">Both Teams</option>
@@ -334,7 +346,10 @@ export const ShotChart: React.FC<ShotChartProps> = ({
                 <label className="text-sm font-medium whitespace-nowrap">Period:</label>
                 <select
                   value={selectedPeriod || ''}
-                  onChange={(e) => setSelectedPeriod(e.target.value ? Number(e.target.value) : undefined)}
+                  onChange={(e) => {
+                    trackFilter('period', e.target.value || 'all')
+                    setSelectedPeriod(e.target.value ? Number(e.target.value) : undefined)
+                  }}
                   className="px-3 py-1.5 rounded-md border bg-background text-sm cursor-pointer"
                 >
                   <option value="">All Periods</option>
@@ -355,6 +370,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({
                   type="checkbox"
                   checked={selectedResults.includes('goal')}
                   onChange={(e) => {
+                    trackFilter('result', 'goal', e.target.checked)
                     if (e.target.checked) {
                       setSelectedResults([...selectedResults, 'goal'])
                     } else {
@@ -370,6 +386,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({
                   type="checkbox"
                   checked={selectedResults.includes('shot-on-goal')}
                   onChange={(e) => {
+                    trackFilter('result', 'shot-on-goal', e.target.checked)
                     if (e.target.checked) {
                       setSelectedResults([...selectedResults, 'shot-on-goal'])
                     } else {
@@ -385,6 +402,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({
                   type="checkbox"
                   checked={selectedResults.includes('missed-shot') || selectedResults.includes('blocked-shot')}
                   onChange={(e) => {
+                    trackFilter('result', 'miss-block', e.target.checked)
                     if (e.target.checked) {
                       setSelectedResults([...selectedResults, 'missed-shot', 'blocked-shot'])
                     } else {
@@ -655,11 +673,13 @@ export const ShotChart: React.FC<ShotChartProps> = ({
       </div>
 
       {/* Statistics - Shared component */}
-      <ShotStatistics 
-        gameData={gameData}
-        shotsForStats={shotsForStats}
-        hasActiveFilters={hasActiveFilters}
-      />
+      <div ref={statisticsRef}>
+        <ShotStatistics 
+          gameData={gameData}
+          shotsForStats={shotsForStats}
+          hasActiveFilters={hasActiveFilters}
+        />
+      </div>
 
     </div>
   )

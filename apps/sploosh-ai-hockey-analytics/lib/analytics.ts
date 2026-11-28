@@ -225,8 +225,46 @@ export function capturePlayEvent(event: PlayEvent, ref: PlayRef) {
   })
 }
 
+type GameRef = Pick<PlayRef['game'], 'id' | 'gameDate' | 'awayTeam' | 'homeTeam'>
+
+function gameProperties({ id, gameDate, awayTeam, homeTeam }: GameRef, what: string) {
+  return {
+    game_id: id,
+    game_date: gameDate,
+    away: awayTeam.abbrev,
+    home: homeTeam.abbrev,
+    $screen_name: `${gameDate.replaceAll('-', '.')} ${awayTeam.abbrev} @ ${homeTeam.abbrev} (#${id}) - ${what}`,
+  }
+}
+
+export interface FilterChange {
+  surface: PlayRef['surface']
+  filter: 'team' | 'period' | 'result' | 'event_type'
+  /** A team abbreviation, period number, feed code, or `all` / `none` */
+  value: string
+  /** For checkboxes and toggles */
+  enabled?: boolean
+}
+
+export function captureFilterChanged(game: GameRef, { surface, filter, value, enabled }: FilterChange) {
+  const state = enabled === undefined ? value : `${value} ${enabled ? 'on' : 'off'}`
+  capture('filter_changed', '/', {
+    surface,
+    filter,
+    value,
+    ...(enabled === undefined ? {} : { enabled }),
+    ...gameProperties(game, `Filter: ${surface} ${filter} ${state}`),
+  })
+}
+
+export type Section = 'header' | 'shot_chart' | 'statistics' | 'timeline'
+
+export function captureSectionViewed(game: GameRef, section: Section) {
+  capture('section_viewed', '/', { section, ...gameProperties(game, `Section: ${section}`) })
+}
+
 function capture(
-  event: '$pageview' | 'game_viewed' | 'date_changed' | PlayEvent,
+  event: '$pageview' | 'game_viewed' | 'date_changed' | 'filter_changed' | 'section_viewed' | PlayEvent,
   pathname: string,
   properties: Record<string, string | number | boolean>,
 ) {

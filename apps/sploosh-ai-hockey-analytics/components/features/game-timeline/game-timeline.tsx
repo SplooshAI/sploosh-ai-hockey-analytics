@@ -7,7 +7,8 @@ import { excludeShootoutAttempts } from '@/lib/utils/shootout'
 import Image from 'next/image'
 import { RedLightIcon } from './red-light-icon'
 import { VideoOverlay } from '../shot-chart/video-overlay'
-import type { PlayRef } from '@/lib/analytics'
+import { captureFilterChanged, type FilterChange, type PlayRef } from '@/lib/analytics'
+import { useSectionView } from '@/components/shared/analytics'
 
 interface GameTimelineProps {
    
@@ -438,7 +439,12 @@ export function GameTimeline({ gameData, className = '' }: GameTimelineProps) {
     return events.filter(e => e.period === selectedPeriod)
   }, [events, selectedPeriod])
 
+  const sectionRef = useSectionView<HTMLDivElement>('timeline', gameData)
+  const trackFilter = (filter: FilterChange['filter'], value: string, enabled?: boolean) =>
+    captureFilterChanged(gameData, { surface: 'timeline', filter, value, enabled })
+
   const toggleEventType = (type: string) => {
+    trackFilter('event_type', type, !selectedEventTypes.includes(type))
     setSelectedEventTypes(prev => 
       prev.includes(type)
         ? prev.filter(t => t !== type)
@@ -463,7 +469,7 @@ export function GameTimeline({ gameData, className = '' }: GameTimelineProps) {
   const rosterSpots = gameData.rosterSpots || []
 
   return (
-    <div className={`space-y-6 ${className}`}>
+    <div ref={sectionRef} className={`space-y-6 ${className}`}>
       {/* Header */}
       <div className="flex items-center justify-between">
         <h2 className="text-2xl font-bold">Game Timeline</h2>
@@ -482,7 +488,10 @@ export function GameTimeline({ gameData, className = '' }: GameTimelineProps) {
           <div className="text-sm font-medium text-muted-foreground mb-2">Period</div>
           <div className="flex flex-wrap gap-2">
             <button
-              onClick={() => setSelectedPeriod(undefined)}
+              onClick={() => {
+                trackFilter('period', 'all')
+                setSelectedPeriod(undefined)
+              }}
               className={`px-3 py-1.5 text-sm rounded-md transition-colors ${
                 selectedPeriod === undefined
                   ? 'bg-primary text-primary-foreground'
@@ -494,7 +503,10 @@ export function GameTimeline({ gameData, className = '' }: GameTimelineProps) {
             {periods.map(period => (
               <button
                 key={period}
-                onClick={() => setSelectedPeriod(period)}
+                onClick={() => {
+                  trackFilter('period', String(period))
+                  setSelectedPeriod(period)
+                }}
                 className={`px-3 py-1.5 text-sm rounded-md transition-colors ${
                   selectedPeriod === period
                     ? 'bg-primary text-primary-foreground'
@@ -514,6 +526,7 @@ export function GameTimeline({ gameData, className = '' }: GameTimelineProps) {
             <div className="flex gap-2">
               <button
                 onClick={() => {
+                  trackFilter('event_type', 'all', true)
                   setSelectedEventTypes(availableEventTypes)
                 }}
                 className="px-2 py-1 text-xs rounded-md bg-primary/10 hover:bg-primary/20 text-primary transition-colors"
@@ -522,6 +535,7 @@ export function GameTimeline({ gameData, className = '' }: GameTimelineProps) {
               </button>
               <button
                 onClick={() => {
+                  trackFilter('event_type', 'all', false)
                   setSelectedEventTypes([])
                 }}
                 className="px-2 py-1 text-xs rounded-md bg-secondary hover:bg-secondary/80 transition-colors"

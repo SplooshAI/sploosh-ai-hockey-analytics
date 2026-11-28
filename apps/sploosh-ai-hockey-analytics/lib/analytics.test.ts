@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { captureDateChanged, captureGameViewed, capturePageview, capturePlayEvent, entryKind, gameTitle, setAnalyticsEnabled } from './analytics'
+import { captureDateChanged, captureFilterChanged, captureSectionViewed, captureGameViewed, capturePageview, capturePlayEvent, entryKind, gameTitle, setAnalyticsEnabled } from './analytics'
 
 afterEach(() => {
   setAnalyticsEnabled(true)
@@ -170,5 +170,25 @@ describe('play events', () => {
     const properties = sent({ eventId: 404 })
     expect(properties.$screen_name).toBe(`${base} - Replay: goal (1st)`)
     expect(properties.player).toBeUndefined()
+  })
+})
+
+describe('filter and section events', () => {
+  it('names the filter and its state', () => {
+    const send = setup()
+    captureFilterChanged(game, { surface: 'timeline', filter: 'event_type', value: 'hit', enabled: true })
+    expect(JSON.parse(send.mock.calls[0][1].body).properties).toMatchObject({
+      surface: 'timeline',
+      filter: 'event_type',
+      value: 'hit',
+      enabled: true,
+      $screen_name: `${base} - Filter: timeline event_type hit on`,
+    })
+  })
+
+  it('names the section', () => {
+    const send = setup()
+    captureSectionViewed(game, 'statistics')
+    expect(JSON.parse(send.mock.calls[0][1].body).properties.$screen_name).toBe(`${base} - Section: statistics`)
   })
 })
