@@ -43,7 +43,8 @@ describe('GameCard - special games', () => {
       />
     )
     expect(screen.getByTestId('special-game-badge')).toHaveTextContent('2026 NHL Global Series')
-    expect(screen.getByText('Veikkaus Arena · Helsinki, Finland')).toBeInTheDocument()
+    expect(screen.getByText('Veikkaus Arena')).toBeInTheDocument()
+    expect(screen.getByText('Helsinki, Finland')).toBeInTheDocument()
   })
 
   it('calls out a neutral-site game with no event name', () => {
@@ -57,9 +58,10 @@ describe('GameCard - special games', () => {
     expect(screen.getByText('Veikkaus Arena')).toBeInTheDocument()
   })
 
-  it('keeps an ordinary game compact: no badge and no arena line', () => {
+  it('shows the arena and city without an event badge on an ordinary game', () => {
     render(<GameCard game={{ ...game, venue: { default: 'Climate Pledge Arena' }, venueLocation: { default: 'Seattle' } }} />)
     expect(screen.queryByTestId('special-game-badge')).not.toBeInTheDocument()
-    expect(screen.queryByText(/Climate Pledge Arena/)).not.toBeInTheDocument()
+    expect(screen.getByText('Climate Pledge Arena')).toBeInTheDocument()
+    expect(screen.getByText('Seattle, WA')).toBeInTheDocument()
   })
 })

@@ -9,7 +9,7 @@ import { getGameCenterUrl, getGameShareUrl } from '@/lib/share-url'
 import { specialGameBadge, specialEventTheme, needsGeneratedBanner } from '@/lib/utils/special-game'
 import { SpecialEventBanner } from '@/components/shared/special-event-banner/special-event-banner'
 import { formatScorebugFinalStatus, formatScorebugLiveStatus } from '@/lib/utils/formatters'
-import { formatVenueLine } from '@/lib/utils/venue-location'
+import { formatVenueLocation } from '@/lib/utils/venue-location'
 import { SpecialGameBadge } from '@/components/shared/special-game-badge/special-game-badge'
 import { QrCard, QrDivider } from './qr-code'
 import { captureGameShared, captureLink } from '@/lib/analytics'
@@ -243,7 +243,8 @@ export const GameHeader: React.FC<GameHeaderProps> = ({ gameData, className = ''
           status={getGameStatus()}
           statusClass={getGameStateClass()}
           showSog={['LIVE', 'CRIT', 'FINAL', 'OFF'].includes(gameData.gameState)}
-          venue={formatVenueLine(gameData.venue, gameData.venueLocation) || 'Unknown Venue'}
+          venue={gameData.venue?.default || (gameData.venueLocation?.default ? undefined : 'Unknown Venue')}
+          venueCity={formatVenueLocation(gameData.venue?.default, gameData.venueLocation?.default)}
         />
       </div>
 

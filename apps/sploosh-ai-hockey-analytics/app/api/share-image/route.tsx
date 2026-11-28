@@ -2,7 +2,7 @@ import { RINK_OUTLINE, RinkMarkings, SHOT_CHART_MARKINGS_OPACITY } from '@/compo
 import { getGoalStarPoints, transformCoordinates } from '@/lib/utils/shot-chart-utils'
 import { scorebugColors, splitScorebugBackground } from '@/lib/utils/scorebug-style'
 import { specialEventTheme, specialGameBadge } from '@/lib/utils/special-game'
-import { formatVenueLine } from '@/lib/utils/venue-location'
+import { formatVenueLocation } from '@/lib/utils/venue-location'
 import type { NHLEdgeScheduleResponse } from '@/lib/api/nhl-edge/types/nhl-edge'
 import { ImageResponse } from 'next/og'
 import { readFile } from 'node:fs/promises'
@@ -103,7 +103,8 @@ export async function GET(request: Request) {
   const eventLabel = specialGameBadge(specialGame)
   const theme = specialEventTheme(specialGame)
   const eventArtwork = await loadNhlArtwork(specialGame.specialEvent?.lightLogoUrl?.default, 'event')
-  const venue = formatVenueLine(game.venue ?? scheduleGame?.venue, game.venueLocation ?? scheduleGame?.venueLocation)
+  const venue = game.venue?.default ?? scheduleGame?.venue?.default
+  const venueCity = formatVenueLocation(venue, game.venueLocation?.default ?? scheduleGame?.venueLocation?.default)
   const sideArt = shots.length > 0 || Boolean(zamboni)
 
   return new ImageResponse(
@@ -123,7 +124,7 @@ export async function GET(request: Request) {
                   <div key={team.id} style={{ display: 'flex', justifyContent: 'center', width: '50%', flexDirection: index === 0 ? 'row' : 'row-reverse', gap: 12 }}>
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, width: 82 }}>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 66, height: 66, borderRadius: '50%', backgroundColor: '#fff', color: '#334155', fontSize: 20, fontWeight: 700 }}>
-                        {logos[index] ? <img src={logos[index]!} width={54} height={54} alt="" /> : team.abbrev}
+                        {logos[index] ? <img src={logos[index]!} width={66} height={66} alt="" style={{ objectFit: 'contain' }} /> : team.abbrev}
                       </div>
                       <span style={{ fontSize: 25, fontWeight: 700 }}>{team.abbrev}</span>
                       {(pregame ? team.record : team.sog != null) && (
@@ -139,7 +140,12 @@ export async function GET(request: Request) {
                   {live && !game.clock?.inIntermission && <div style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: '#4ade80' }} />}
                   {getShareGameStatus(game)}
                 </div>
-                {venue && <div style={{ display: 'flex', fontSize: 17, textAlign: 'center', letterSpacing: 1 }}>{venue.toUpperCase()}</div>}
+                {(venue || venueCity) && (
+                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, maxWidth: '100%', padding: '7px 15px', borderRadius: 10, backgroundColor: '#0b1220', textAlign: 'center' }}>
+                    {venue && <span style={{ fontSize: 22, fontWeight: 700, lineHeight: 1.15 }}>{venue}</span>}
+                    {venueCity && <span style={{ fontSize: 17, color: '#dbe6f2', lineHeight: 1.15 }}>{venueCity}</span>}
+                  </div>
+                )}
               </div>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 14, backgroundColor: '#f8fafc', color: '#15191f', padding: '8px 24px' }}>
@@ -157,8 +163,10 @@ export async function GET(request: Request) {
             </div>
           </div>
           {zamboni && (
-            <img src={`data:image/png;base64,${zamboni.toString('base64')}`} width={480} height={300}
-              alt="" style={{ objectFit: 'contain' }} />
+            <div style={{ display: 'flex', width: 600, alignItems: 'center', justifyContent: 'center' }}>
+              <img src={`data:image/png;base64,${zamboni.toString('base64')}`} width={380} height={238}
+                alt="" style={{ objectFit: 'contain' }} />
+            </div>
           )}
           {shots.length > 0 && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>

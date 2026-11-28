@@ -11,7 +11,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const gameId = getShareGameId((await searchParams).gameId)
   const image = gameId
-    ? { url: `/api/share-image?gameId=${gameId}`, width: 1200, height: 630, alt: 'Hockey game score and shot chart' }
+    ? { url: `/api/share-image?gameId=${gameId}`, width: 1200, height: 630, alt: 'NHL game card from Sploosh.AI Hockey Analytics' }
     : { url: '/opengraph-image', width: 1200, height: 630, alt: SITE.name }
 
   return {

@@ -9,7 +9,7 @@
  */
 
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, within } from '@testing-library/react'
 import { Scorebug, scorebugColors } from './scorebug'
 import { GameHeader } from './game-header'
 
@@ -35,7 +35,8 @@ const renderBug = (props: Partial<React.ComponentProps<typeof Scorebug>> = {}) =
       status="Final (SO)"
       statusClass="text-muted-foreground"
       showSog
-      venue="Climate Pledge Arena · Seattle, WA"
+      venue="Climate Pledge Arena"
+      venueCity="Seattle, WA"
       {...props}
     />
   )
@@ -71,14 +72,15 @@ describe('Scorebug', () => {
 
   it('shows the arena line along the bottom', () => {
     renderBug()
-    expect(screen.getByTestId('scorebug-venue')).toHaveTextContent('Climate Pledge Arena · Seattle, WA')
+    const venue = screen.getByTestId('scorebug-venue')
+    expect(within(venue).getByText('Climate Pledge Arena')).toBeInTheDocument()
+    expect(within(venue).getByText('Seattle, WA')).toBeInTheDocument()
   })
 
-  it('keeps the arena line and the ribbon on one line at any width', () => {
+  it('lets the arena wrap on narrow screens while keeping the ribbon on one line', () => {
     renderBug()
-    expect(screen.getByTestId('scorebug-venue').className).toContain('whitespace-nowrap')
-    // Letter spacing closes up on narrow phones so a long arena line still fits
-    expect(screen.getByTestId('scorebug-venue').className).toContain('max-[399px]:tracking-normal')
+    expect(screen.getByTestId('scorebug-venue')).toHaveClass('max-w-full', 'flex-col')
+    expect(screen.getByTestId('scorebug-venue')).not.toHaveClass('whitespace-nowrap')
     expect(screen.getByTestId('scorebug-badge').querySelector('span')?.className).toContain('whitespace-nowrap')
   })
 
@@ -93,7 +95,7 @@ describe('Scorebug', () => {
   })
 
   it('omits the arena line when no venue is given', () => {
-    renderBug({ venue: undefined })
+    renderBug({ venue: undefined, venueCity: undefined })
     expect(screen.queryByTestId('scorebug-venue')).not.toBeInTheDocument()
   })
 

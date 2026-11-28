@@ -126,7 +126,8 @@ describe('GameCard - compact scorebug', () => {
     )
     expect(screen.getByTestId('special-event-banner')).toHaveTextContent('2027 Navy Federal Credit Union NHL Stadium Series')
     expect(screen.queryByTestId('special-game-badge')).not.toBeInTheDocument()
-    expect(screen.getByText('AT&T Stadium · Arlington')).toBeInTheDocument()
+    expect(screen.getByText('AT&T Stadium')).toBeInTheDocument()
+    expect(screen.getByText('Arlington')).toBeInTheDocument()
   })
 
   it('keeps the amber Neutral site badge when there is no event at all', () => {
