@@ -63,3 +63,22 @@ Done 2026-11-28: **Report a bug or send feedback** under the gear emails the mes
 
 Done 2026-11-28: **Keep me posted on updates and surprises** opens a Flodesk form, with a thank-you page at `/thanks`. See
 [Flodesk](../deployment/flodesk.md).
+
+## 11. Before the promo video
+
+Decided 2026-11-28: all of these land first, in this order.
+
+1. Upgrade Next.js to the latest and apply the security audit fixes (7 findings on 2026-11-28, 1 critical in Next.js).
+   Node is already on the latest LTS
+2. Major dependency upgrades, one PR each: Tailwind, TypeScript, Vitest, ESLint, and the rest
+3. Switch remaining `<img>` tags to `next/image`
+4. Remove old local branches once confirmed merged
+5. VM disk report (section 2)
+6. Decide whether the repository stays public or goes private
+7. Returning visitors, counted per browser, for special events, sneak previews, and treats
+8. A Sploosh-branded "What's new" page that invites a signup before playing the video, without requiring it
+9. Check on a real phone: share sheet, replay autoplay, chart downloads, and a real signup
+10. Check how a shared play previews in Messages, Facebook, and X
+11. Sample more games for penalty or incident video clips
+
+Then the promo video, MP4, and animated GIF, maybe with the Kraken Bear.
