@@ -5,6 +5,7 @@ import { addDays, subDays, startOfDay, format } from 'date-fns'
 import { formatDateWithOrdinal } from '@/lib/utils'
 import { useEffect, useState } from 'react'
 import { useDebounce } from '@/hooks/use-debounce'
+import { captureDateChanged, type DateVia } from '@/lib/analytics'
 import { Calendar } from '@/components/ui/calendar'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Button } from '@/components/ui/button'
@@ -28,28 +29,34 @@ export function GamesDatePicker({ date, onDateChange, isLoading = false }: Games
         setMounted(true)
     }, [])
 
+    // Only changes the visitor makes are tracked, so tracking sits here rather than on the date state
+    const changeDate = (next: Date, via: DateVia) => {
+        captureDateChanged(next, via)
+        onDateChange(next)
+    }
+
     const handlePreviousDay = () => {
-        onDateChange(subDays(date, 1))
+        changeDate(subDays(date, 1), 'arrow')
     }
 
     const handleNextDay = () => {
-        onDateChange(addDays(date, 1))
+        changeDate(addDays(date, 1), 'arrow')
     }
 
     const handleTodayClick = () => {
-        onDateChange(new Date())
+        changeDate(new Date(), 'today')
         setIsCalendarOpen(false)
     }
 
     const handleFirstGameClick = () => {
         // December 19, 1917 - First NHL game ever played
-        onDateChange(new Date(1917, 11, 19))
+        changeDate(new Date(1917, 11, 19), 'first_game')
         setIsCalendarOpen(false)
     }
 
     const handleCalendarSelect = (selectedDate: Date | undefined) => {
         if (selectedDate) {
-            onDateChange(startOfDay(selectedDate))
+            changeDate(startOfDay(selectedDate), 'calendar')
             setIsCalendarOpen(false)
         }
     }
