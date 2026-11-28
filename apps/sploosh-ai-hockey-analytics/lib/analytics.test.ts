@@ -128,18 +128,47 @@ describe('game and date events', () => {
 })
 
 describe('play events', () => {
-  it('names the game and play in URL / Screen', () => {
+  const feed = {
+    id: 2026020182,
+    gameDate: '2026-11-28',
+    awayTeam: { id: 10, abbrev: 'TOR' },
+    homeTeam: { id: 3, abbrev: 'NYR' },
+    rosterSpots: [{ playerId: 99, teamId: 10, firstName: { default: 'Test' }, lastName: { default: 'Skater' }, sweaterNumber: 12 }],
+    plays: [
+      { eventId: 1, timeRemaining: '15:00', periodDescriptor: { number: 1, periodType: 'REG' }, details: { scoringPlayerId: 99, awayScore: 1, homeScore: 0 } },
+      { eventId: 2, timeRemaining: '04:10', periodDescriptor: { number: 2, periodType: 'REG' }, details: { shootingPlayerId: 99 } },
+      { eventId: 3, timeRemaining: '01:00', periodDescriptor: { number: 3, periodType: 'REG' }, details: { awayScore: 1, homeScore: 1 } },
+    ],
+  }
+  const ref = { surface: 'shot_chart' as const, game: feed, period: 1, eventId: 1, eventType: 'goal' }
+
+  function sent(change: Partial<typeof ref>) {
     const send = setup()
-    capturePlayEvent('replay_opened', { surface: 'shot_chart', game, eventType: 'goal', period: 2, eventId: 42 })
-    const body = JSON.parse(send.mock.calls[0][1].body)
-    expect(body.event).toBe('replay_opened')
-    expect(body.properties).toMatchObject({
-      surface: 'shot_chart',
-      event_type: 'goal',
-      period: 2,
-      event_id: 42,
-      game_id: 2026020182,
-      $screen_name: `${base} - Replay: goal, period 2`,
+    capturePlayEvent('replay_opened', { ...ref, ...change })
+    return JSON.parse(send.mock.calls[0][1].body).properties
+  }
+
+  it('names the team, player, time and score, including the goal itself', () => {
+    expect(sent({})).toMatchObject({
+      team: 'TOR',
+      player: 'Test Skater',
+      sweater_number: 12,
+      time_remaining: '15:00',
+      away_score: 1,
+      home_score: 0,
+      $screen_name: `${base} - Replay: TOR goal, Test Skater (15:00 - 1st) - TOR 1 / NYR 0`,
     })
+  })
+
+  it('takes the score for another play from the goals before it only', () => {
+    expect(sent({ eventId: 2, period: 2, eventType: 'missed-shot' }).$screen_name).toBe(
+      `${base} - Replay: TOR missed-shot, Test Skater (04:10 - 2nd) - TOR 1 / NYR 0`,
+    )
+  })
+
+  it('still sends when the feed does not have the play', () => {
+    const properties = sent({ eventId: 404 })
+    expect(properties.$screen_name).toBe(`${base} - Replay: goal (1st)`)
+    expect(properties.player).toBeUndefined()
   })
 })
