@@ -1,4 +1,5 @@
 import { differenceInCalendarDays, format } from 'date-fns'
+import { getVersionInfo } from './version'
 
 // All PostHog events go through this file. Send allowlisted values only, never the raw
 // address bar, free text, or personal data. Events: docs/deployment/analytics.md
@@ -297,8 +298,14 @@ export function captureLink(href: string, qrCode: boolean) {
   capture('share_qr_opened', '/', { kind, ...(id ? { game_id: id } : {}), $screen_name: `Share QR: ${kind}${id ? ` #${id}` : ''}` })
 }
 
+export type UpdateNoticeEvent = 'update_notice_shown' | 'update_notice_refreshed' | 'update_notice_dismissed'
+
+export function captureUpdateNotice(event: UpdateNoticeEvent, from: string, to: string) {
+  capture(event, '/', { from_version: from, to_version: to, $screen_name: `New version ${to}: ${event.replace('update_notice_', '')}` })
+}
+
 function capture(
-  event: '$pageview' | 'game_viewed' | 'date_changed' | 'filter_changed' | 'section_viewed' | 'game_shared' | 'outbound_link_opened' | 'share_qr_opened' | PlayEvent,
+  event: UpdateNoticeEvent | '$pageview' | 'game_viewed' | 'date_changed' | 'filter_changed' | 'section_viewed' | 'game_shared' | 'outbound_link_opened' | 'share_qr_opened' | PlayEvent,
   pathname: string,
   properties: Record<string, string | number | boolean>,
 ) {
@@ -318,6 +325,8 @@ function capture(
       properties: {
         ...properties,
         $pathname: pathname,
+        // So reports can tell tabs still running old code apart
+        app_version: getVersionInfo().version,
         $host: productionHost,
         $process_person_profile: false,
       },

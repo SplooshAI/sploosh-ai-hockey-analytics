@@ -5,6 +5,7 @@ import { SITE } from "@/lib/constants"
 import { ErrorBoundary } from "@/components/shared/error"
 import { AnalyticsLinks, AnalyticsPageview } from "@/components/shared/analytics"
 import { Suspense } from "react"
+import { UpdateNotice } from "@/components/shared/update-notice/update-notice"
 
 const inter = Inter({ subsets: ["latin"] })
 
@@ -39,6 +40,7 @@ export default function RootLayout({
           <AnalyticsPageview />
         </Suspense>
         <AnalyticsLinks />
+        <UpdateNotice />
         <ErrorBoundary>
           {children}
         </ErrorBoundary>

@@ -33,10 +33,8 @@ in the visitor's time zone, and a link to the repository. Keep the three reading
 Done 2026-11-28: Main Branch Merge starts [Deploy Preview](../deployment/oracle-vm.md#automatic-deploys-from-github-actions),
 so each deploy shows as its own run in the Actions list.
 
-## 6. Tell visitors a new version is available
+## 6. Tell visitors a new version is available ✅
 
-Brainstorm how an open tab could notice that a newer version has been deployed and invite the visitor to
-refresh. A tab left open keeps running the old code until it is reloaded.
-
-Questions to settle: how the app learns the live version, how often it checks, what the notice looks like
-on a phone, whether it ever refreshes by itself, and what to track in analytics.
+Done 2026-11-28: an open tab asks `/api/version` when it comes back into view and every ten minutes while
+visible. A newer version shows a bar with Refresh and Later. It never reloads by itself. Only tabs that
+loaded this version or a later one can show it.

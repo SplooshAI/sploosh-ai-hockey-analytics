@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { captureDateChanged, captureFilterChanged, captureGameShared, captureLink, captureSectionViewed, captureGameViewed, capturePageview, capturePlayEvent, entryKind, gameTitle, setAnalyticsEnabled } from './analytics'
+import { captureDateChanged, captureFilterChanged, captureGameShared, captureLink, captureUpdateNotice, captureSectionViewed, captureGameViewed, capturePageview, capturePlayEvent, entryKind, gameTitle, setAnalyticsEnabled } from './analytics'
 
 afterEach(() => {
   setAnalyticsEnabled(true)
@@ -36,6 +36,7 @@ describe('capturePageview', () => {
         entry: 'game',
         has_tz: false,
         $pathname: '/',
+        app_version: expect.any(String),
         $current_url: 'https://hockey-preview.sploosh.ai/',
         $host: 'hockey-preview.sploosh.ai',
         $process_person_profile: false,
@@ -233,5 +234,16 @@ describe('sharing and links', () => {
     captureLink('https://hockey-preview.sploosh.ai/privacy', false)
     captureLink('not a url', false)
     expect(send).not.toHaveBeenCalled()
+  })
+})
+
+describe('update notice events', () => {
+  it('names the versions', () => {
+    const send = setup()
+    captureUpdateNotice('update_notice_shown', '2.0.0', '2.1.0')
+    expect(JSON.parse(send.mock.calls[0][1].body)).toMatchObject({
+      event: 'update_notice_shown',
+      properties: { from_version: '2.0.0', to_version: '2.1.0', $screen_name: 'New version 2.1.0: shown' },
+    })
   })
 })
