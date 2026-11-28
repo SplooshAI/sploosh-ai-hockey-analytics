@@ -4,7 +4,7 @@ import { parseISO } from 'date-fns'
 import { format, formatInTimeZone } from 'date-fns-tz'
 import { ExternalLink, Share2, Tv } from 'lucide-react'
 import { useSearchParams } from 'next/navigation'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { getGameCenterUrl, getGameShareUrl } from '@/lib/share-url'
 import { specialGameBadge, specialEventTheme, needsGeneratedBanner } from '@/lib/utils/special-game'
 import { SpecialEventBanner } from '@/components/shared/special-event-banner/special-event-banner'
@@ -13,6 +13,7 @@ import { SpecialGameBadge } from '@/components/shared/special-game-badge/special
 import { QrCard, QrDivider } from './qr-code'
 import { captureGameShared, captureLink } from '@/lib/analytics'
 import { Scorebug } from './scorebug'
+import { StickyScorebug } from './sticky-scorebug'
 
 // Extended game data type that includes fields from both play-by-play and game center APIs
 interface GameHeaderData {
@@ -93,6 +94,7 @@ interface GameHeaderProps {
  */
 export const GameHeader: React.FC<GameHeaderProps> = ({ gameData, className = '', lastRefreshTime, showQrCodes = true }) => {
   const searchParams = useSearchParams()
+  const scorebugRef = useRef<HTMLDivElement>(null)
   const [copyStatus, setCopyStatus] = useState<'copied' | 'failed' | null>(null)
   
   const timeZone = (() => {
@@ -265,14 +267,24 @@ export const GameHeader: React.FC<GameHeaderProps> = ({ gameData, className = ''
       )}
 
       {/* Scorebug: logos, scores, status, and arena line */}
-      <Scorebug
-        variant="split"
-        awayTeam={gameData.awayTeam}
-        homeTeam={gameData.homeTeam}
+      <div ref={scorebugRef}>
+        <Scorebug
+          variant="split"
+          awayTeam={gameData.awayTeam}
+          homeTeam={gameData.homeTeam}
+          status={getGameStatus()}
+          statusClass={getGameStateClass()}
+          showSog={['LIVE', 'CRIT', 'FINAL', 'OFF'].includes(gameData.gameState)}
+          venue={formatVenueLine(gameData.venue, gameData.venueLocation) || 'Unknown Venue'}
+        />
+      </div>
+
+      {/* Compact scorebug pinned to the top once the one above scrolls away */}
+      <StickyScorebug
+        targetRef={scorebugRef}
+        away={gameData.awayTeam}
+        home={gameData.homeTeam}
         status={getGameStatus()}
-        statusClass={getGameStateClass()}
-        showSog={['LIVE', 'CRIT', 'FINAL', 'OFF'].includes(gameData.gameState)}
-        venue={formatVenueLine(gameData.venue, gameData.venueLocation) || 'Unknown Venue'}
       />
 
       {/* Special Event Name */}
