@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { captureDateChanged, captureGameViewed, capturePageview, entryKind, gameTitle, setAnalyticsEnabled } from './analytics'
+import { captureDateChanged, captureGameViewed, capturePageview, capturePlayEvent, entryKind, gameTitle, setAnalyticsEnabled } from './analytics'
 
 afterEach(() => {
   setAnalyticsEnabled(true)
@@ -124,5 +124,22 @@ describe('game and date events', () => {
     const body = JSON.parse(send.mock.calls[0][1].body)
     expect(body.event).toBe('date_changed')
     expect(body.properties).toMatchObject({ via: 'arrow', days_from_today: 1 })
+  })
+})
+
+describe('play events', () => {
+  it('names the game and play in URL / Screen', () => {
+    const send = setup()
+    capturePlayEvent('replay_opened', { surface: 'shot_chart', game, eventType: 'goal', period: 2, eventId: 42 })
+    const body = JSON.parse(send.mock.calls[0][1].body)
+    expect(body.event).toBe('replay_opened')
+    expect(body.properties).toMatchObject({
+      surface: 'shot_chart',
+      event_type: 'goal',
+      period: 2,
+      event_id: 42,
+      game_id: 2026020182,
+      $screen_name: `${base} - Replay: goal, period 2`,
+    })
   })
 })

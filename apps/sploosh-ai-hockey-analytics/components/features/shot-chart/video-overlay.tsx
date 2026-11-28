@@ -6,12 +6,15 @@
 
 import * as React from 'react'
 import { VideoUnavailable } from './video-unavailable'
+import { capturePlayEvent, type PlayRef } from '@/lib/analytics'
 
 interface VideoOverlayProps {
   videoUrl: string
   onClose: () => void
   playerName: string
   teamAbbrev?: string
+  /** The play being replayed, for analytics */
+  play?: PlayRef
 }
 
 export const VideoOverlay: React.FC<VideoOverlayProps> = ({
@@ -19,11 +22,27 @@ export const VideoOverlay: React.FC<VideoOverlayProps> = ({
   onClose,
   playerName,
   teamAbbrev,
+  play,
 }) => {
   const overlayRef = React.useRef<HTMLDivElement>(null)
   const iframeRef = React.useRef<HTMLIFrameElement>(null)
   const [videoError, setVideoError] = React.useState(false)
   const [isLoading, setIsLoading] = React.useState(true)
+
+  // The game data refreshes while a replay is open, so report each video once
+  const openedRef = React.useRef<string | null>(null)
+  const failedRef = React.useRef<string | null>(null)
+  React.useEffect(() => {
+    if (!play) return
+    if (openedRef.current !== videoUrl) {
+      openedRef.current = videoUrl
+      capturePlayEvent('replay_opened', play)
+    }
+    if (videoError && failedRef.current !== videoUrl) {
+      failedRef.current = videoUrl
+      capturePlayEvent('replay_failed', play)
+    }
+  }, [videoUrl, videoError, play])
 
   // Close on escape key
   React.useEffect(() => {

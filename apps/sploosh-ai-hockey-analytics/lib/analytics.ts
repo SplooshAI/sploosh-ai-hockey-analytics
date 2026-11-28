@@ -116,8 +116,40 @@ export function captureDateChanged(date: Date, via: DateVia) {
   })
 }
 
+/** Which play, in which game, a shot detail or replay belongs to */
+export interface PlayRef {
+  surface: 'shot_chart' | 'timeline'
+  game: { id: number; gameDate: string; awayTeam: { abbrev: string }; homeTeam: { abbrev: string } }
+  eventType: string
+  period: number
+  eventId: number
+}
+
+export type PlayEvent = 'shot_detail_opened' | 'replay_opened' | 'replay_failed'
+
+const playLabels: Record<PlayEvent, string> = {
+  shot_detail_opened: 'Shot detail',
+  replay_opened: 'Replay',
+  replay_failed: 'Replay failed',
+}
+
+export function capturePlayEvent(event: PlayEvent, { surface, game, eventType, period, eventId }: PlayRef) {
+  const { id, gameDate, awayTeam, homeTeam } = game
+  capture(event, '/', {
+    surface,
+    event_type: eventType,
+    period,
+    event_id: eventId,
+    game_id: id,
+    game_date: gameDate,
+    away: awayTeam.abbrev,
+    home: homeTeam.abbrev,
+    $screen_name: `${gameDate.replaceAll('-', '.')} ${awayTeam.abbrev} @ ${homeTeam.abbrev} (#${id}) - ${playLabels[event]}: ${eventType}, period ${period}`,
+  })
+}
+
 function capture(
-  event: '$pageview' | 'game_viewed' | 'date_changed',
+  event: '$pageview' | 'game_viewed' | 'date_changed' | PlayEvent,
   pathname: string,
   properties: Record<string, string | number | boolean>,
 ) {

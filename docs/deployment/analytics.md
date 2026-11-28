@@ -23,16 +23,18 @@ with `?analytics=off`, and Do Not Track is respected. The visit ID lives in memo
 | `$pageview` | `/` or `/privacy` is opened | `entry` (`default`, `game`, `date`), `has_tz`, `$pathname`, `$current_url` | Plain address, or a game or date link? |
 | `game_viewed` | A game loads, once per opening, refreshes excluded | `via` (`link`, `sidebar`), `game_id`, `game_date`, `away`, `home`, `game_state`, `gamecenter_url`, `$screen_name` | Which games get opened, and live, final, or upcoming? |
 | `date_changed` | The visitor changes the date | `via` (`arrow`, `calendar`, `today`, `first_game`), `date`, `days_from_today`, `$screen_name` | Which dates get browsed? |
+| `shot_detail_opened` | A shot's details stay open for 0.8 seconds, once per shot per visit | `surface`, `event_type`, `period`, `event_id`, `game_id`, `game_date`, `away`, `home`, `$screen_name` | Which shots get a closer look? |
+| `replay_opened` | A replay is launched | the same, `surface` is `shot_chart` or `timeline` | Which replays get watched, and from where? |
+| `replay_failed` | The player reports the video cannot play | the same | Which replays are broken? |
 
 URL / Screen reads `2026.11.28 TOR @ NYR (#2026020182) - TOR 2 / NYR 0 (13:38 - 1st)` for a game, with the
 score and clock as they were when the event was sent, and `2026.11.28 games` for a date.
 
 ## Planned
 
-1. Replays: `replay_opened`, `replay_failed`, `shot_detail_opened`
-2. Filters and sections: `filter_changed`, `section_viewed`
-3. Sharing and links: `share_qr_opened`, `outbound_link_opened`
-4. A dashboard for the questions above
+1. Filters and sections: `filter_changed`, `section_viewed`
+2. Sharing and links: `share_qr_opened`, `outbound_link_opened`
+3. A dashboard for the questions above
 
 ## After a deploy
 
