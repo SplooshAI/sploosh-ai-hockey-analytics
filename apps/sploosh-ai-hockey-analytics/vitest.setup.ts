@@ -1,4 +1,4 @@
-import '@testing-library/jest-dom'
+import '@testing-library/jest-dom/vitest'
 
 // Suppress console errors and warnings during tests to clean up output
 const originalError = console.error
