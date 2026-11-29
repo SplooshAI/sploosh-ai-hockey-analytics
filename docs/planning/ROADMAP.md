@@ -74,7 +74,8 @@ Decided 2026-11-28: all of these land first, in this order.
 
 1. ~~Upgrade Next.js to the latest and apply the security audit fixes~~ (done 2026-11-28: Next.js 16.4.6, production audit
    clean). Node is already on the latest LTS
-2. Major dependency upgrades, one PR each: Tailwind, TypeScript, Vitest, ESLint, and the rest
+2. ~~Major dependency upgrades, one PR each~~ (done 2026-11-28, including Tailwind 4, Vitest 5, and TypeScript 6).
+   ESLint 10 waits on the Next.js lint plugins, and TypeScript 7 waits on typescript-eslint
 3. ~~Switch remaining `<img>` tags to `next/image`~~ (done 2026-11-28)
 4. ~~Remove old local branches once confirmed merged~~ (done 2026-11-28)
 5. ~~VM disk report~~ (done 2026-11-28, section 2)
@@ -84,6 +85,6 @@ Decided 2026-11-28: all of these land first, in this order.
    `PROMO_VIDEO` in `lib/whats-new.ts` once the video exists)
 9. Check on a real phone: share sheet, replay autoplay, chart downloads, and a real signup
 10. Check how a shared play previews in Messages, Facebook, and X
-11. Sample more games for penalty or incident video clips
+11. ~~Sample more games for penalty or incident video clips~~ (done 2026-11-28: 60 games, 1,077 videos, none)
 
 Then the promo video, MP4, and animated GIF, maybe with the Kraken Bear.
