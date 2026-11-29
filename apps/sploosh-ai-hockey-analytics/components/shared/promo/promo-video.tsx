@@ -4,8 +4,8 @@ import { useRef } from 'react'
 import { capturePromoVideo, type PromoPlace } from '@/lib/analytics'
 import { PROMO_POSTER, PROMO_VIDEO } from '@/lib/whats-new'
 
-/** The one minute tour. Nothing but the poster loads until someone presses play */
-export function PromoVideo({ place, className = '' }: { place: PromoPlace; className?: string }) {
+/** The one minute tour, sized so the whole picture fits on screen. Only the poster loads before play */
+export function PromoVideo({ place, autoPlay = false }: { place: PromoPlace; autoPlay?: boolean }) {
   const sent = useRef<Set<string>>(new Set())
   if (!PROMO_VIDEO) return null
 
@@ -20,6 +20,7 @@ export function PromoVideo({ place, className = '' }: { place: PromoPlace; class
     <video
       controls
       playsInline
+      autoPlay={autoPlay}
       muted
       preload="none"
       poster={PROMO_POSTER}
@@ -27,7 +28,7 @@ export function PromoVideo({ place, className = '' }: { place: PromoPlace; class
       aria-label="A one minute tour of Sploosh.AI Hockey Analytics, with captions on screen and no sound"
       onPlay={() => once('played')}
       onEnded={() => once('finished')}
-      className={`aspect-4/5 w-full rounded-2xl bg-[#0b1220] ${className}`}
+      className={`mx-auto block aspect-4/5 w-[min(100%,28rem,calc((100dvh-10rem)*0.8))] rounded-2xl bg-[#0b1220]`}
     />
   )
 }

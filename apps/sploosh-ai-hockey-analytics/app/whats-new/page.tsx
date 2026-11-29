@@ -35,7 +35,7 @@ export default function WhatsNewPage() {
           </a>
         </section>
 
-        <PromoVideo place="whats_new" className="mx-auto max-w-md" />
+        <PromoVideo place="whats_new" />
 
         <ul id="news" className="flex flex-col gap-3">
           {news.map((item) => (
