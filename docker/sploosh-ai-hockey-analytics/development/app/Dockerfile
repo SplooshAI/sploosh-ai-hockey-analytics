@@ -1,4 +1,7 @@
 FROM node:26.13.1-alpine
+# The tests for the repository's shell scripts run in here too
+RUN apk add --no-cache bash git
+
 WORKDIR /app
 
 # Copy package files first
