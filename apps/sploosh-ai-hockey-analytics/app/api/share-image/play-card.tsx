@@ -1,6 +1,6 @@
-import { RINK_OUTLINE, RinkMarkings, SHOT_CHART_MARKINGS_OPACITY } from '@/components/features/hockey-rink/nhl-edge-hockey-rink/rink-markings'
-import { getGoalStarPoints, transformCoordinates } from '@/lib/utils/shot-chart-utils'
+import { RINK_VIEWS, rinkShapes } from '@/components/features/game-timeline/mini-rink'
 import type { PlaySummary } from '@/lib/play-share'
+import type { ZoomLevel } from '@/lib/utils/event-view'
 
 interface PlayCardProps {
   play: PlaySummary
@@ -15,12 +15,21 @@ interface PlayCardProps {
   wordmark: string | null
 }
 
+/** The largest drawing of a view that fits beside the play details */
+export function rinkSize(zoom: ZoomLevel) {
+  const [, , w, h] = RINK_VIEWS[zoom].box.split(' ').map(Number)
+  const scale = Math.min(RINK_MAX_WIDTH / w, RINK_MAX_HEIGHT / h)
+  return { width: Math.round(w * scale), height: Math.round(h * scale) }
+}
+
+const RINK_MAX_WIDTH = 440
+const RINK_MAX_HEIGHT = 330
+
 /** The 1200x630 social card for one play */
 export function PlayCard({ play, away, home, matchup, venue, details, wordmark }: PlayCardProps) {
   const color = play.side === 'home' ? home.color : play.side === 'away' ? away.color : '#334155'
-  // A rink spot measures y downwards and the shot chart's transform takes it upwards, as the feed does
-  const spot = play.spot ? transformCoordinates(play.spot.x, -play.spot.y) : null
-
+  const spot = play.spot
+  const rink = spot ? rinkSize(spot.zoom) : null
   const side = (team: PlayCardProps['away'], score: number, reverse = false) => (
     <div style={{ display: 'flex', flexDirection: reverse ? 'row-reverse' : 'row', alignItems: 'center', justifyContent: 'space-between', width: 400, height: 118, padding: '0 28px', backgroundColor: team.color }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 86, height: 86, borderRadius: 43, backgroundColor: '#fff', color: '#334155', fontSize: 24, fontWeight: 700 }}>
@@ -63,15 +72,15 @@ export function PlayCard({ play, away, home, matchup, venue, details, wordmark }
             </div>
           )}
         </div>
-        {spot && (
-          <svg width="460" height="221" viewBox="-130 -130 2660 1280">
-            <path d={RINK_OUTLINE} fill="#fff" stroke="#666" strokeWidth={4} />
-            {RinkMarkings({ opacity: SHOT_CHART_MARKINGS_OPACITY })}
-            <circle cx={spot.cx} cy={spot.cy} r={110} fill={color} fillOpacity={0.25} stroke={color} strokeWidth={14} />
-            {play.type === 'goal'
-              ? <polygon points={getGoalStarPoints(spot.cx, spot.cy, 70)} fill={color} stroke="#fff" strokeWidth="10" />
-              : <circle cx={spot.cx} cy={spot.cy} r={38} fill={color} stroke="#fff" strokeWidth={8} />}
-          </svg>
+        {spot && rink && (
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
+            <svg width={rink.width} height={rink.height} viewBox={RINK_VIEWS[spot.zoom].box}>
+              {rinkShapes(spot, play.type === 'goal', color)}
+            </svg>
+            {spot.distance !== undefined && (
+              <span style={{ fontSize: 24, fontWeight: 700, color: '#dbe6f2' }}>{`${RINK_VIEWS[spot.zoom].label} · ${spot.distance} ft`}</span>
+            )}
+          </div>
         )}
       </div>
 
