@@ -188,3 +188,30 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Flodesk's ribbon form wraps unevenly in the signup dialog: one even column instead */
+[data-testid='updates-form'] [data-ff-el='content'] {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  max-width: 22rem !important;
+  margin-inline: auto !important;
+}
+[data-testid='updates-form'] [data-ff-el='fields'] {
+  flex-direction: column !important;
+  width: 100% !important;
+  margin: 0 !important;
+}
+[data-testid='updates-form'] [data-ff-el='fields'] .fd-form-group {
+  flex: none !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 10px 0 0 !important;
+}
+[data-testid='updates-form'] [data-ff-el='footer'] {
+  width: 100% !important;
+  margin: 10px 0 0 !important;
+}
+[data-testid='updates-form'] [data-ff-el='footer'] button {
+  width: 100% !important;
+}
