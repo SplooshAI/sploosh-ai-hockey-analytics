@@ -3,7 +3,8 @@
 export const NEWS_ID = '2026-11-28'
 
 /** The promo video's address, once there is one */
-export const PROMO_VIDEO: string | null = null
+export const PROMO_VIDEO: string | null = '/promo/hockey-analytics-2026-11-28.mp4'
+export const PROMO_POSTER = '/promo/hockey-analytics-2026-11-28.jpg'
 
 export const news = [
   { title: 'Share any goal or penalty', detail: 'A link opens right on the play, with its own preview card, and a goal can start its replay.' },

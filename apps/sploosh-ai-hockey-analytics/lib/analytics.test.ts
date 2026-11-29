@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { captureNhlRateLimited, captureDateChanged, captureFilterChanged, captureGameShared, captureShotChartExported, captureShotChartPreviewed, captureLink, captureUpdateNotice, captureSectionViewed, captureGameViewed, capturePageview, captureUpdatesOpened, captureFeedbackSent, captureViewShared, captureViewLinkOpened, setCategoryEnabled, capturePlayEvent, entryKind, gameTitle, setAnalyticsEnabled } from './analytics'
+import { captureNhlRateLimited, captureDateChanged, captureFilterChanged, captureGameShared, capturePromoVideo, captureShotChartExported, captureShotChartPreviewed, captureLink, captureUpdateNotice, captureSectionViewed, captureGameViewed, capturePageview, captureUpdatesOpened, captureFeedbackSent, captureViewShared, captureViewLinkOpened, setCategoryEnabled, capturePlayEvent, entryKind, gameTitle, setAnalyticsEnabled } from './analytics'
 
 afterEach(() => {
   setAnalyticsEnabled(true)
@@ -283,6 +283,12 @@ describe('sharing and links', () => {
       event: 'shot_chart_exported',
       properties: { ...view, format: 'png', scorebug: 'large', legend: true, stats: false, method: 'share_sheet', $screen_name: `${base} - Exported shot chart: PNG, large scorebug` },
     })
+  })
+
+  it('says whether the tour video was played, and where', () => {
+    const send = setup()
+    capturePromoVideo('played', 'home')
+    expect(events(send)[0]).toMatchObject({ event: 'promo_video', properties: { action: 'played', place: 'home' } })
   })
 
   it('sends how a game was shared', () => {

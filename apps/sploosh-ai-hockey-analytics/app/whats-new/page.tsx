@@ -4,7 +4,8 @@ import Link from 'next/link'
 import { UpdatesSignup } from '@/components/shared/updates/updates-signup'
 import { MarkNewsSeen } from '@/components/shared/welcome-back/welcome-back'
 import { SITE } from '@/lib/constants'
-import { news, PROMO_VIDEO } from '@/lib/whats-new'
+import { news } from '@/lib/whats-new'
+import { PromoVideo } from '@/components/shared/promo/promo-video'
 
 export const metadata: Metadata = {
   title: `What's new | ${SITE.name}`,
@@ -34,11 +35,7 @@ export default function WhatsNewPage() {
           </a>
         </section>
 
-        {PROMO_VIDEO && (
-          <video controls playsInline preload="metadata" src={PROMO_VIDEO} className="w-full rounded-2xl">
-            <track kind="captions" />
-          </video>
-        )}
+        <PromoVideo place="whats_new" className="mx-auto max-w-md" />
 
         <ul id="news" className="flex flex-col gap-3">
           {news.map((item) => (

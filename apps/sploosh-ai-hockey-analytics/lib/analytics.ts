@@ -359,6 +359,12 @@ export function captureUpdatesOpened(place: SignupPlace) {
   capture('updates_opened', '/', { place, $screen_name: `Updates signup opened: ${place}` })
 }
 
+export type PromoPlace = 'home' | 'whats_new'
+
+export function capturePromoVideo(action: 'played' | 'finished', place: PromoPlace) {
+  capture('promo_video', '/', { action, place, $screen_name: `Promo video ${action}: ${place}` })
+}
+
 export function captureWelcomeBack(action: 'shown' | 'opened' | 'dismissed') {
   capture('welcome_back', '/', { action, $screen_name: `Welcome back: ${action}` })
 }
@@ -404,7 +410,7 @@ export function captureNhlRateLimited(endpoint: 'play_by_play' | 'game_center', 
 }
 
 function capture(
-  event: 'nhl_rate_limited' | UpdateNoticeEvent | '$pageview' | 'game_viewed' | 'date_changed' | 'filter_changed' | 'section_viewed' | 'game_shared' | 'welcome_back' | 'updates_opened' | 'feedback_sent' | 'view_shared' | 'view_link_opened' | 'shot_chart_exported' | 'shot_chart_export_previewed' | 'outbound_link_opened' | 'share_qr_opened' | PlayEvent,
+  event: 'nhl_rate_limited' | UpdateNoticeEvent | '$pageview' | 'game_viewed' | 'date_changed' | 'filter_changed' | 'section_viewed' | 'game_shared' | 'welcome_back' | 'promo_video' | 'updates_opened' | 'feedback_sent' | 'view_shared' | 'view_link_opened' | 'shot_chart_exported' | 'shot_chart_export_previewed' | 'outbound_link_opened' | 'share_qr_opened' | PlayEvent,
   pathname: string,
   properties: Record<string, string | number | boolean>,
 ) {
