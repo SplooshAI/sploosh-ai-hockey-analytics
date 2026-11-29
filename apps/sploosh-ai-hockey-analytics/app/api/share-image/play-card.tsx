@@ -30,6 +30,9 @@ export function PlayCard({ play, away, home, matchup, venue, details, wordmark }
   const color = play.side === 'home' ? home.color : play.side === 'away' ? away.color : '#334155'
   const spot = play.spot
   const rink = spot ? rinkSize(spot.zoom) : null
+  const caption = !spot ? undefined
+    : spot.distance !== undefined ? `${RINK_VIEWS[spot.zoom].label} · ${spot.distance} ft`
+    : spot.area ? [play.team, spot.area.toLowerCase()].filter(Boolean).join(' ') : undefined
   const side = (team: PlayCardProps['away'], score: number, reverse = false) => (
     <div style={{ display: 'flex', flexDirection: reverse ? 'row-reverse' : 'row', alignItems: 'center', justifyContent: 'space-between', width: 400, height: 118, padding: '0 28px', backgroundColor: team.color }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 86, height: 86, borderRadius: 43, backgroundColor: '#fff', color: '#334155', fontSize: 24, fontWeight: 700 }}>
@@ -77,9 +80,7 @@ export function PlayCard({ play, away, home, matchup, venue, details, wordmark }
             <svg width={rink.width} height={rink.height} viewBox={RINK_VIEWS[spot.zoom].box}>
               {rinkShapes(spot, play.type === 'goal', color)}
             </svg>
-            {spot.distance !== undefined && (
-              <span style={{ fontSize: 24, fontWeight: 700, color: '#dbe6f2' }}>{`${RINK_VIEWS[spot.zoom].label} · ${spot.distance} ft`}</span>
-            )}
+            {caption && <span style={{ fontSize: 24, fontWeight: 700, color: '#dbe6f2' }}>{caption}</span>}
           </div>
         )}
       </div>

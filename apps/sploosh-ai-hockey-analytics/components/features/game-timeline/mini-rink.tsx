@@ -7,10 +7,14 @@ export const RINK_VIEWS: Record<ZoomLevel, { box: string; ratio: string; label: 
   'net-front': { box: '-96 -20 42 40', ratio: '42 / 40', label: 'Net front' },
   zone: { box: '-100 -43 76 86', ratio: '76 / 86', label: 'Attacking zone' },
   full: { box: '-100 -43 200 86', ratio: '200 / 86', label: 'Full rink' },
+  // Penalty views reach past the boards, where players often take them
+  'left-end': { box: '-103 -47 82 94', ratio: '82 / 94', label: 'End zone' },
+  neutral: { box: '-41 -47 82 94', ratio: '82 / 94', label: 'Neutral zone' },
+  'right-end': { box: '21 -47 82 94', ratio: '82 / 94', label: 'End zone' },
 }
 
 // Markers grow less than the ice does when zoomed in
-const MARKER_SCALE: Record<ZoomLevel, number> = { crease: 0.3, 'net-front': 0.45, zone: 0.8, full: 1.2 }
+const MARKER_SCALE: Record<ZoomLevel, number> = { crease: 0.3, 'net-front': 0.45, zone: 0.8, full: 1.2, 'left-end': 0.9, neutral: 0.9, 'right-end': 0.9 }
 
 /**
  * The ice, the shot line, and the marker. A plain list of SVG shapes, so the app and the share
@@ -39,7 +43,8 @@ export function rinkShapes(spot: RinkSpot, isGoal: boolean, color?: string) {
 
 export function MiniRink({ spot, isGoal }: { spot: RinkSpot; isGoal: boolean }) {
   const { box, ratio, label } = RINK_VIEWS[spot.zoom]
-  const description = spot.distance !== undefined ? `${label} view, ${spot.distance} feet from the net` : 'Where it happened on the rink'
+  const description = spot.distance !== undefined ? `${label} view, ${spot.distance} feet from the net`
+    : spot.zoom !== 'full' ? `${spot.area ?? label} view, where it happened` : 'Where it happened on the rink'
 
   return (
     <svg

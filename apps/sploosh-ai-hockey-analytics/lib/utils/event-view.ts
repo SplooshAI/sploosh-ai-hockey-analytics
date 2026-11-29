@@ -10,6 +10,7 @@ export interface PlayLike {
     xCoord?: number
     yCoord?: number
     eventOwnerTeamId?: number
+    zoneCode?: string
     awayScore?: number
     homeScore?: number
   }
@@ -59,7 +60,7 @@ export function runningScores(plays: PlayLike[]): Map<number, { away: number; ho
   return scores
 }
 
-export type ZoomLevel = 'crease' | 'net-front' | 'zone' | 'full'
+export type ZoomLevel = 'crease' | 'net-front' | 'zone' | 'full' | 'left-end' | 'neutral' | 'right-end'
 
 /** Feet from the middle of the goal line */
 export const NET_X = 89
@@ -78,16 +79,27 @@ export interface RinkSpot {
   zoom: ZoomLevel
   /** Feet to the net, for shots only */
   distance?: number
+  /** Whose end of the ice, from the penalized team's side, for penalties only */
+  area?: string
 }
+
+const AREAS: Record<string, string> = { O: 'Offensive zone', D: 'Defensive zone', N: 'Neutral zone' }
+const BLUE_LINE_X = 25
 
 /**
  * Where to mark a play on a rink drawn with y downwards. Shots are turned so the attacked net is
  * always on the left; the feed says which side the home team defends, so a long shot from the
- * shooter's own end stays long. Other plays are marked where they happened on the full rink.
+ * shooter's own end stays long. A penalty
+ * zooms to the zone it was called in, left and right as the feed has them, and other plays are
+ * marked where they happened on the full rink.
  */
 export function rinkSpot(play: PlayLike, shootingTeamIsHome: boolean): RinkSpot | undefined {
   const { xCoord, yCoord } = play.details ?? {}
   if (xCoord === undefined || yCoord === undefined) return undefined
+  if (play.typeDescKey === 'penalty') {
+    const zoom = Math.abs(xCoord) <= BLUE_LINE_X ? 'neutral' : xCoord < 0 ? 'left-end' : 'right-end'
+    return { x: xCoord, y: -yCoord, zoom, area: AREAS[play.details?.zoneCode ?? ''] }
+  }
   if (!SHOTS.has(play.typeDescKey ?? '')) return { x: xCoord, y: -yCoord, zoom: 'full' }
 
   let attacksRight: boolean
