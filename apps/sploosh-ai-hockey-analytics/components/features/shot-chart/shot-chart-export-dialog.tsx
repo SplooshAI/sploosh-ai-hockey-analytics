@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import Image from 'next/image'
 import { downloadShotChart, renderShotChart, type ExportFormat, type ExportOptions } from '@/lib/shot-chart-export'
 
 interface ShotChartExportDialogProps {
@@ -86,7 +87,7 @@ export function ShotChartExportDialog({ build, fileName, onExported, onClose }: 
 
         <div className="flex min-h-[140px] items-center justify-center rounded-md border border-border bg-white">
           {preview ? (
-            <img src={preview.url} alt="Preview of the exported shot chart" className="max-h-[50vh] w-full object-contain" />
+            <Image src={preview.url} alt="Preview of the exported shot chart" width={2550} height={1340} unoptimized className="h-auto max-h-[50vh] w-full object-contain" />
           ) : (
             !failed && <span className="text-sm text-neutral-600">Preparing the preview...</span>
           )}

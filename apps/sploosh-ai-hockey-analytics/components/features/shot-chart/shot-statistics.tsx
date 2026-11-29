@@ -1,6 +1,7 @@
 'use client'
 
 import * as React from 'react'
+import Image from 'next/image'
 import { formatTeamFullName } from '@/lib/utils/formatters'
 import { filterShotsByTeam, type ShotEvent } from '@/lib/utils/shot-chart-utils'
 
@@ -57,9 +58,12 @@ export function ShotStatistics({ gameData, shotsForStats, hasActiveFilters, clas
       <div className="bg-muted/50 p-4 rounded-lg">
         <div className="flex items-center gap-3 mb-3">
           {gameData.awayTeam?.logo && (
-            <img 
-              src={gameData.awayTeam.logo} 
+            <Image
+              src={gameData.awayTeam.logo}
               alt={`${awayTeamName} logo`}
+              width={32}
+              height={32}
+              unoptimized
               className="w-8 h-8 object-contain"
             />
           )}
@@ -94,9 +98,12 @@ export function ShotStatistics({ gameData, shotsForStats, hasActiveFilters, clas
       <div className="bg-muted/50 p-4 rounded-lg">
         <div className="flex items-center gap-3 mb-3">
           {gameData.homeTeam?.logo && (
-            <img 
-              src={gameData.homeTeam.logo} 
+            <Image
+              src={gameData.homeTeam.logo}
               alt={`${homeTeamName} logo`}
+              width={32}
+              height={32}
+              unoptimized
               className="w-8 h-8 object-contain"
             />
           )}

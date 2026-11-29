@@ -16,12 +16,16 @@ untagged images and old build cache.
 - The lasting fix is a larger boot volume in the OCI Console, then growing the filesystem
 - Optional: a weekly cleanup timer, once Rob approves running it unattended
 
+Reading on 2026-11-28, nothing changed: `/` is 20 GB of 30 GB used (66%), 11 GB free. This project's rootless Docker
+holds 443 MB of images and 68 MB of build cache, and its home folder 461 MB. The rest is the system and CIP, which
+this deploy user cannot see. No cleanup is needed now.
+
 ## 3. Later
 
 - ~~Uptime monitoring for the public sites~~ (done 2026-11-25: [monitoring and analytics](../deployment/monitoring-and-analytics.md))
 - Major dependency upgrades, one PR each (check Next.js support before TypeScript 7)
-- Convert any remaining `<img>` tags to `next/image`
-- Remove old local branches, after checking they are merged
+- ~~Convert any remaining `<img>` tags to `next/image`~~ (done 2026-11-28, except the generated social images, which require `<img>`)
+- ~~Remove old local branches, after checking they are merged~~ (done 2026-11-28)
 
 ## 4. Footer version card
 
