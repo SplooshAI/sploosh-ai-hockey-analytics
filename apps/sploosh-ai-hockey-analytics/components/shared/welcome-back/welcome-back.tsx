@@ -46,8 +46,9 @@ export function WelcomeBack() {
     captureWelcomeBack(action)
   }
 
+  // The left padding on small screens clears the fixed menu button
   return (
-    <aside aria-label="Welcome back" className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#236CDB] px-4 py-2 text-white">
+    <aside aria-label="Welcome back" className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#236CDB] py-2 pl-16 pr-4 text-white lg:pl-4">
       <p className="text-sm font-semibold">Welcome back! There is something new on the ice.</p>
       <div className="flex gap-2">
         <Link href="/whats-new" onClick={() => close('opened')} className="inline-flex min-h-11 items-center rounded-md bg-white px-3 text-sm font-bold text-slate-900">
