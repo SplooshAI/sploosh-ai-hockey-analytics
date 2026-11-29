@@ -17,7 +17,7 @@ import { cacheImage, getImageUrl } from '@/lib/utils/image-cache'
 import { Check, Copy, Download } from 'lucide-react'
 import type { NHLEdgePlayByPlay } from '../lib/api/nhl-edge/types/nhl-edge'
 import { useSectionView } from '@/components/shared/analytics'
-import { captureGameViewed, type GameVia, type ViewedGame } from '@/lib/analytics'
+import { captureGameViewed, captureNhlRateLimited, type GameVia, type ViewedGame } from '@/lib/analytics'
 
 type HeaderTeamInfo = { awayRecord?: string; homeRecord?: string; standings: Record<string, TeamStanding> }
 
@@ -26,6 +26,24 @@ function withTeamInfo<T extends { abbrev: string; record?: string }>(team: T, in
   // Record going into the game: from the previous day's standings, else the scores feed
   const record = info.standings[team.abbrev]?.record || team.record || (side === 'away' ? info.awayRecord : info.homeRecord)
   return { ...team, ...(record ? { record } : {}), rank: formatRank(info.standings[team.abbrev]) }
+}
+
+const RATE_LIMIT_RETRY_DELAY_MS = 30_000
+
+type RateLimitCooldown = { gameId: number; until: number }
+
+function createRateLimitCooldown(gameId: number, delay: number): RateLimitCooldown {
+  return { gameId, until: Date.now() + delay }
+}
+
+function isCoolingDown(cooldown: RateLimitCooldown | null, gameId: number) {
+  return cooldown?.gameId === gameId && Date.now() < cooldown.until
+}
+
+function rateLimitRetryDelay(retryAfter: string | null) {
+  if (!retryAfter) return RATE_LIMIT_RETRY_DELAY_MS
+  const delay = /^\d+$/.test(retryAfter) ? Number(retryAfter) * 1000 : Date.parse(retryAfter) - Date.now()
+  return Number.isFinite(delay) ? Math.max(RATE_LIMIT_RETRY_DELAY_MS, delay) : RATE_LIMIT_RETRY_DELAY_MS
 }
 
 function HomeContent() {
@@ -41,6 +59,7 @@ function HomeContent() {
   const [copied, setCopied] = useState(false)
   const [selectedGameId, setSelectedGameId] = useState<number | null>(null)
   const [lastRefreshTime, setLastRefreshTime] = useState<Date | null>(null)
+  const [rateLimit, setRateLimit] = useState<{ gameId: number; retryScheduled: boolean } | null>(null)
   const [isUsingCachedData, setIsUsingCachedData] = useState(false)
   const [cachedLogoUrl, setCachedLogoUrl] = useState<string>('/sploosh.ai/sploosh-ai-character-transparent.png')
   const isSelectingGameRef = useRef(false)
@@ -50,10 +69,11 @@ function HomeContent() {
   const selectedGameIdRef = useRef<number | null>(null)
   const abortControllerRef = useRef<AbortController | null>(null)
 
-  // Keep ref in sync with state
-  useEffect(() => {
-    selectedGameIdRef.current = selectedGameId
-  }, [selectedGameId])
+  const rateLimitCooldown = useRef<RateLimitCooldown | null>(null)
+  const rateLimitTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const isRateLimited = rateLimit !== null && rateLimit.gameId === selectedGameId
+
+  useEffect(() => () => clearTimeout(rateLimitTimer.current), [])
 
   // Cache the Sploosh.AI logo on mount
   useEffect(() => {
@@ -74,7 +94,11 @@ function HomeContent() {
     }
   }, [])
 
-  const fetchGameData = async (gameId: number) => {
+  const fetchGameData = async (gameId: number, automaticRetry = false) => {
+    if (!automaticRetry && isCoolingDown(rateLimitCooldown.current, gameId)) return
+    clearTimeout(rateLimitTimer.current)
+    let throttledRequest: { endpoint: 'play_by_play' | 'game_center'; delay: number } | undefined
+
     // Cancel any in-flight requests
     if (abortControllerRef.current) {
       abortControllerRef.current.abort()
@@ -91,6 +115,18 @@ function HomeContent() {
         fetch(`/api/nhl/game-center?gameId=${gameId}`, { signal: abortController.signal })
       ])
 
+      if (!playByPlayResponse.ok || !gameCenterResponse.ok) {
+        const failedResponse = !playByPlayResponse.ok ? playByPlayResponse : gameCenterResponse
+        const throttledResponse = playByPlayResponse.status === 429 ? playByPlayResponse : gameCenterResponse
+        if (throttledResponse.status === 429) {
+          throttledRequest = {
+            endpoint: throttledResponse === playByPlayResponse ? 'play_by_play' : 'game_center',
+            delay: rateLimitRetryDelay(throttledResponse.headers.get('Retry-After')),
+          }
+        }
+        throw new Error(`NHL game data request returned HTTP ${failedResponse.status}`)
+      }
+
       const [playByPlayData, gameCenterData] = await Promise.all([
         playByPlayResponse.json(),
         gameCenterResponse.json()
@@ -103,6 +139,8 @@ function HomeContent() {
         setLastRefreshTime(new Date())
         setError(null)
         setIsUsingCachedData(false)
+        setRateLimit(null)
+        rateLimitCooldown.current = null
 
         // Cache the successful response
         Cache.set(`game_${gameId}`, { playByPlayData, gameCenterData })
@@ -135,23 +173,38 @@ function HomeContent() {
 
       if (selectedGameIdRef.current === gameId) {
         // Try to load cached data as fallback
-        const cached = Cache.getStale<{ playByPlayData: any; gameCenterData: any }>(`game_${gameId}`)
+        const cached = Cache.getStale<{ playByPlayData: NHLEdgePlayByPlay; gameCenterData: typeof gameCenterData }>(`game_${gameId}`)
 
-        if (cached) {
+        if (cached?.data.playByPlayData?.gameState && cached.data.playByPlayData.awayTeam && cached.data.playByPlayData.homeTeam) {
           setPlayByPlayData(cached.data.playByPlayData)
           setGameCenterData(cached.data.gameCenterData)
           setIsUsingCachedData(true)
           setError(null) // Clear error since we have cached data to show
-        } else {
+        } else if (!throttledRequest) {
           setError(getFriendlyErrorMessage(err))
         }
 
-        console.error('Error fetching game data:', err)
+        if (throttledRequest) {
+          const { endpoint, delay } = throttledRequest
+          captureNhlRateLimited(endpoint, automaticRetry)
+          rateLimitCooldown.current = createRateLimitCooldown(gameId, delay)
+          setRateLimit({ gameId, retryScheduled: !automaticRetry })
+          if (!automaticRetry) {
+            rateLimitTimer.current = setTimeout(() => {
+              if (selectedGameIdRef.current === gameId) void fetchGameData(gameId, true)
+            }, delay)
+          }
+          return
+        }
+
+        setRateLimit(null)
+        console.warn('Error fetching game data:', err)
       }
     }
   }
 
   const handleGameSelect = async (gameId: number) => {
+    if (isCoolingDown(rateLimitCooldown.current, gameId)) return
     // Prevent sidebar refresh from interfering with game selection
     isSelectingGameRef.current = true
     gameViaRef.current = 'sidebar'
@@ -161,6 +214,7 @@ function HomeContent() {
     setPlayByPlayData(null)
     setGameCenterData(null)
     setLoading(true)
+    selectedGameIdRef.current = gameId
     setSelectedGameId(gameId)
 
     // Update URL with gameId query parameter (use replace to avoid navigation issues offline)
@@ -208,13 +262,18 @@ function HomeContent() {
         if (!isSelectingGameRef.current) gameViaRef.current = 'link'
         setLoading(true)
         setError(null)
+        selectedGameIdRef.current = gameId
         setSelectedGameId(gameId)
         fetchGameData(gameId).finally(() => setLoading(false))
       }
     } else {
       // No gameId in URL - clear the selected game and show default view
       if (selectedGameId !== null) {
+        selectedGameIdRef.current = null
+        abortControllerRef.current?.abort()
+        clearTimeout(rateLimitTimer.current)
         setSelectedGameId(null)
+        setRateLimit(null)
         setPlayByPlayData(null)
         setGameCenterData(null)
         setError(null)
@@ -267,7 +326,7 @@ function HomeContent() {
   return (
     <MainLayout onGameSelect={handleGameSelect} onSidebarRefresh={handleSidebarRefresh}>
       {/* Show playful rink only when no game is selected */}
-      {!playByPlayData && !loading && !error && (
+      {!playByPlayData && !loading && !error && !isRateLimited && (
         <div className="text-center text-muted-foreground pt-16">
           <div className="flex justify-center items-center w-full h-full">
             <NHLEdgeHockeyRink
@@ -323,10 +382,20 @@ function HomeContent() {
         </div>
       )}
 
+      {isRateLimited && (
+        <div role="status" className="mb-6 rounded-lg border border-amber-500/30 bg-amber-500/10 py-4 pl-14 pr-4">
+          <p className="font-semibold">The NHL is temporarily limiting requests</p>
+          <p className="mt-1 text-sm">
+            {playByPlayData && 'Showing the last available score. '}
+            {rateLimit?.retryScheduled ? 'We’ll retry automatically. You can leave this page open.' : 'The NHL is still limiting requests. Please wait before refreshing.'}
+          </p>
+        </div>
+      )}
+
       {playByPlayData && (
         <div className="space-y-6">
           {/* Cached data indicator */}
-          {isUsingCachedData && (
+          {isUsingCachedData && !isRateLimited && (
             <div className="bg-yellow-500/10 border border-yellow-500/20 rounded-lg p-4">
               <div className="flex items-start gap-3">
                 <svg className="h-5 w-5 shrink-0 mt-0.5 text-yellow-600 dark:text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
