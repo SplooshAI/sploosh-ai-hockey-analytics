@@ -84,7 +84,19 @@ describe('rinkSpot', () => {
   })
 
   it('marks other plays where they happened, on the full rink', () => {
-    expect(rinkSpot({ eventId: 1, typeDescKey: 'penalty', details: { xCoord: -4, yCoord: -40 } }, true)).toEqual({ x: -4, y: 40, zoom: 'full' })
+    expect(rinkSpot({ eventId: 1, typeDescKey: 'hit', details: { xCoord: -4, yCoord: -40 } }, true)).toEqual({ x: -4, y: 40, zoom: 'full' })
+  })
+
+  it.each([
+    [-97, 'D', 'left-end', 'Defensive zone'],
+    [-26, 'O', 'left-end', 'Offensive zone'],
+    [-25, 'N', 'neutral', 'Neutral zone'],
+    [25, 'N', 'neutral', 'Neutral zone'],
+    [26, 'O', 'right-end', 'Offensive zone'],
+    [99, undefined, 'right-end', undefined],
+  ])('zooms a penalty at x %i to its zone', (xCoord, zoneCode, zoom, area) => {
+    const play = { eventId: 1, typeDescKey: 'penalty', details: { xCoord, yCoord: 8, zoneCode } }
+    expect(rinkSpot(play, true)).toEqual({ x: xCoord, y: -8, zoom, area })
   })
 
   it('has nothing to mark without coordinates', () => {

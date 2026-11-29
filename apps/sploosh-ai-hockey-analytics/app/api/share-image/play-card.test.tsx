@@ -33,12 +33,19 @@ describe('play card rink', () => {
     expect(html).not.toContain('<polygon points')
   })
 
+  it.each(['left-end', 'neutral', 'right-end'] as const)('zooms a penalty to the %s view and names whose zone it is', (zoom) => {
+    const html = render({ x: 0, y: 0, zoom, area: 'Neutral zone' }, 'penalty')
+    expect(html).toContain(`viewBox="${RINK_VIEWS[zoom].box}"`)
+    expect(html).toContain('SEA neutral zone')
+    expect(html).not.toContain('stroke-dasharray')
+  })
+
   it('draws no rink for a play with no location', () => {
     expect(render(undefined)).not.toContain('viewBox="-')
   })
 
   it('keeps every view inside the space beside the details', () => {
-    for (const zoom of ['crease', 'net-front', 'zone', 'full'] as const) {
+    for (const zoom of Object.keys(RINK_VIEWS) as (keyof typeof RINK_VIEWS)[]) {
       expect(rinkSize(zoom).width).toBeLessThanOrEqual(440)
       expect(rinkSize(zoom).height).toBeLessThanOrEqual(330)
     }
