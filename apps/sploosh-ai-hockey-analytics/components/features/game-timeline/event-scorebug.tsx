@@ -43,7 +43,7 @@ export function EventScorebug({ away, home, score, period, clock, notes }: Event
     <div
       role="group"
       aria-label={`${away?.abbrev} ${score.away}${notes?.away ? ` (${notes.away})` : ''}, ${home?.abbrev} ${score.home}${notes?.home ? ` (${notes.home})` : ''}, ${period}${clock ? `, ${clock} remaining` : ''}`}
-      className="inline-flex max-w-full items-stretch overflow-hidden rounded-lg text-white shadow"
+      className="inline-flex max-w-full items-stretch overflow-hidden rounded-lg text-white shadow-sm"
     >
       <Side team={away} score={score.away} color={colors.away} note={notes?.away} />
       <div className="flex min-w-16 flex-col items-center justify-center bg-slate-950 px-2 leading-tight">

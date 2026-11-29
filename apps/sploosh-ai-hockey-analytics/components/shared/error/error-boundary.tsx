@@ -41,7 +41,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
         <div className="flex items-center justify-center min-h-[400px] p-8">
           <div className="max-w-md w-full bg-destructive/10 border border-destructive/20 rounded-lg p-6">
             <div className="flex items-start gap-4">
-              <AlertTriangle className="h-6 w-6 text-destructive flex-shrink-0 mt-1" />
+              <AlertTriangle className="h-6 w-6 text-destructive shrink-0 mt-1" />
               <div className="flex-1 space-y-3">
                 <div>
                   <h2 className="text-lg font-semibold text-destructive">Something went wrong</h2>

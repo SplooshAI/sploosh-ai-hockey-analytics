@@ -37,7 +37,7 @@ export default function Sidebar({ onClose, onGameSelect, onRefresh }: SidebarPro
     }
 
     return (
-        <div className="w-64 h-[100dvh] flex flex-col bg-secondary">
+        <div className="w-64 h-dvh flex flex-col bg-secondary">
             <div className="flex-none p-4 border-b border-border/50">
                 <div className="relative flex items-center justify-center mb-4">
                     <button

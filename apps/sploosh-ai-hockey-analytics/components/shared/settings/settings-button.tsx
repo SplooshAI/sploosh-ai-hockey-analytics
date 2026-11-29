@@ -39,7 +39,7 @@ export function SettingsButton() {
       {open &&
         // The sidebar is transformed on small screens, which would trap a fixed dialog inside it
         createPortal(
-          <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-3" onClick={() => setOpen(false)}>
+          <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/60 p-3" onClick={() => setOpen(false)}>
             <div
               role="dialog"
               aria-modal="true"

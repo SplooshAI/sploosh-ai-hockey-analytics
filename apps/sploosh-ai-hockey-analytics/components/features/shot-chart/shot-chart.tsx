@@ -14,6 +14,7 @@
 
 import * as React from 'react'
 import { useEffect, useMemo, useState } from 'react'
+import { Download } from 'lucide-react'
 import { NHLEdgeHockeyRink } from '@/components/features/hockey-rink/nhl-edge-hockey-rink/nhl-edge-hockey-rink'
 import { SHOT_CHART_MARKINGS_OPACITY } from '@/components/features/hockey-rink/nhl-edge-hockey-rink/rink-markings'
 
@@ -441,55 +442,57 @@ export const ShotChart: React.FC<ShotChartProps> = ({
 
             {/* Row 2: Show Checkboxes */}
             <div className="flex flex-wrap gap-2 items-center text-sm">
-              <label className="text-sm font-medium whitespace-nowrap">Show:</label>
-              <label className="flex items-center gap-1.5 text-sm cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={selectedResults.includes('goal')}
-                  onChange={(e) => {
-                    trackFilter('result', 'goal', e.target.checked)
-                    if (e.target.checked) {
-                      setSelectedResults([...selectedResults, 'goal'])
-                    } else {
-                      setSelectedResults(selectedResults.filter(r => r !== 'goal'))
-                    }
-                  }}
-                  className="rounded w-4 h-4 cursor-pointer"
-                />
-                Goals
-              </label>
-              <label className="flex items-center gap-1.5 text-sm cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={selectedResults.includes('shot-on-goal')}
-                  onChange={(e) => {
-                    trackFilter('result', 'shot-on-goal', e.target.checked)
-                    if (e.target.checked) {
-                      setSelectedResults([...selectedResults, 'shot-on-goal'])
-                    } else {
-                      setSelectedResults(selectedResults.filter(r => r !== 'shot-on-goal'))
-                    }
-                  }}
-                  className="rounded w-4 h-4 cursor-pointer"
-                />
-                Shots
-              </label>
-              <label className="flex items-center gap-1.5 text-sm cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={selectedResults.includes('missed-shot') || selectedResults.includes('blocked-shot')}
-                  onChange={(e) => {
-                    trackFilter('result', 'miss-block', e.target.checked)
-                    if (e.target.checked) {
-                      setSelectedResults([...selectedResults, 'missed-shot', 'blocked-shot'])
-                    } else {
-                      setSelectedResults(selectedResults.filter(r => r !== 'missed-shot' && r !== 'blocked-shot'))
-                    }
-                  }}
-                  className="rounded w-4 h-4 cursor-pointer"
-                />
-                Miss/Block
-              </label>
+              <label className="basis-full sm:basis-auto text-sm font-medium whitespace-nowrap">Show:</label>
+              <div className="flex flex-nowrap items-center gap-x-1 min-[360px]:gap-x-3 sm:gap-x-2 whitespace-nowrap">
+                <label className="flex items-center gap-1 min-[360px]:gap-1.5 text-sm cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={selectedResults.includes('goal')}
+                    onChange={(e) => {
+                      trackFilter('result', 'goal', e.target.checked)
+                      if (e.target.checked) {
+                        setSelectedResults([...selectedResults, 'goal'])
+                      } else {
+                        setSelectedResults(selectedResults.filter(r => r !== 'goal'))
+                      }
+                    }}
+                    className="rounded w-4 h-4 cursor-pointer"
+                  />
+                  Goals
+                </label>
+                <label className="flex items-center gap-1 min-[360px]:gap-1.5 text-sm cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={selectedResults.includes('shot-on-goal')}
+                    onChange={(e) => {
+                      trackFilter('result', 'shot-on-goal', e.target.checked)
+                      if (e.target.checked) {
+                        setSelectedResults([...selectedResults, 'shot-on-goal'])
+                      } else {
+                        setSelectedResults(selectedResults.filter(r => r !== 'shot-on-goal'))
+                      }
+                    }}
+                    className="rounded w-4 h-4 cursor-pointer"
+                  />
+                  Shots
+                </label>
+                <label className="flex items-center gap-1 min-[360px]:gap-1.5 text-sm cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={selectedResults.includes('missed-shot') || selectedResults.includes('blocked-shot')}
+                    onChange={(e) => {
+                      trackFilter('result', 'miss-block', e.target.checked)
+                      if (e.target.checked) {
+                        setSelectedResults([...selectedResults, 'missed-shot', 'blocked-shot'])
+                      } else {
+                        setSelectedResults(selectedResults.filter(r => r !== 'missed-shot' && r !== 'blocked-shot'))
+                      }
+                    }}
+                    className="rounded w-4 h-4 cursor-pointer"
+                  />
+                  Miss/Block
+                </label>
+              </div>
             </div>
 
             {/* Row 3: Marker Size and Clear Button */}
@@ -532,7 +535,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({
               <div className="flex items-center gap-2">
                 <span className="font-medium text-muted-foreground min-w-[3ch]">{gameData.awayTeam?.abbrev || 'Away'}:</span>
                 <div className="flex items-center gap-1.5">
-                  <svg width="16" height="16" viewBox="0 0 32 32" className="flex-shrink-0">
+                  <svg width="16" height="16" viewBox="0 0 32 32" className="shrink-0">
                     <polygon
                       points="16,6 18,13 25,13 19,17 21,24 16,20 11,24 13,17 7,13 14,13"
                       fill={getTeamColorWithContrast(gameData.homeTeam?.id, gameData.awayTeam?.id, gameData.awayTeam?.id)}
@@ -543,7 +546,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({
                   <span>Goal</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <svg width="16" height="16" viewBox="0 0 32 32" className="flex-shrink-0">
+                  <svg width="16" height="16" viewBox="0 0 32 32" className="shrink-0">
                     <circle 
                       cx="16" 
                       cy="16" 
@@ -556,7 +559,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({
                   <span>Shot</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <svg width="16" height="16" viewBox="0 0 32 32" className="flex-shrink-0">
+                  <svg width="16" height="16" viewBox="0 0 32 32" className="shrink-0">
                     <line 
                       x1="8" 
                       y1="8" 
@@ -584,7 +587,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({
               <div className="flex items-center gap-2">
                 <span className="font-medium text-muted-foreground min-w-[3ch]">{gameData.homeTeam?.abbrev || 'Home'}:</span>
                 <div className="flex items-center gap-1.5">
-                  <svg width="16" height="16" viewBox="0 0 32 32" className="flex-shrink-0">
+                  <svg width="16" height="16" viewBox="0 0 32 32" className="shrink-0">
                     <polygon
                       points="16,6 18,13 25,13 19,17 21,24 16,20 11,24 13,17 7,13 14,13"
                       fill={getTeamColorWithContrast(gameData.homeTeam?.id, gameData.awayTeam?.id, gameData.homeTeam?.id)}
@@ -595,7 +598,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({
                   <span>Goal</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <svg width="16" height="16" viewBox="0 0 32 32" className="flex-shrink-0">
+                  <svg width="16" height="16" viewBox="0 0 32 32" className="shrink-0">
                     <circle 
                       cx="16" 
                       cy="16" 
@@ -608,7 +611,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({
                   <span>Shot</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <svg width="16" height="16" viewBox="0 0 32 32" className="flex-shrink-0">
+                  <svg width="16" height="16" viewBox="0 0 32 32" className="shrink-0">
                     <line 
                       x1="8" 
                       y1="8" 
@@ -708,8 +711,9 @@ export const ShotChart: React.FC<ShotChartProps> = ({
           </svg>
         </div>
         
-        <div className="mt-2 flex justify-end gap-2">
+        <div className="mt-2 flex justify-center gap-2">
           <ShareViewButton
+            label="Share"
             game={gameData}
             surface="shot_chart"
             filters={() => ({
@@ -725,9 +729,10 @@ export const ShotChart: React.FC<ShotChartProps> = ({
               setExportOpen(true)
               captureShotChartPreviewed(gameData, exportView())
             }}
-            className="min-h-[44px] px-4 text-sm font-medium rounded-md border border-border hover:bg-muted transition-colors"
+            className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-md border border-border px-4 text-sm font-medium transition-colors hover:bg-muted"
           >
-            Export chart
+            <Download className="h-4 w-4" aria-hidden="true" />
+            Export
           </button>
         </div>
         {exportOpen && (

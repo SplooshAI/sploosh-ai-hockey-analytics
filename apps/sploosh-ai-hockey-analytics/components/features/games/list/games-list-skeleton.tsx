@@ -9,7 +9,7 @@ export function GamesListSkeleton() {
                 {[...Array(3)].map((_, i) => (
                     <div
                         key={i}
-                        className="rounded-lg bg-card shadow-sm w-full h-[120px] animate-pulse"
+                        className="rounded-lg bg-card shadow-xs w-full h-[120px] animate-pulse"
                     />
                 ))}
             </div>

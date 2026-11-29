@@ -77,7 +77,7 @@ export const Scorebug: React.FC<ScorebugProps> = ({ variant = 'keeper', awayTeam
       <div
         data-testid="scorebug"
         data-variant="ticker"
-        className="flex w-full items-center justify-between gap-2 rounded-full border border-white/15 px-4 py-1.5 text-white shadow"
+        className="flex w-full items-center justify-between gap-2 rounded-full border border-white/15 px-4 py-1.5 text-white shadow-sm"
         style={{ background: `linear-gradient(90deg, ${away}cc, #0b1220 50%, ${home}cc)` }}
       >
         <span className="text-sm font-black">{awayTeam?.abbrev}</span>
@@ -93,7 +93,7 @@ export const Scorebug: React.FC<ScorebugProps> = ({ variant = 'keeper', awayTeam
     keeper: {
       box: 'border border-white/15 text-white shadow-lg',
       style: { background: `${stripes}, linear-gradient(105deg, ${away}cc 0%, #0b1220 48%, #0b1220 52%, ${home}cc 100%)` },
-      num: 'text-5xl font-black sm:text-6xl drop-shadow',
+      num: 'text-5xl font-black sm:text-6xl drop-shadow-sm',
       plate: plateClass('rounded-md border border-white/30 bg-black/50'),
       badge: true,
       watermark: false,
@@ -107,7 +107,7 @@ export const Scorebug: React.FC<ScorebugProps> = ({ variant = 'keeper', awayTeam
       watermark: false,
     },
     frost: {
-      box: 'border border-sky-200 bg-gradient-to-b from-white to-sky-100 text-slate-900 shadow-md',
+      box: 'border border-sky-200 bg-linear-to-b from-white to-sky-100 text-slate-900 shadow-md',
       style: { boxShadow: `inset 8px 0 0 ${away}, inset -8px 0 0 ${home}` },
       num: 'text-5xl font-black text-slate-900 sm:text-6xl',
       plate: 'rounded-full border border-sky-300 bg-white font-semibold text-slate-700',
@@ -161,7 +161,7 @@ export const Scorebug: React.FC<ScorebugProps> = ({ variant = 'keeper', awayTeam
       <div
         data-testid="scorebug"
         data-variant="card"
-        className={`relative w-full rounded-xl border border-white/20 px-2 py-2.5 text-white shadow ${highlight === true ? 'ring-2 ring-amber-500' : highlight ? 'ring-2' : ''}`}
+        className={`relative w-full rounded-xl border border-white/20 px-2 py-2.5 text-white shadow-sm ${highlight === true ? 'ring-2 ring-amber-500' : highlight ? 'ring-2' : ''}`}
         style={{ ...(typeof highlight === 'string' ? ({ '--tw-ring-color': highlight } as React.CSSProperties) : {}), background: splitScorebugBackground(away, home) }}
       >
         <div className="grid grid-cols-2 items-start gap-x-4 gap-y-2">
@@ -210,7 +210,7 @@ export const Scorebug: React.FC<ScorebugProps> = ({ variant = 'keeper', awayTeam
           className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-2 rounded-b-2xl bg-black/75 py-2"
         >
           <Image src="/sploosh.ai/sploosh-ai-character-transparent.png" alt="" width={24} height={22} />
-          <span className="whitespace-nowrap text-center text-[clamp(7px,2.8vw,11px)] font-extrabold uppercase leading-tight tracking-[0.1em] text-white sm:text-xs sm:tracking-[0.2em]">Sploosh.AI Hockey Analytics</span>
+          <span className="whitespace-nowrap text-center text-[clamp(7px,2.8vw,11px)] font-extrabold uppercase leading-tight tracking-widest text-white sm:text-xs sm:tracking-[0.2em]">Sploosh.AI Hockey Analytics</span>
         </div>
       )}
       {look.badge === true && (
@@ -218,7 +218,7 @@ export const Scorebug: React.FC<ScorebugProps> = ({ variant = 'keeper', awayTeam
           <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-white/80 bg-slate-900 shadow-lg sm:h-[72px] sm:w-[72px]">
             <Image src="/sploosh.ai/sploosh-ai-character-transparent.png" alt="Sploosh.AI" width={44} height={40} />
           </div>
-          <span className={`text-[11px] font-extrabold uppercase tracking-[0.2em] drop-shadow sm:text-xs ${variant === 'frost' ? 'text-slate-700' : 'text-white'}`}>Sploosh.AI</span>
+          <span className={`text-[11px] font-extrabold uppercase tracking-[0.2em] drop-shadow-sm sm:text-xs ${variant === 'frost' ? 'text-slate-700' : 'text-white'}`}>Sploosh.AI</span>
         </div>
       )}
       <div className="relative grid grid-cols-2 items-start gap-x-6 gap-y-3 sm:grid-cols-[1fr_auto_1fr] sm:gap-4">
@@ -244,7 +244,7 @@ export const Scorebug: React.FC<ScorebugProps> = ({ variant = 'keeper', awayTeam
 function RankLine({ rank }: { rank: string }) {
   const [open, setOpen] = useState(false)
   const note = rankExplanation(rank)
-  const base = 'max-w-[9rem] text-balance text-center text-[10px] leading-tight opacity-70 sm:max-w-none sm:whitespace-nowrap sm:text-[11px]'
+  const base = 'max-w-36 text-balance text-center text-[10px] leading-tight opacity-70 sm:max-w-none sm:whitespace-nowrap sm:text-[11px]'
   if (!note) return <span data-testid="team-rank" className={base}>{rank}</span>
   return (
     <span className="relative flex flex-col items-center">

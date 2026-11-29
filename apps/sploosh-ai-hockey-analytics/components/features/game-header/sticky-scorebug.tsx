@@ -48,7 +48,7 @@ export function StickyScorebug({ targetRef, away, home, status, showSog }: Stick
     <div
       data-testid="sticky-scorebug"
       // The left padding on small screens clears the fixed menu button; z-20 stays under the sidebar
-      className="fixed inset-x-0 top-0 z-20 flex h-16 items-center justify-center border-b border-border/50 bg-background/90 pl-[68px] pr-3 backdrop-blur motion-safe:animate-in motion-safe:slide-in-from-top lg:left-64 lg:px-3"
+      className="fixed inset-x-0 top-0 z-20 flex h-16 items-center justify-center border-b border-border/50 bg-background/90 pl-[68px] pr-3 backdrop-blur-sm motion-safe:animate-in motion-safe:slide-in-from-top lg:left-64 lg:px-3"
     >
       <EventScorebug
         away={away}

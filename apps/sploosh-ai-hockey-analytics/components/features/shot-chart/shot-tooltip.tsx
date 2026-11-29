@@ -148,7 +148,7 @@ export const ShotTooltip: React.FC<ShotTooltipProps> = ({
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
     >
-      <div className="bg-background/95 backdrop-blur-sm border-2 border-border rounded-lg shadow-2xl p-3 min-w-[280px] max-w-[calc(100vw-40px)] md:max-w-[320px]">
+      <div className="bg-background/95 backdrop-blur-xs border-2 border-border rounded-lg shadow-2xl p-3 min-w-[280px] max-w-[calc(100vw-40px)] md:max-w-[320px]">
         {/* Header with Result Type and Team */}
         <div 
           className={`${teamColor ? '' : resultColorClass} text-white px-3 py-1.5 rounded-md mb-2 font-bold text-sm`}
@@ -190,7 +190,7 @@ export const ShotTooltip: React.FC<ShotTooltipProps> = ({
         {/* Player Info with Headshot */}
         <div className="flex items-center gap-3 mb-3">
           {playerHeadshot && (
-            <div className="w-16 h-16 rounded-full overflow-hidden bg-muted flex-shrink-0 border-2 border-border">
+            <div className="w-16 h-16 rounded-full overflow-hidden bg-muted shrink-0 border-2 border-border">
               <Image
                 src={playerHeadshot}
                 alt={playerName}

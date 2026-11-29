@@ -98,7 +98,7 @@ export function RefreshSettings({ isEnabled, onToggle, lastRefreshTime, defaultE
                             onChange={(e) => onToggle(e.target.checked)}
                             className="sr-only peer"
                         />
-                        <div className="w-9 h-5 bg-muted peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+                        <div className="w-9 h-5 bg-muted peer-focus:outline-hidden rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
                     </label>
                     <div className="flex items-center space-x-4 text-xs font-medium text-muted-foreground">
                         <span>Auto-refresh</span>

@@ -161,7 +161,7 @@ function EventCard({ event, score, gameData, rosterSpots, onReplay, linked, dimm
       id={`play-${event.eventId}`}
       data-event-type={event.type}
       data-linked={linked || undefined}
-      className={`${linked ? 'ring-4 ring-amber-400 ring-offset-4 ring-offset-background shadow-[0_0_32px_8px_rgba(251,191,36,0.55)]' : ''} ${dimmed ? 'opacity-40' : ''} scroll-mt-24 transition-opacity rounded-xl border-l-8 bg-gradient-to-br from-[#0b1d33] to-[#123a5c] p-3 text-white shadow sm:p-4 ${ACCENTS[event.type] ?? 'border-l-slate-500'}`}
+      className={`${linked ? 'ring-4 ring-amber-400 ring-offset-4 ring-offset-background shadow-[0_0_32px_8px_rgba(251,191,36,0.55)]' : ''} ${dimmed ? 'opacity-40' : ''} scroll-mt-24 transition-opacity rounded-xl border-l-8 bg-linear-to-br from-[#0b1d33] to-[#123a5c] p-3 text-white shadow-sm sm:p-4 ${ACCENTS[event.type] ?? 'border-l-slate-500'}`}
     >
       {linked && (
         <div className="-mx-3 -mt-3 mb-3 flex items-center justify-between gap-2 rounded-tr-lg bg-amber-400 pl-3 text-slate-900 sm:-mx-4 sm:-mt-4 sm:pl-4">
@@ -203,7 +203,7 @@ function EventCard({ event, score, gameData, rosterSpots, onReplay, linked, dimm
           </div>
         )}
         <div className="min-w-0 flex-1">
-          {title && <p className="break-words text-xl font-extrabold leading-tight">{title}</p>}
+          {title && <p className="wrap-break-word text-xl font-extrabold leading-tight">{title}</p>}
           {lines.map((text) => (
             <p key={text} className="text-sm text-sky-100">{text}</p>
           ))}

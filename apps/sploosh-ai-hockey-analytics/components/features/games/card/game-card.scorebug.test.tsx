@@ -52,7 +52,7 @@ describe('GameCard - compact scorebug', () => {
     expect(screen.queryByText(/Sploosh\.AI/i)).not.toBeInTheDocument()
   })
 
-  it('has no amber ring on an ordinary game', () => {
+  it('has no amber ring-3 on an ordinary game', () => {
     render(<GameCard game={game} />)
     expect(screen.getByTestId('scorebug').className).not.toContain('ring-amber-500')
   })
@@ -64,7 +64,7 @@ describe('GameCard - compact scorebug', () => {
     expect(screen.getByText(/First Horizon Coliseum/)).toBeInTheDocument()
   })
 
-  it('keeps the special-event logo banner, badge, and ring for a special event', () => {
+  it('keeps the special-event logo banner, badge, and ring-3 for a special event', () => {
     render(
       <GameCard
         game={{
@@ -95,7 +95,7 @@ describe('GameCard - compact scorebug', () => {
     expect(screen.getByText('2nd Period - 07:12')).toBeInTheDocument()
   })
 
-  it('tints the ring and badge with the event colors and shows the event artwork', () => {
+  it('tints the ring-3 and badge with the event colors and shows the event artwork', () => {
     render(
       <GameCard
         game={{
