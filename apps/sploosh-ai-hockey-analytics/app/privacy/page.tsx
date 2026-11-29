@@ -47,7 +47,7 @@ export default function PrivacyPage() {
 
       <h2>Email updates</h2>
       <p>
-        If you choose <strong>Keep me posted on updates and surprises</strong>, your name and email address go to Flodesk, the email service we
+        If you choose <strong>Get updates and surprises</strong>, your name and email address go to Flodesk, the email service we
         use, and are used only to send you news about this app. This app never sees or stores them. Flodesk&apos;s script and
         form load only when you press that button. Unsubscribe from any email, any time.
       </p>

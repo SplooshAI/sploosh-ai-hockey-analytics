@@ -16,7 +16,7 @@ describe('updates signup', () => {
   it('keeps the form hidden until the Zamboni has crossed', () => {
     vi.useFakeTimers()
     render(<UpdatesSignup place="footer" />)
-    fireEvent.click(screen.getByRole('button', { name: 'Keep me posted on updates and surprises' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Get updates and surprises' }))
     expect(screen.getByTestId('updates-form')).toHaveClass('invisible')
     act(() => vi.advanceTimersByTime(4999))
     expect(screen.getByTestId('updates-form')).toHaveClass('invisible')
@@ -28,7 +28,7 @@ describe('updates signup', () => {
   it('loads Flodesk only after the visitor asks', async () => {
     render(<UpdatesSignup place="footer" />)
     expect(showSignupForm).not.toHaveBeenCalled()
-    fireEvent.click(screen.getByRole('button', { name: 'Keep me posted on updates and surprises' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Get updates and surprises' }))
     await waitFor(() => expect(showSignupForm).toHaveBeenCalledOnce())
     expect(screen.getByRole('status')).toBeInTheDocument()
     expect(captureUpdatesOpened).toHaveBeenCalledWith('footer')
