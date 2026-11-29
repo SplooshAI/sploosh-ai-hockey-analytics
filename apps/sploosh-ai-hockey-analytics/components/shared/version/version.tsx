@@ -3,7 +3,8 @@ import { getVersionInfo } from '../../../lib/version'
 import { parseISO } from 'date-fns'
 import { useSearchParams } from 'next/navigation'
 import { useState, useEffect, Suspense } from 'react'
-import { ExternalLink, Github } from 'lucide-react'
+import { ExternalLink } from 'lucide-react'
+import { GithubIcon } from './github-icon'
 
 function VersionContent() {
   const { version, gitDate, repoUrl } = getVersionInfo()
@@ -58,7 +59,7 @@ function VersionContent() {
         className="group flex items-center gap-3 p-3 transition-colors hover:bg-primary/5"
       >
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-          <Github className="h-[18px] w-[18px]" aria-hidden="true" />
+          <GithubIcon className="h-[18px] w-[18px]" />
         </span>
         <span className="min-w-0 flex-1 leading-tight">
           <span className="block text-sm font-semibold text-foreground">Sploosh.AI</span>

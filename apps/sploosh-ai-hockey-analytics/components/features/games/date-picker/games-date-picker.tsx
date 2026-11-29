@@ -107,10 +107,10 @@ export function GamesDatePicker({ date, onDateChange, isLoading = false }: Games
                             mode="single"
                             selected={date}
                             onSelect={handleCalendarSelect}
-                            initialFocus
+                            autoFocus
                             captionLayout="dropdown"
-                            fromYear={1917}
-                            toYear={currentYear + 2}
+                            startMonth={new Date(1917, 0)}
+                            endMonth={new Date(currentYear + 2, 11)}
                             disabled={{ before: firstNHLGame }}
                             defaultMonth={date}
                             className="w-full px-0 pt-3 pb-2 [--cell-size:2rem]"
@@ -118,7 +118,7 @@ export function GamesDatePicker({ date, onDateChange, isLoading = false }: Games
                                 week: "mt-0 flex w-full gap-0",
                                 month: "flex w-full flex-col gap-1",
                                 day: "p-0",
-                                table: "w-full"
+                                month_grid: "w-full"
                             }}
                         />
                         <div className="border-t border-border px-2 py-2 space-y-1.5">

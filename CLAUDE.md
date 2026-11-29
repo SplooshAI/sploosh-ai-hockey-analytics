@@ -15,6 +15,20 @@ Work is not done, and a pull request is not ready, until all three are true. Non
 
 Say plainly in the PR anything that was not checked, such as Safari or a real phone.
 
+## Install and run in Docker, always
+
+Use **this project's own Docker Compose setup** for every dependency install, test run, build, upgrade, and local run.
+Never run them with `npm` on the host, and do not make one-off containers on the side.
+
+- Start: `npm run docker:up` (or `docker:up:detach`). Rebuild after dependency changes: `npm run docker:build`. These
+  scripts only drive Docker Compose.
+- Run anything else inside the app service:
+  `docker compose -f docker/sploosh-ai-hockey-analytics/development/docker-compose.yml -p sploosh-ai-hockey-analytics-dev exec sploosh-ai-hockey-analytics-app npm test`
+  (the same for `npm run lint`, `npx tsc --noEmit`, and `npm install <package>`, which updates the mounted
+  `package.json` and lockfile).
+- To revert an upgrade, restore those two files and rebuild.
+- If the container cannot do something, add it to the Docker setup rather than working around it.
+
 ## Mobile first, always
 
 - Design for a phone first (375 x 812), then tablet (768) and desktop (1280 and up).
