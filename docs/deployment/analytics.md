@@ -24,7 +24,11 @@ and `device_model` (`lib/device.ts`). Apple browsers never report a model, and d
 system version, so those are left out. The user agent itself is never sent. Which devices are people using, and for what?
 
 The gear in the sidebar and `/privacy` turn off all analytics, or one of: Browsing, Plays and replays, Sharing and
-links, Device details.
+links, Return visits, Device details.
+
+While Return visits is on, `$pageview` also carries `visitor` (`new`, `returning`) and `since_last` (`first visit`,
+`same day`, `1-6 days`, `7-29 days`, `30+ days`), worked out in the browser by `lib/visits.ts`. No identifier is kept
+or sent. It counts browsers, not people, and Safari may clear the record after about a week without a visit.
 
 | Event | When | Properties | Question |
 | --- | --- | --- | --- |
@@ -37,7 +41,8 @@ links, Device details.
 | `view_shared` | A Share view button succeeds | `surface` (`shot_chart`, `timeline`), `method`, game fields | Do people share filtered views? |
 | `view_link_opened` | A shared view applies its filters | `surface`, game fields | Do shared views bring people in? |
 | `feedback_sent` | The feedback form is accepted | `kind` (`bug`, `feature`, `feedback`), never the words | Is the form used, and for what? |
-| `updates_opened` | The updates signup is opened | `place` (`footer`, `settings`) | Do people want updates, and where do they ask? Signups are counted in Flodesk, and `/thanks` page views show completions |
+| `updates_opened` | The updates signup is opened | `place` (`footer`, `settings`, `whats_new`) | Do people want updates, and where do they ask? Signups are counted in Flodesk, and `/thanks` page views show completions |
+| `welcome_back` | The returning visitor greeting | `action` (`shown`, `opened`, `dismissed`) | Does the greeting bring people to the news? |
 | `replay_opened` | A replay is launched | the same, `surface` is `shot_chart` or `timeline` | Which replays get watched, and from where? |
 | `replay_failed` | The player reports the video cannot play | the same | Which replays are broken? |
 | `filter_changed` | A shot chart or timeline filter changes | `surface`, `filter` (`team`, `period`, `result`, `event_type`), `value`, `enabled`, game fields | Which filters get used? |

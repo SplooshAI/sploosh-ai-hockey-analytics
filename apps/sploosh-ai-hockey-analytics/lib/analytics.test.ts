@@ -36,6 +36,8 @@ describe('capturePageview', () => {
       properties: {
         entry: 'game',
         has_tz: false,
+        visitor: expect.stringMatching(/^(new|returning)$/),
+        since_last: expect.any(String),
         $device_type: expect.any(String),
         $os: expect.any(String),
         $browser: expect.any(String),
@@ -241,6 +243,18 @@ describe('sharing and links', () => {
     const send = setup()
     captureUpdatesOpened('footer')
     expect(events(send)[0]).toMatchObject({ event: 'updates_opened', properties: { place: 'footer' } })
+  })
+
+  it('says new or returning on a page view, and nothing once that switch is off', () => {
+    const send = setup()
+    capturePageview('/', 'default', false)
+    setCategoryEnabled('visits', false)
+    capturePageview('/', 'default', false)
+    setCategoryEnabled('visits', true)
+    const [on, off] = events(send)
+    expect(on.properties).toHaveProperty('visitor')
+    expect(off.properties).not.toHaveProperty('visitor')
+    expect(off.properties).not.toHaveProperty('since_last')
   })
 
   it('says how a play was shared', () => {

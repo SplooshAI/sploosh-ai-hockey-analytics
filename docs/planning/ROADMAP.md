@@ -72,15 +72,16 @@ Done 2026-11-28: **Keep me posted on updates and surprises** opens a Flodesk for
 
 Decided 2026-11-28: all of these land first, in this order.
 
-1. Upgrade Next.js to the latest and apply the security audit fixes (7 findings on 2026-11-28, 1 critical in Next.js).
-   Node is already on the latest LTS
+1. ~~Upgrade Next.js to the latest and apply the security audit fixes~~ (done 2026-11-28: Next.js 16.4.6, production audit
+   clean). Node is already on the latest LTS
 2. Major dependency upgrades, one PR each: Tailwind, TypeScript, Vitest, ESLint, and the rest
-3. Switch remaining `<img>` tags to `next/image`
-4. Remove old local branches once confirmed merged
-5. VM disk report (section 2)
+3. ~~Switch remaining `<img>` tags to `next/image`~~ (done 2026-11-28)
+4. ~~Remove old local branches once confirmed merged~~ (done 2026-11-28)
+5. ~~VM disk report~~ (done 2026-11-28, section 2)
 6. Decide whether the repository stays public or goes private
-7. Returning visitors, counted per browser, for special events, sneak previews, and treats
-8. A Sploosh-branded "What's new" page that invites a signup before playing the video, without requiring it
+7. ~~Returning visitors, counted per browser~~ (done 2026-11-28: a Welcome back greeting and `since_last` in analytics)
+8. ~~A Sploosh-branded "What's new" page that invites a signup, without requiring it~~ (done 2026-11-28: `/whats-new`; set
+   `PROMO_VIDEO` in `lib/whats-new.ts` once the video exists)
 9. Check on a real phone: share sheet, replay autoplay, chart downloads, and a real signup
 10. Check how a shared play previews in Messages, Facebook, and X
 11. Sample more games for penalty or incident video clips
