@@ -15,7 +15,7 @@ describe('promo video', () => {
     render(<PromoVideo place="home" />)
     const video = screen.getByLabelText(/one minute tour/)
     expect(video).toHaveAttribute('preload', 'none')
-    expect(video).toHaveAttribute('poster', '/promo/hockey-analytics-2026-11-28.jpg')
+    expect(video).toHaveAttribute('poster', '/promo/hockey-analytics-tour-poster.jpg')
     expect(video).not.toHaveAttribute('autoplay')
   })
 

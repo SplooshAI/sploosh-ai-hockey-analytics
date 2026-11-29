@@ -11,7 +11,7 @@ import { hasLocationData } from '@/lib/utils/shot-chart-utils'
 import { getFriendlyErrorMessage, getFriendlyErrorTitle } from '@/lib/utils/error-messages'
 import { standingsByTeam, formatRank, previousDate, type TeamStanding } from '@/lib/utils/standings'
 import { getAppShareUrl } from '@/lib/share-url'
-import { PromoVideo } from '@/components/shared/promo/promo-video'
+import { PromoTourButton } from '@/components/shared/promo/promo-tour-button'
 import { VIEW_PARAMS } from '@/lib/view-link'
 import { Cache } from '@/lib/utils/cache'
 import { cacheImage, getImageUrl } from '@/lib/utils/image-cache'
@@ -336,10 +336,9 @@ function HomeContent() {
               iceTexturePattern="none"
             />
           </div>
-          <section aria-labelledby="tour-heading" className="mx-auto flex max-w-md flex-col gap-3 px-4 pt-6">
-            <h2 id="tour-heading" className="text-lg font-semibold text-foreground">See it in a minute</h2>
-            <PromoVideo place="home" />
-          </section>
+          <div className="flex justify-center pt-6">
+            <PromoTourButton />
+          </div>
           <div className="flex justify-center pt-6">
             <QrCard
               url={getAppShareUrl()}
