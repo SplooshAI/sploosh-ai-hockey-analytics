@@ -34,9 +34,10 @@ interface ScorebugProps {
   highlight?: boolean | string
 }
 
-const TeamEnd: React.FC<{ team?: ScorebugTeam; fallback: string; showSog: boolean; compact?: boolean }> = ({ team, fallback, showSog, compact }) => {
+const TeamEnd: React.FC<{ team?: ScorebugTeam; fallback: string; showSog: boolean; compact?: boolean; reserveTeamDetails?: boolean }> = ({ team, fallback, showSog, compact, reserveTeamDetails }) => {
   const [logoError, setLogoError] = useState(false)
   const abbrev = team?.abbrev || fallback
+  const recordSpace = showSog ? 'min-h-[2.5em] sm:min-h-[1.25em]' : 'min-h-[1.25em]'
   return (
     <div className="flex min-w-0 flex-col items-center gap-1">
       <div className={`relative rounded-full bg-white p-1.5 shadow-md ${compact ? 'h-10 w-10' : 'h-10 w-10 min-[360px]:h-12 min-[360px]:w-12 sm:h-16 sm:w-16'}`}>
@@ -47,12 +48,17 @@ const TeamEnd: React.FC<{ team?: ScorebugTeam; fallback: string; showSog: boolea
         )}
       </div>
       <span className={`text-sm font-bold tracking-wide ${compact ? '' : 'sm:text-base'}`}>{abbrev}</span>
-      <span className="flex flex-col items-center gap-0 whitespace-nowrap text-[11px] leading-tight opacity-70 sm:flex-row sm:gap-1">
+      <span className={`flex flex-col items-center gap-0 whitespace-nowrap text-[11px] leading-tight opacity-70 sm:flex-row sm:gap-1 ${reserveTeamDetails ? recordSpace : ''}`}>
         {showSog && <span>{team?.sog ?? 0} SOG</span>}
         {showSog && team?.record && <span aria-hidden className="hidden sm:inline">·</span>}
         {team?.record && <span>{team.record}</span>}
       </span>
-      {team?.rank && <RankLine rank={team.rank} />}
+      {/* Records and standings can arrive after the score. Keep their rows in the layout. */}
+      {reserveTeamDetails ? (
+        <div className="flex min-h-[3.75em] max-w-full flex-col items-center text-[10px] sm:min-h-[1.25em] sm:text-[11px]">
+          {team?.rank && <RankLine rank={team.rank} />}
+        </div>
+      ) : team?.rank && <RankLine rank={team.rank} />}
     </div>
   )
 }
@@ -222,14 +228,14 @@ export const Scorebug: React.FC<ScorebugProps> = ({ variant = 'keeper', awayTeam
         </div>
       )}
       <div className="relative grid grid-cols-2 items-start gap-x-6 gap-y-3 sm:grid-cols-[1fr_auto_1fr] sm:gap-4">
-        <div className="flex items-start justify-end gap-2 sm:gap-5">
-          <TeamEnd team={awayTeam} fallback="Away" showSog={showSog} />
+        <div className={`items-start gap-2 sm:gap-5 ${variant === 'split' ? 'grid grid-cols-[minmax(0,1fr)_auto]' : 'flex justify-end'}`}>
+          <TeamEnd team={awayTeam} fallback="Away" showSog={showSog} reserveTeamDetails={variant === 'split'} />
           <span className={`flex h-10 items-center leading-none tabular-nums min-[360px]:h-12 sm:h-16 ${look.num} ${dim(awayScore, homeScore)}`}>{awayScore}</span>
         </div>
         <div className={`col-span-2 row-start-2 justify-self-center whitespace-nowrap px-3 py-1 text-center text-[11px] font-bold uppercase tracking-widest sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:mt-4 sm:text-sm ${look.plate}`}>{isLive && <span aria-hidden className="mr-1.5 inline-block h-2 w-2 animate-pulse rounded-full bg-green-400 align-middle" />}{status}</div>
-        <div className="flex items-start justify-start gap-2 sm:gap-5">
+        <div className={`items-start gap-2 sm:gap-5 ${variant === 'split' ? 'grid grid-cols-[auto_minmax(0,1fr)]' : 'flex justify-start'}`}>
           <span className={`flex h-10 items-center leading-none tabular-nums min-[360px]:h-12 sm:h-16 ${look.num} ${dim(homeScore, awayScore)}`}>{homeScore}</span>
-          <TeamEnd team={homeTeam} fallback="Home" showSog={showSog} />
+          <TeamEnd team={homeTeam} fallback="Home" showSog={showSog} reserveTeamDetails={variant === 'split'} />
         </div>
       </div>
       {venuePlate}
