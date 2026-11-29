@@ -52,8 +52,9 @@ export function UpdatesSignup({ place, className = '' }: { place: SignupPlace; c
               role="dialog"
               aria-modal="true"
               aria-label="Get updates and surprises"
-              // Flodesk's form is black on white in both themes
-              className="flex max-h-full w-full max-w-lg flex-col gap-2 overflow-y-auto rounded-lg bg-white p-3 text-slate-900 shadow-xl"
+              // Flodesk's form is black on white in both themes. The height is set up front, so the form
+              // arriving behind the rink does not make the dialog jump
+              className="flex h-full max-h-176 w-full max-w-lg flex-col gap-2 overflow-y-auto rounded-lg bg-white p-3 text-slate-900 shadow-xl"
               onClick={(event) => event.stopPropagation()}
             >
               <button ref={closeRef} type="button" onClick={() => setOpen(false)} className="min-h-11 self-end rounded-md px-3 text-sm font-medium hover:bg-slate-100">
@@ -61,7 +62,7 @@ export function UpdatesSignup({ place, className = '' }: { place: SignupPlace; c
               </button>
               <Image src="/sploosh.ai/sploosh-ai-character-transparent.png" alt="Sploosh.AI" width={72} height={64} className="-mt-8 self-center" />
               {/* Flodesk loads only now, so say so until its form covers this line */}
-              <div className="relative min-h-52">
+              <div className="relative min-h-52 shrink-0 grow">
                 <div className="absolute inset-x-0 top-6">
                   <LoadingRink />
                 </div>
