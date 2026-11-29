@@ -1,6 +1,6 @@
 # Updates signup with Flodesk
 
-**Keep me posted on updates and surprises** in the footer and under the gear opens the Flodesk form `6b0b63c50d596143bd0f6860`
+**Get updates and surprises** in the footer and under the gear opens the Flodesk form `6b0b63c50d596143bd0f6860`
 (public by design, in `lib/updates.ts`), which adds people to the segment **INTERESTED: Hockey Analytics**.
 
 - Nothing loads from Flodesk until the button is pressed. No email address touches this app.

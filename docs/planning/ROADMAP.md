@@ -65,7 +65,7 @@ Done 2026-11-28: **Report a bug or send feedback** under the gear emails the mes
 
 ## 10. Updates signup ✅
 
-Done 2026-11-28: **Keep me posted on updates and surprises** opens a Flodesk form, with a thank-you page at `/thanks`. See
+Done 2026-11-28: **Get updates and surprises** opens a Flodesk form, with a thank-you page at `/thanks`. See
 [Flodesk](../deployment/flodesk.md).
 
 ## 11. Before the promo video

@@ -40,10 +40,10 @@ export function UpdatesSignup({ place, className = '' }: { place: SignupPlace; c
           setOpen(true)
           captureUpdatesOpened(place)
         }}
-        className={`inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-md border bg-background px-4 py-2 text-center text-sm font-medium text-foreground hover:bg-muted ${className}`}
+        className={`inline-flex min-h-11 max-w-full items-center justify-center gap-2 whitespace-nowrap rounded-md border bg-background px-4 py-2 text-center text-sm font-medium text-foreground hover:bg-muted ${className}`}
       >
         <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
-        Keep me posted on updates and surprises
+        Get updates and surprises
       </button>
       {open &&
         createPortal(
@@ -51,7 +51,7 @@ export function UpdatesSignup({ place, className = '' }: { place: SignupPlace; c
             <div
               role="dialog"
               aria-modal="true"
-              aria-label="Keep me posted on updates and surprises"
+              aria-label="Get updates and surprises"
               // Flodesk's form is black on white in both themes
               className="flex max-h-full w-full max-w-lg flex-col gap-2 overflow-y-auto rounded-lg bg-white p-3 text-slate-900 shadow-xl"
               onClick={(event) => event.stopPropagation()}
