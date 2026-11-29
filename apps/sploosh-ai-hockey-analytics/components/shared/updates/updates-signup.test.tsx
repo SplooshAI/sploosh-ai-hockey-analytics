@@ -13,6 +13,12 @@ describe('updates signup', () => {
     vi.clearAllMocks()
   })
 
+  it('takes its full height at once, so the arriving form does not move it', () => {
+    render(<UpdatesSignup place="footer" />)
+    fireEvent.click(screen.getByRole('button', { name: 'Get updates and surprises' }))
+    expect(screen.getByRole('dialog')).toHaveClass('h-full', 'max-h-176')
+  })
+
   it('keeps the form hidden until the Zamboni has crossed', () => {
     vi.useFakeTimers()
     render(<UpdatesSignup place="footer" />)
