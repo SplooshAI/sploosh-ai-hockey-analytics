@@ -332,7 +332,7 @@ export function captureShotChartPreviewed(game: GameRef, view: ChartView) {
   capture('shot_chart_export_previewed', '/', { ...view, ...gameProperties(game, 'Shot chart export preview') })
 }
 
-export function captureShotChartExported(game: GameRef, choice: ChartView & { format: 'svg' | 'png' | 'jpg'; scorebug: 'small' | 'large'; legend: boolean; stats: boolean }) {
+export function captureShotChartExported(game: GameRef, choice: ChartView & { format: 'svg' | 'png' | 'jpg'; scorebug: 'small' | 'large'; legend: boolean; stats: boolean; method: 'share_sheet' | 'download' }) {
   capture('shot_chart_exported', '/', {
     ...choice,
     ...gameProperties(game, `Exported shot chart: ${choice.format.toUpperCase()}, ${choice.scorebug} scorebug`),

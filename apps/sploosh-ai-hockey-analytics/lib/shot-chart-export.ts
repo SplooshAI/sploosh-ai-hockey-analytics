@@ -259,13 +259,35 @@ export async function renderShotChart(svg: SVGSVGElement): Promise<Blob> {
   return new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml;charset=utf-8' })
 }
 
-export async function downloadShotChart(source: Blob, fileName: string, format: ExportFormat) {
+/** How a finished export left the app. A share sheet closed without choosing anything saves nothing */
+export type ExportOutcome = 'share_sheet' | 'download' | 'cancelled'
+
+/**
+ * Phones and tablets get the file itself in the share sheet, to save or send. A download link there
+ * leaves a temporary `blob:` address, which is useless to anyone it is shared with.
+ */
+async function shareFile(blob: Blob, fileName: string): Promise<ExportOutcome | null> {
+  if (!window.matchMedia?.('(pointer: coarse)').matches) return null
+  const files = [new File([blob], fileName, { type: blob.type.split(';')[0] })]
+  if (!navigator.canShare?.({ files })) return null
+  try {
+    await navigator.share({ files })
+    return 'share_sheet'
+  } catch (error) {
+    // Anything but closing the sheet, such as the browser refusing to open it, falls back to a download
+    return (error as Error).name === 'AbortError' ? 'cancelled' : null
+  }
+}
+
+export async function downloadShotChart(source: Blob, fileName: string, format: ExportFormat): Promise<ExportOutcome> {
   const [, , width, height] = new DOMParser()
     .parseFromString(await source.text(), 'image/svg+xml')
     .documentElement.getAttribute('viewBox')!
     .split(' ')
     .map(Number)
   const blob = format === 'svg' ? source : await rasterize(source, width, height, format === 'png' ? 'image/png' : 'image/jpeg')
+  const shared = await shareFile(blob, fileName)
+  if (shared) return shared
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
@@ -274,4 +296,5 @@ export async function downloadShotChart(source: Blob, fileName: string, format: 
   link.click()
   link.remove()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
+  return 'download'
 }
