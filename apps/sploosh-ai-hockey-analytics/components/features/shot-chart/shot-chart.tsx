@@ -739,8 +739,8 @@ export const ShotChart: React.FC<ShotChartProps> = ({
           <ShotChartExportDialog
             build={buildExport}
             fileName={(format) => exportFileName(gameData.gameDate, gameData.awayTeam?.abbrev ?? 'Away', gameData.homeTeam?.abbrev ?? 'Home', format)}
-            onExported={(format, { size, legend, stats }) =>
-              captureShotChartExported(gameData, { format, scorebug: size, legend, stats, ...exportView() })
+            onExported={(format, { size, legend, stats }, method) =>
+              captureShotChartExported(gameData, { format, scorebug: size, legend, stats, method, ...exportView() })
             }
             onClose={closeExport}
           />

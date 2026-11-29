@@ -2,13 +2,13 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
-import { downloadShotChart, renderShotChart, type ExportFormat, type ExportOptions } from '@/lib/shot-chart-export'
+import { downloadShotChart, renderShotChart, type ExportFormat, type ExportOptions, type ExportOutcome } from '@/lib/shot-chart-export'
 
 interface ShotChartExportDialogProps {
   /** Builds the chart as it looks now, with the chosen scorebug and extras */
   build: (options: ExportOptions) => SVGSVGElement | null
   fileName: (format: ExportFormat) => string
-  onExported: (format: ExportFormat, options: ExportOptions) => void
+  onExported: (format: ExportFormat, options: ExportOptions, method: Exclude<ExportOutcome, 'cancelled'>) => void
   onClose: () => void
 }
 
@@ -61,8 +61,8 @@ export function ShotChartExportDialog({ build, fileName, onExported, onClose }: 
     if (!preview) return
     setFailed(false)
     try {
-      await downloadShotChart(preview.source, fileName(format), format)
-      onExported(format, options)
+      const outcome = await downloadShotChart(preview.source, fileName(format), format)
+      if (outcome !== 'cancelled') onExported(format, options, outcome)
     } catch (error) {
       console.error('Failed to export the shot chart:', error)
       setFailed(true)
@@ -121,7 +121,7 @@ export function ShotChartExportDialog({ build, fileName, onExported, onClose }: 
           ))}
         </div>
 
-        <div role="group" aria-label="Download" className="flex gap-2">
+        <div role="group" aria-label="Save or share" className="flex gap-2">
           {(['svg', 'png', 'jpg'] as const).map((format) => (
             <button key={format} type="button" disabled={!preview} onClick={() => download(format)} className={`${choice} hover:bg-muted disabled:opacity-50`}>
               {format.toUpperCase()}

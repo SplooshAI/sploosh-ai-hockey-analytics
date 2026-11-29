@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { buildShotChartSvg, exportFileName, exportLogoUrl } from './shot-chart-export'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { buildShotChartSvg, downloadShotChart, exportFileName, exportLogoUrl } from './shot-chart-export'
 
 function svg(inner: string) {
   const host = document.createElement('div')
@@ -52,5 +52,52 @@ describe('shot chart export', () => {
 
   it('names the file after the game', () => {
     expect(exportFileName('2026-11-27', 'SEA', 'EDM', 'png')).toBe('2026-11-27-SEA-at-EDM-shot-chart.png')
+  })
+})
+
+describe('saving an export', () => {
+  const source = new Blob(['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"/>'], { type: 'image/svg+xml;charset=utf-8' })
+  const save = () => downloadShotChart(source, 'chart.svg', 'svg')
+  const device = (touch: boolean, share?: () => Promise<void>) => {
+    window.matchMedia = vi.fn(() => ({ matches: touch }) as MediaQueryList)
+    const sheet = vi.fn(share ?? (() => Promise.resolve()))
+    Object.assign(navigator, { share: sheet, canShare: () => true })
+    URL.createObjectURL = vi.fn(() => 'blob:chart')
+    URL.revokeObjectURL = vi.fn()
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    return { sheet, click }
+  }
+  afterEach(() => vi.restoreAllMocks())
+
+  it('hands a phone the file itself, never an address', async () => {
+    const { sheet, click } = device(true)
+    expect(await save()).toBe('share_sheet')
+    const [data] = sheet.mock.calls[0] as unknown as [ShareData]
+    expect(Object.keys(data)).toEqual(['files'])
+    expect(data.files![0]).toMatchObject({ name: 'chart.svg', type: 'image/svg+xml' })
+    expect(click).not.toHaveBeenCalled()
+  })
+
+  it('downloads on a computer', async () => {
+    const { sheet, click } = device(false)
+    expect(await save()).toBe('download')
+    expect(sheet).not.toHaveBeenCalled()
+    expect(click).toHaveBeenCalled()
+  })
+
+  it('does nothing more when the sheet is closed, and downloads if it cannot open', async () => {
+    const closed = device(true, () => Promise.reject(new DOMException('', 'AbortError')))
+    expect(await save()).toBe('cancelled')
+    expect(closed.click).not.toHaveBeenCalled()
+    const refused = device(true, () => Promise.reject(new DOMException('', 'NotAllowedError')))
+    expect(await save()).toBe('download')
+    expect(refused.click).toHaveBeenCalled()
+  })
+
+  it('downloads when the phone will not share that kind of file', async () => {
+    const { click } = device(true)
+    Object.assign(navigator, { canShare: () => false })
+    expect(await save()).toBe('download')
+    expect(click).toHaveBeenCalled()
   })
 })

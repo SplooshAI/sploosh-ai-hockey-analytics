@@ -5,7 +5,7 @@ import { downloadShotChart } from '@/lib/shot-chart-export'
 
 vi.mock('@/lib/shot-chart-export', () => ({
   renderShotChart: vi.fn().mockResolvedValue(new Blob(['<svg/>'])),
-  downloadShotChart: vi.fn().mockResolvedValue(undefined),
+  downloadShotChart: vi.fn().mockResolvedValue('download'),
 }))
 
 describe('shot chart export dialog', () => {
@@ -42,7 +42,16 @@ describe('shot chart export dialog', () => {
     expect(props.build).toHaveBeenLastCalledWith({ size: 'large', legend: true, stats: true })
 
     fireEvent.click(screen.getByText('PNG'))
-    await waitFor(() => expect(props.onExported).toHaveBeenCalledWith('png', { size: 'large', legend: true, stats: true }))
+    await waitFor(() => expect(props.onExported).toHaveBeenCalledWith('png', { size: 'large', legend: true, stats: true }, 'download'))
+  })
+
+  it('counts nothing when the share sheet is closed without saving', async () => {
+    vi.mocked(downloadShotChart).mockResolvedValueOnce('cancelled')
+    const props = setup()
+    await screen.findByAltText('Preview of the exported shot chart')
+    fireEvent.click(screen.getByText('JPG'))
+    await waitFor(() => expect(downloadShotChart).toHaveBeenLastCalledWith(expect.anything(), 'chart.jpg', 'jpg'))
+    expect(props.onExported).not.toHaveBeenCalled()
   })
 
   it('uses the latest game data when the scorebug size changes', async () => {

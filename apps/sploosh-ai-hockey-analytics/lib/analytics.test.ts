@@ -277,11 +277,11 @@ describe('sharing and links', () => {
     const send = setup()
     const view = { team: 'all', period: '2', shots: 'goal' }
     captureShotChartPreviewed(game, view)
-    captureShotChartExported(game, { ...view, format: 'png', scorebug: 'large', legend: true, stats: false })
+    captureShotChartExported(game, { ...view, format: 'png', scorebug: 'large', legend: true, stats: false, method: 'share_sheet' })
     expect(events(send)[0]).toMatchObject({ event: 'shot_chart_export_previewed', properties: view })
     expect(events(send)[1]).toMatchObject({
       event: 'shot_chart_exported',
-      properties: { ...view, format: 'png', scorebug: 'large', legend: true, stats: false, $screen_name: `${base} - Exported shot chart: PNG, large scorebug` },
+      properties: { ...view, format: 'png', scorebug: 'large', legend: true, stats: false, method: 'share_sheet', $screen_name: `${base} - Exported shot chart: PNG, large scorebug` },
     })
   })
 
