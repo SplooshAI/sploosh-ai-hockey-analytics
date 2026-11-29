@@ -13,6 +13,7 @@ import { standingsByTeam, formatRank, previousDate, type TeamStanding } from '@/
 import { getAppShareUrl } from '@/lib/share-url'
 import { PromoTourButton } from '@/components/shared/promo/promo-tour-button'
 import { VIEW_PARAMS } from '@/lib/view-link'
+import { syncPagePreview } from '@/lib/page-preview'
 import { Cache } from '@/lib/utils/cache'
 import { cacheImage, getImageUrl } from '@/lib/utils/image-cache'
 import { Check, Copy, Download } from 'lucide-react'
@@ -237,6 +238,9 @@ function HomeContent() {
       isSelectingGameRef.current = false
     }, 100)
   }
+
+  // After the address has moved to another game, or back to the plain view
+  useEffect(() => syncPagePreview(), [selectedGameId])
 
   useEffect(() => {
     if (selectedGameId === null) {

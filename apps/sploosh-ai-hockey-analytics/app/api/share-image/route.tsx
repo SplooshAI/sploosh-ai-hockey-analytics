@@ -11,6 +11,7 @@ import { fetchNHLEdge } from '@/lib/api/nhl-edge/server/client'
 import { NHL_EDGE_ENDPOINTS } from '@/lib/api/nhl-edge/endpoints'
 import { getShareGameId, getShareGameStatus, getShareShots, type ShareGame } from '@/lib/game-share-card'
 import { getSharePlayId, longDate, playSummary, teamFullName, type ShareFeed } from '@/lib/play-share'
+import { cachedShareImage, FINAL_TTL_MS, LIVE_TTL_MS, TTL_HEADER } from '@/lib/share-image-cache'
 import { PlayCard } from './play-card'
 
 async function loadNhlArtwork(logo: string | undefined, kind: 'team' | 'event') {
@@ -36,6 +37,17 @@ async function loadNhlArtwork(logo: string | undefined, kind: 'team' | 'event') 
 }
 
 export async function GET(request: Request) {
+  const url = new URL(request.url)
+  const gameId = getShareGameId(url.searchParams.get('gameId'))
+  // Development mocks are always drawn fresh
+  if (!gameId || url.searchParams.has('mock')) return render(request)
+  return cachedShareImage(`${gameId}:${getSharePlayId(url.searchParams.get('event')) ?? ''}`, () => render(request))
+}
+
+/** A finished game's card hardly changes, anything else may at any moment */
+const lifetime = (state: string | undefined) => String(state === 'OFF' || state === 'FINAL' ? FINAL_TTL_MS : LIVE_TTL_MS)
+
+async function render(request: Request) {
   const url = new URL(request.url)
   const gameId = getShareGameId(url.searchParams.get('gameId'))
   if (!gameId) return new Response('Invalid game ID', { status: 400 })
@@ -72,7 +84,7 @@ export async function GET(request: Request) {
         details={[longDate(game.gameDate), `NHL Game ID ${gameId}`].filter(Boolean).join(' · ')}
         wordmark={wordmarkFile ? `data:image/png;base64,${wordmarkFile.toString('base64')}` : null}
       />,
-      { width: 1200, height: 630, headers: { 'Cache-Control': 'public, max-age=60, s-maxage=60' } },
+      { width: 1200, height: 630, headers: { 'Cache-Control': 'public, max-age=60, s-maxage=60', [TTL_HEADER]: lifetime(game.gameState) } },
     )
   }
 
@@ -229,6 +241,6 @@ export async function GET(request: Request) {
         </div>
       </div>
     ),
-    { width: 1200, height: 630, headers: { 'Cache-Control': liveMock ? 'no-store' : 'public, max-age=60, s-maxage=60' } },
+    { width: 1200, height: 630, headers: { 'Cache-Control': liveMock ? 'no-store' : 'public, max-age=60, s-maxage=60', ...(liveMock ? {} : { [TTL_HEADER]: lifetime(game.gameState) }) } },
   )
 }

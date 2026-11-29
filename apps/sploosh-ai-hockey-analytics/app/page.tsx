@@ -5,6 +5,7 @@ import { getSharePlayId, playSummary, type ShareFeed } from '@/lib/play-share'
 import { fetchNHLEdge } from '@/lib/api/nhl-edge/server/client'
 import { NHL_EDGE_ENDPOINTS } from '@/lib/api/nhl-edge/endpoints'
 import { getShareGameId } from '@/lib/game-share-card'
+import { prewarmShareImage } from '@/lib/share-image-cache'
 import Home from './home'
 
 // The preview's wording for a shared play. Without the feed, the game's wording still works
@@ -31,6 +32,7 @@ export async function generateMetadata({
   const params = await searchParams
   const gameId = getShareGameId(params.gameId)
   const eventId = gameId ? getSharePlayId(params.event) : null
+  if (gameId) prewarmShareImage(`/api/share-image?gameId=${gameId}${eventId ? `&event=${eventId}` : ''}`)
   const play = gameId && eventId ? await sharedPlay(gameId, eventId) : null
   const title = play?.title ?? SITE.name
   const description = play?.description ?? SITE.description
