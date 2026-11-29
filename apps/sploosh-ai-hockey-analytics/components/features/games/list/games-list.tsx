@@ -36,6 +36,10 @@ export function GamesList({ date, onGameSelect, onClose, onRefresh, onLoadingCha
     const isNavigating = format(date, 'yyyy-MM-dd') !== format(debouncedDate, 'yyyy-MM-dd')
     const initialLoadCompletedRef = useRef(false)
     const currentDateRef = useRef(format(date, 'yyyy-MM-dd'))
+    // The same date as the ref, kept in state for what renders from it
+    const [loadedDate, setLoadedDate] = useState(() => format(date, 'yyyy-MM-dd'))
+    // A retry scheduled for later calls whichever fetch is current by then
+    const fetchGamesRef = useRef<(attemptNumber?: number) => void>(() => {})
     const refreshTimeoutRef = useRef<NodeJS.Timeout | null>(null)
     const MAX_RETRY_ATTEMPTS = 3
 
@@ -90,6 +94,7 @@ export function GamesList({ date, onGameSelect, onClose, onRefresh, onLoadingCha
 
             // Update the current date ref after successful fetch
             currentDateRef.current = currentFormattedDate
+            setLoadedDate(currentFormattedDate)
             setLastRefreshTime(new Date())
             // Notify parent of refresh
             onRefresh?.()
@@ -118,7 +123,7 @@ export function GamesList({ date, onGameSelect, onClose, onRefresh, onLoadingCha
 
                 // Schedule retry after delay
                 setTimeout(() => {
-                    fetchGames(attemptNumber + 1)
+                    fetchGamesRef.current(attemptNumber + 1)
                 }, AUTO_REFRESH_INTERVAL_MS)
 
                 // Don't set isLoading to false yet since we're retrying
@@ -136,6 +141,10 @@ export function GamesList({ date, onGameSelect, onClose, onRefresh, onLoadingCha
             onLoadingChange?.(false)
         }
     }, [date, games, error, autoRefreshEnabled, onLoadingChange])
+
+    useEffect(() => {
+        fetchGamesRef.current = fetchGames
+    }, [fetchGames])
 
     // Initial load
     useEffect(() => {
@@ -174,6 +183,7 @@ export function GamesList({ date, onGameSelect, onClose, onRefresh, onLoadingCha
                     setGames(enrichedGames)
                     setLastRefreshTime(new Date())
                     currentDateRef.current = formattedDate
+                    setLoadedDate(formattedDate)
                     // Reset retry count on successful fetch
                     setRetryCount(0)
 
@@ -253,7 +263,7 @@ export function GamesList({ date, onGameSelect, onClose, onRefresh, onLoadingCha
     }, [games.length, onGamesCountChange])
 
     // Show skeleton when loading and either no games or navigating to a different date
-    const isChangingDate = isNavigating || (isLoading && format(date, 'yyyy-MM-dd') !== currentDateRef.current)
+    const isChangingDate = isNavigating || (isLoading && format(date, 'yyyy-MM-dd') !== loadedDate)
     
     if (isLoading && (!games.length || isChangingDate)) {
         return <GamesListSkeleton />

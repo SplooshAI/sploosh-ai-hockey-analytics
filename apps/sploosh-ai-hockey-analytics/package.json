@@ -23,11 +23,11 @@
     "date-fns-tz": "^3.2.0",
     "framer-motion": "^12.12.1",
     "lucide-react": "^0.468.0",
-    "next": "16.2.2",
+    "next": "^16.4.6",
     "qrcode.react": "^4.2.0",
-    "react": "19.2.4",
+    "react": "^19.3.1",
     "react-day-picker": "^9.11.1",
-    "react-dom": "19.2.4",
+    "react-dom": "^19.3.1",
     "tailwind-merge": "^2.5.5",
     "tailwindcss-animate": "^1.0.7"
   },
@@ -35,12 +35,12 @@
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.0",
     "@types/node": "^24",
-    "@types/react": "19.2.14",
-    "@types/react-dom": "19.2.3",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
     "@vitest/coverage-v8": "2.1.9",
     "@vitest/ui": "^2.1.8",
     "eslint": "^9",
-    "eslint-config-next": "16.2.2",
+    "eslint-config-next": "^16.4.6",
     "jsdom": "^25.0.1",
     "jsqr": "^1.4.0",
     "postcss": "^8",
@@ -49,8 +49,8 @@
     "vitest": "^2.1.8"
   },
   "overrides": {
-    "@types/react": "19.2.14",
-    "@types/react-dom": "19.2.3"
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0"
   },
   "engines": {
     "node": ">=26.13.1",
