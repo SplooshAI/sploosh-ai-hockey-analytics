@@ -8,9 +8,9 @@
  * - Cache indicator visibility
  */
 
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { vi } from 'vitest'
+import { it, vi } from 'vitest'
 import Home from '../app/page'
 
 // Mock Next.js router
@@ -134,6 +134,59 @@ describe('Cache and Offline UX', () => {
       
       // Verify no error message (data loaded from cache)
       expect(screen.queryByText(/Unable to Load Data/)).not.toBeInTheDocument()
+    })
+
+    it.each([true, false])('handles an HTTP 429 without caching its error body (valid cached game: %s)', async (hasValidCache) => {
+      const gameId = '2025020386'
+      const cacheKey = `sploosh_cache_game_${gameId}`
+      const errorBody = { error: 'Too Many Requests' }
+      const previousCache = JSON.stringify({
+        data: {
+          playByPlayData: hasValidCache ? mockGameData.playByPlay : errorBody,
+          gameCenterData: mockGameData.gameCenter,
+        },
+        timestamp: Date.now(),
+        expiresAt: Date.now() + 3600000,
+      })
+      localStorageMock.setItem(cacheKey, previousCache)
+      mockSearchParams.get.mockReturnValue(gameId)
+      vi.mocked(fetch).mockImplementation(async (url) => url.toString().includes('play-by-play')
+        ? Response.json(errorBody, { status: 429 })
+        : Response.json(mockGameData.gameCenter))
+
+      render(<Home />)
+
+      expect(await screen.findByText('The NHL is temporarily limiting requests')).toBeInTheDocument()
+      expect(screen.getByText(/We’ll retry automatically/)).toBeInTheDocument()
+      expect(screen.queryByText('Offline Mode')).not.toBeInTheDocument()
+      expect(screen.queryByTestId('scorebug') !== null).toBe(hasValidCache)
+      expect(localStorageMock.getItem(cacheKey)).toBe(previousCache)
+    })
+
+    it('honors Retry-After and makes at most one automatic retry', async () => {
+      vi.useFakeTimers()
+      try {
+        mockSearchParams.get.mockReturnValue('2025020386')
+        const playByPlay = vi.fn(() => Response.json({ error: 'Too Many Requests' }, {
+          status: 429,
+          headers: { 'Retry-After': '45' },
+        }))
+        vi.mocked(fetch).mockImplementation(async (url) => url.toString().includes('play-by-play')
+          ? playByPlay()
+          : Response.json(mockGameData.gameCenter))
+
+        await act(async () => { render(<Home />) })
+        expect(playByPlay).toHaveBeenCalledTimes(1)
+        await act(() => vi.advanceTimersByTimeAsync(44_999))
+        expect(playByPlay).toHaveBeenCalledTimes(1)
+        await act(() => vi.advanceTimersByTimeAsync(1))
+        expect(playByPlay).toHaveBeenCalledTimes(2)
+        expect(screen.getByText(/The NHL is still limiting requests/)).toBeInTheDocument()
+        await act(() => vi.advanceTimersByTimeAsync(60_000))
+        expect(playByPlay).toHaveBeenCalledTimes(2)
+      } finally {
+        vi.useRealTimers()
+      }
     })
 
     it('should show error when no cache available and network fails', async () => {

@@ -19,7 +19,7 @@ export async function GET(request: Request) {
         if (error instanceof ApiError) {
             return NextResponse.json(
                 { error: error.message },
-                { status: error.status }
+                { status: error.status, ...(error.retryAfter ? { headers: { 'Retry-After': error.retryAfter } } : {}) }
             )
         }
 

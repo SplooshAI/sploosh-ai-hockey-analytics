@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { captureDateChanged, captureFilterChanged, captureGameShared, captureShotChartExported, captureShotChartPreviewed, captureLink, captureUpdateNotice, captureSectionViewed, captureGameViewed, capturePageview, captureUpdatesOpened, captureFeedbackSent, captureViewShared, captureViewLinkOpened, setCategoryEnabled, capturePlayEvent, entryKind, gameTitle, setAnalyticsEnabled } from './analytics'
+import { captureNhlRateLimited, captureDateChanged, captureFilterChanged, captureGameShared, captureShotChartExported, captureShotChartPreviewed, captureLink, captureUpdateNotice, captureSectionViewed, captureGameViewed, capturePageview, captureUpdatesOpened, captureFeedbackSent, captureViewShared, captureViewLinkOpened, setCategoryEnabled, capturePlayEvent, entryKind, gameTitle, setAnalyticsEnabled } from './analytics'
 
 afterEach(() => {
   setAnalyticsEnabled(true)
@@ -20,6 +20,16 @@ function setup({ hostname = 'hockey-preview.sploosh.ai', token = 'test-token', d
   vi.stubGlobal('fetch', send)
   return send
 }
+
+it('reports NHL rate limiting with the feed and retry flag', () => {
+  const send = setup()
+  captureNhlRateLimited('play_by_play', true)
+  expect(send).toHaveBeenCalledOnce()
+  expect(JSON.parse(send.mock.calls[0][1].body)).toMatchObject({
+    event: 'nhl_rate_limited',
+    properties: { endpoint: 'play_by_play', automatic_retry: true },
+  })
+})
 
 describe('capturePageview', () => {
   it('sends only allowlisted values, nothing from the address bar', () => {

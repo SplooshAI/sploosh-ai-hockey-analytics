@@ -10,7 +10,8 @@ export class ApiError extends Error {
     constructor(
         message: string,
         public status: number,
-        public data?: ApiErrorData
+        public data?: ApiErrorData,
+        public retryAfter?: string | null
     ) {
         super(message)
         this.name = 'ApiError'
@@ -32,7 +33,8 @@ export async function fetchNHLEdge<T>(endpoint: string, init?: RequestInit): Pro
         throw new ApiError(
             `NHL Edge API responded with status: ${response.status}`,
             response.status,
-            await response.json().catch(() => ({ message: 'Invalid JSON response' }))
+            await response.json().catch(() => ({ message: 'Invalid JSON response' })),
+            response.headers.get('Retry-After')
         )
     }
 

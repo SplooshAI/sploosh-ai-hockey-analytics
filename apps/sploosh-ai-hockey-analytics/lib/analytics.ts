@@ -399,8 +399,12 @@ export function captureUpdateNotice(event: UpdateNoticeEvent, from: string, to: 
   capture(event, '/', { from_version: from, to_version: to, $screen_name: `New version ${to}: ${event.replace('update_notice_', '')}` })
 }
 
+export function captureNhlRateLimited(endpoint: 'play_by_play' | 'game_center', automaticRetry: boolean) {
+  capture('nhl_rate_limited', '/', { endpoint, automatic_retry: automaticRetry })
+}
+
 function capture(
-  event: UpdateNoticeEvent | '$pageview' | 'game_viewed' | 'date_changed' | 'filter_changed' | 'section_viewed' | 'game_shared' | 'welcome_back' | 'updates_opened' | 'feedback_sent' | 'view_shared' | 'view_link_opened' | 'shot_chart_exported' | 'shot_chart_export_previewed' | 'outbound_link_opened' | 'share_qr_opened' | PlayEvent,
+  event: 'nhl_rate_limited' | UpdateNoticeEvent | '$pageview' | 'game_viewed' | 'date_changed' | 'filter_changed' | 'section_viewed' | 'game_shared' | 'welcome_back' | 'updates_opened' | 'feedback_sent' | 'view_shared' | 'view_link_opened' | 'shot_chart_exported' | 'shot_chart_export_previewed' | 'outbound_link_opened' | 'share_qr_opened' | PlayEvent,
   pathname: string,
   properties: Record<string, string | number | boolean>,
 ) {
