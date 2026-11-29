@@ -1,10 +1,12 @@
 'use client'
 
 import { ReactNode, useState, useEffect } from 'react'
+import Link from 'next/link'
 import Sidebar from './sidebar/sidebar'
 import { Menu, ArrowUp } from 'lucide-react'
 import { NHLAttribution } from '../shared/nhl-attribution/nhl-attribution'
 import { UpdatesSignup } from '../shared/updates/updates-signup'
+import { WelcomeBack } from '../shared/welcome-back/welcome-back'
 import { SplooshCopyright } from '../shared/sploosh-copyright/sploosh-copyright'
 
 interface MainLayoutProps {
@@ -70,6 +72,7 @@ export function MainLayout({ children, onGameSelect, onSidebarRefresh }: MainLay
             {/* Main content */}
             <main className="flex-1 overflow-auto relative" id="main-content">
                 <div className="p-4 lg:p-6">
+                    <WelcomeBack />
                     {children}
                 </div>
 
@@ -77,6 +80,9 @@ export function MainLayout({ children, onGameSelect, onSidebarRefresh }: MainLay
                 <footer className="mt-8 p-4 lg:p-6 border-t border-border/50 bg-secondary/30 space-y-6">
                     <div className="flex justify-center">
                         <UpdatesSignup place="footer" />
+                    </div>
+                    <div className="flex justify-center">
+                        <Link href="/whats-new" className="inline-flex min-h-11 items-center underline text-sm">What&apos;s new</Link>
                     </div>
                     <SplooshCopyright variant="footer" />
                     <div className="pt-4 border-t border-border/30">

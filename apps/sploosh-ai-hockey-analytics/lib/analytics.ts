@@ -1,6 +1,7 @@
 import { differenceInCalendarDays, format } from 'date-fns'
 import { deviceDetails, deviceKind, loadDeviceHints } from './device'
 import { getVersionInfo } from './version'
+import { currentVisit } from './visits'
 
 // All PostHog events go through this file. Send allowlisted values only, never the raw
 // address bar, free text, or personal data. Events: docs/deployment/analytics.md
@@ -8,7 +9,7 @@ const productionHost = 'hockey-preview.sploosh.ai'
 const endpoint = 'https://us.i.posthog.com/i/v0/e/'
 const preferenceKey = 'hockey-analytics-off'
 const preferenceEvent = 'hockey-analytics-preference'
-const routes = new Set(['/', '/privacy', '/thanks'])
+const routes = new Set(['/', '/privacy', '/thanks', '/whats-new'])
 
 let optedOutInMemory: boolean | undefined
 let visitId: string | undefined
@@ -40,6 +41,7 @@ export const analyticsCategories = [
   { id: 'browsing', label: 'Browsing', detail: 'Pages, games, dates, sections, and filters' },
   { id: 'plays', label: 'Plays and replays', detail: 'Shot details and replays you open' },
   { id: 'sharing', label: 'Sharing and links', detail: 'Shares, shot chart exports, share codes, and outside links' },
+  { id: 'visits', label: 'Return visits', detail: 'Whether this browser has been here before, and roughly how long ago' },
   { id: 'device', label: 'Device details', detail: 'Device type and model, system and browser versions, and screen size' },
 ] as const
 
@@ -98,7 +100,9 @@ export function entryKind(params: { has: (name: string) => boolean }): Entry {
 export function capturePageview(pathname: string, entry: Entry, hasTz: boolean) {
   if (!routes.has(pathname)) return
   // $current_url fills PostHog's URL / Screen column, built from the allowlisted path
-  capture('$pageview', pathname, { entry, has_tz: hasTz, $current_url: `https://${productionHost}${pathname}` })
+  // New or returning and roughly how long since, never who
+  const visit = categoryEnabled('visits') ? currentVisit() : null
+  capture('$pageview', pathname, { entry, has_tz: hasTz, ...(visit ? { visitor: visit.returning ? 'returning' : 'new', since_last: visit.sinceLast } : {}), $current_url: `https://${productionHost}${pathname}` })
 }
 
 export interface ViewedGame {
@@ -348,11 +352,15 @@ export function captureFeedbackSent(kind: 'bug' | 'feature' | 'feedback') {
   capture('feedback_sent', '/', { kind, $screen_name: `Feedback sent: ${kind}` })
 }
 
-export type SignupPlace = 'footer' | 'settings'
+export type SignupPlace = 'footer' | 'settings' | 'whats_new'
 
 /** Counts the signup being opened. Who signs up stays with Flodesk */
 export function captureUpdatesOpened(place: SignupPlace) {
   capture('updates_opened', '/', { place, $screen_name: `Updates signup opened: ${place}` })
+}
+
+export function captureWelcomeBack(action: 'shown' | 'opened' | 'dismissed') {
+  capture('welcome_back', '/', { action, $screen_name: `Welcome back: ${action}` })
 }
 
 const linkTargets: Record<string, 'nhl' | 'sploosh' | 'github'> = {
@@ -392,7 +400,7 @@ export function captureUpdateNotice(event: UpdateNoticeEvent, from: string, to: 
 }
 
 function capture(
-  event: UpdateNoticeEvent | '$pageview' | 'game_viewed' | 'date_changed' | 'filter_changed' | 'section_viewed' | 'game_shared' | 'updates_opened' | 'feedback_sent' | 'view_shared' | 'view_link_opened' | 'shot_chart_exported' | 'shot_chart_export_previewed' | 'outbound_link_opened' | 'share_qr_opened' | PlayEvent,
+  event: UpdateNoticeEvent | '$pageview' | 'game_viewed' | 'date_changed' | 'filter_changed' | 'section_viewed' | 'game_shared' | 'welcome_back' | 'updates_opened' | 'feedback_sent' | 'view_shared' | 'view_link_opened' | 'shot_chart_exported' | 'shot_chart_export_previewed' | 'outbound_link_opened' | 'share_qr_opened' | PlayEvent,
   pathname: string,
   properties: Record<string, string | number | boolean>,
 ) {
