@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { Settings } from 'lucide-react'
 import { AnalyticsCategories } from '@/components/shared/analytics/analytics-categories'
 import { FeedbackForm } from '@/components/shared/feedback/feedback-form'
+import { UpdatesSignup } from '@/components/shared/updates/updates-signup'
 import { AnalyticsPreference } from '@/components/shared/analytics/analytics-preference'
 
 export function SettingsButton() {
@@ -59,6 +60,7 @@ export function SettingsButton() {
                   <button type="button" onClick={() => setWriting(true)} className="min-h-11 shrink-0 rounded-md border text-sm font-medium hover:bg-muted">
                     Report a bug or send feedback
                   </button>
+                  <UpdatesSignup place="settings" />
                   <p className="text-sm text-muted-foreground">Anonymous analytics help improve the app. Your choices are saved in this browser.</p>
                   <AnalyticsPreference />
                   <AnalyticsCategories />

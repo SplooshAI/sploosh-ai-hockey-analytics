@@ -4,6 +4,7 @@ import { ReactNode, useState, useEffect } from 'react'
 import Sidebar from './sidebar/sidebar'
 import { Menu, ArrowUp } from 'lucide-react'
 import { NHLAttribution } from '../shared/nhl-attribution/nhl-attribution'
+import { UpdatesSignup } from '../shared/updates/updates-signup'
 import { SplooshCopyright } from '../shared/sploosh-copyright/sploosh-copyright'
 
 interface MainLayoutProps {
@@ -74,6 +75,9 @@ export function MainLayout({ children, onGameSelect, onSidebarRefresh }: MainLay
 
                 {/* Footer */}
                 <footer className="mt-8 p-4 lg:p-6 border-t border-border/50 bg-secondary/30 space-y-6">
+                    <div className="flex justify-center">
+                        <UpdatesSignup place="footer" />
+                    </div>
                     <SplooshCopyright variant="footer" />
                     <div className="pt-4 border-t border-border/30">
                         <NHLAttribution variant="footer" />

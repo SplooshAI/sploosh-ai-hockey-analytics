@@ -8,7 +8,7 @@ const productionHost = 'hockey-preview.sploosh.ai'
 const endpoint = 'https://us.i.posthog.com/i/v0/e/'
 const preferenceKey = 'hockey-analytics-off'
 const preferenceEvent = 'hockey-analytics-preference'
-const routes = new Set(['/', '/privacy'])
+const routes = new Set(['/', '/privacy', '/thanks'])
 
 let optedOutInMemory: boolean | undefined
 let visitId: string | undefined
@@ -348,6 +348,13 @@ export function captureFeedbackSent(kind: 'bug' | 'feature' | 'feedback') {
   capture('feedback_sent', '/', { kind, $screen_name: `Feedback sent: ${kind}` })
 }
 
+export type SignupPlace = 'footer' | 'settings'
+
+/** Counts the signup being opened. Who signs up stays with Flodesk */
+export function captureUpdatesOpened(place: SignupPlace) {
+  capture('updates_opened', '/', { place, $screen_name: `Updates signup opened: ${place}` })
+}
+
 const linkTargets: Record<string, 'nhl' | 'sploosh' | 'github'> = {
   'www.nhl.com': 'nhl',
   'www.sploosh.ai': 'sploosh',
@@ -385,7 +392,7 @@ export function captureUpdateNotice(event: UpdateNoticeEvent, from: string, to: 
 }
 
 function capture(
-  event: UpdateNoticeEvent | '$pageview' | 'game_viewed' | 'date_changed' | 'filter_changed' | 'section_viewed' | 'game_shared' | 'feedback_sent' | 'view_shared' | 'view_link_opened' | 'shot_chart_exported' | 'shot_chart_export_previewed' | 'outbound_link_opened' | 'share_qr_opened' | PlayEvent,
+  event: UpdateNoticeEvent | '$pageview' | 'game_viewed' | 'date_changed' | 'filter_changed' | 'section_viewed' | 'game_shared' | 'updates_opened' | 'feedback_sent' | 'view_shared' | 'view_link_opened' | 'shot_chart_exported' | 'shot_chart_export_previewed' | 'outbound_link_opened' | 'share_qr_opened' | PlayEvent,
   pathname: string,
   properties: Record<string, string | number | boolean>,
 ) {

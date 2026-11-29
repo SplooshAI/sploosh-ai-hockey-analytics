@@ -25,6 +25,7 @@ const VENUES = {
   'Rogers Place': CA('AB'),
   'Amerant Bank Arena': US('FL'),
   'Toyota Arena': US('CA'), // Ontario, California
+  'Crypto.com Arena': US('CA'),
   'Grand Casino Arena': US('MN'),
   'Centre Bell': CA('QC'),
   'Bridgestone Arena': US('TN'),
@@ -72,7 +73,7 @@ const CITY_REGIONS = {
   'St. Paul': US('MN'), Montreal: CA('QC'), Nashville: US('TN'), Newark: US('NJ'), Elmont: US('NY'), 'New York': US('NY'),
   Ottawa: CA('ON'), Philadelphia: US('PA'), Pittsburgh: US('PA'), 'San Jose': US('CA'), Seattle: US('WA'), 'St. Louis': US('MO'),
   Tampa: US('FL'), Toronto: CA('ON'), 'Salt Lake City': US('UT'), Vancouver: CA('BC'), Paradise: US('NV'), Hershey: US('PA'),
-  Winnipeg: CA('MB'),
+  Winnipeg: CA('MB'), 'Los Angeles': US('CA'),
 }
 
 /** "City, ST", "City, PROV, Canada", "City, Country", or just "City"; '' when there is no city. */
