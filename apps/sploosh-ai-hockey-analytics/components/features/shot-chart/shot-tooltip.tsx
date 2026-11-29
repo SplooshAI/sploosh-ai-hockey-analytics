@@ -5,6 +5,7 @@
 'use client'
 
 import * as React from 'react'
+import Image from 'next/image'
 import { type ShotEvent } from '@/lib/utils/shot-chart-utils'
 import { formatPeriodLabel, formatGameTime, formatSituationCode } from '@/lib/utils/formatters'
 
@@ -190,9 +191,13 @@ export const ShotTooltip: React.FC<ShotTooltipProps> = ({
         <div className="flex items-center gap-3 mb-3">
           {playerHeadshot && (
             <div className="w-16 h-16 rounded-full overflow-hidden bg-muted flex-shrink-0 border-2 border-border">
-              <img
+              <Image
                 src={playerHeadshot}
                 alt={playerName}
+                width={64}
+                height={64}
+                // The NHL already sizes these, so the server is not asked to
+                unoptimized
                 className="w-full h-full object-cover"
                 onError={(e) => {
                   e.currentTarget.style.display = 'none'
@@ -203,10 +208,13 @@ export const ShotTooltip: React.FC<ShotTooltipProps> = ({
           <div className="flex-1 min-w-0">
             <div className="font-bold text-base truncate">{playerName}</div>
             {teamLogo && (
-              <img
+              <Image
                 src={teamLogo}
                 alt="Team"
-                className="h-6 mt-1"
+                width={24}
+                height={24}
+                unoptimized
+                className="h-6 w-auto mt-1"
                 onError={(e) => {
                   e.currentTarget.style.display = 'none'
                 }}
