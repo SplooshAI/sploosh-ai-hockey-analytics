@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function WhatsNewPage() {
   return (
-    <main className="h-[100dvh] overflow-y-auto bg-[#181A20] text-white">
+    <main className="h-dvh overflow-y-auto bg-[#181A20] text-white">
       <MarkNewsSeen />
       <div className="mx-auto flex max-w-2xl flex-col gap-6 p-5 sm:p-8">
         <Link href="/" className="inline-flex min-h-11 items-center self-start underline">

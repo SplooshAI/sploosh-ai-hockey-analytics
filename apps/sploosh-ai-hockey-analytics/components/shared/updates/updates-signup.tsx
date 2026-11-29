@@ -47,7 +47,7 @@ export function UpdatesSignup({ place, className = '' }: { place: SignupPlace; c
       </button>
       {open &&
         createPortal(
-          <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-3" onClick={() => setOpen(false)}>
+          <div className="fixed inset-0 z-70 flex items-center justify-center bg-black/60 p-3" onClick={() => setOpen(false)}>
             <div
               role="dialog"
               aria-modal="true"
@@ -66,7 +66,7 @@ export function UpdatesSignup({ place, className = '' }: { place: SignupPlace; c
                   <LoadingRink />
                 </div>
                 {/* Loading behind the rink: invisible, not removed, so Flodesk can draw into it */}
-                <div id={container} data-testid="updates-form" className={`relative min-h-52 ${crossed ? '[&:not(:empty)]:bg-white' : 'invisible'}`} />
+                <div id={container} data-testid="updates-form" className={`relative min-h-52 ${crossed ? 'not-empty:bg-white' : 'invisible'}`} />
               </div>
               <p className="px-2 text-center text-xs text-slate-600">
                 We send an email to confirm it is you. Your details go to Flodesk, our email service. Unsubscribe any time.{' '}

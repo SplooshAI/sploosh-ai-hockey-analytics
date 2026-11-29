@@ -867,7 +867,7 @@ export const AnimatedDataPoints: React.FC<AnimatedDataPointsProps> = ({
               Reset
             </button>
             {currentIndexDisplay || (
-              <div className="px-3 py-1 bg-background/80 backdrop-blur-sm text-foreground rounded-md text-sm font-medium shadow-lg">
+              <div className="px-3 py-1 bg-background/80 backdrop-blur-xs text-foreground rounded-md text-sm font-medium shadow-lg">
                 {currentIndex !== null ? `${currentIndex + 1} / ${dataPoints.length}` : `0 / ${dataPoints.length}`}
               </div>
             )}

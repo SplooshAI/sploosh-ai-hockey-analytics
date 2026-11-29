@@ -57,7 +57,7 @@ export const QrCard: React.FC<QrCardProps> = ({ url, variant, label, testId, hin
         rel="noopener noreferrer"
         aria-label={linkLabel}
         title={linkLabel}
-        className="rounded-md ring-offset-2 transition-shadow hover:ring-2 hover:ring-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+        className="rounded-md ring-offset-2 transition-shadow hover:ring-2 hover:ring-blue-600 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-600"
       >
         <div role="img" aria-label={label} data-testid={testId} data-url={url} className="rounded-md bg-white">
           <QRCodeSVG value={url} size={136} level="M" marginSize={4} bgColor="#ffffff" fgColor="#000000" aria-hidden="true" />

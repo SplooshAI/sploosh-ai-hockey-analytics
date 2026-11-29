@@ -90,7 +90,7 @@ export function LoadingRink() {
           .rink-bear { animation: rink-hop 0.45s ease-in-out infinite; }
         }
       `}</style>
-      <div aria-hidden="true" className="relative h-32 w-full max-w-xs overflow-hidden rounded-[2rem] border-2 border-slate-300 bg-gradient-to-b from-white to-sky-100">
+      <div aria-hidden="true" className="relative h-32 w-full max-w-xs overflow-hidden rounded-4xl border-2 border-slate-300 bg-linear-to-b from-white to-sky-100">
         <div className="absolute inset-y-0 left-1/2 w-1 -translate-x-1/2 bg-red-300" />
         <div className="rink-crew absolute bottom-1 flex items-end gap-2">
           <span className="rink-bear block h-28"><KrakenBear /></span>

@@ -16,7 +16,7 @@ export function AnalyticsCategories() {
   const allOff = useSyncExternalStore(subscribeToAnalyticsPreference, optedOut, () => false)
 
   return (
-    <ul className="!list-none space-y-1 !pl-0">
+    <ul className="list-none! space-y-1 pl-0!">
       {analyticsCategories.map(({ id, label, detail }) => (
         <li key={id}>
           <SwitchRow

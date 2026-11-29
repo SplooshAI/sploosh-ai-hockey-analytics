@@ -329,7 +329,7 @@ function HomeContent() {
           {isUsingCachedData && (
             <div className="bg-yellow-500/10 border border-yellow-500/20 rounded-lg p-4">
               <div className="flex items-start gap-3">
-                <svg className="h-5 w-5 flex-shrink-0 mt-0.5 text-yellow-600 dark:text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg className="h-5 w-5 shrink-0 mt-0.5 text-yellow-600 dark:text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 <div className="flex-1">
@@ -356,7 +356,7 @@ function HomeContent() {
           )}
 
           {/* Game Header */}
-          <div ref={headerRef} className="bg-card rounded-lg p-6 shadow-sm">
+          <div ref={headerRef} className="bg-card rounded-lg p-6 shadow-xs">
             { }
             <GameHeader
               gameData={{
@@ -377,7 +377,7 @@ function HomeContent() {
           {hasLocationData(playByPlayData) ? (
             <>
               {/* Shot Chart */}
-              <div className="bg-card rounded-lg p-6 shadow-sm">
+              <div className="bg-card rounded-lg p-6 shadow-xs">
                 <ShotChart
                   gameData={{...playByPlayData, ...gameCenterData}}
                   showCenterLogo={true}
@@ -391,12 +391,12 @@ function HomeContent() {
               </div>
 
               {/* Timeline */}
-              <div className="bg-card rounded-lg p-6 shadow-sm">
+              <div className="bg-card rounded-lg p-6 shadow-xs">
                 <GameTimeline gameData={playByPlayData} />
               </div>
             </>
           ) : (
-            <div className="bg-card rounded-lg p-6 shadow-sm">
+            <div className="bg-card rounded-lg p-6 shadow-xs">
               {/* Future/Scheduled Games - Show Placeholder */}
               {(playByPlayData.gameState === 'FUT' || playByPlayData.gameState === 'PRE') ? (
                 <div className="flex flex-col items-center justify-center py-16 space-y-6">
@@ -441,7 +441,7 @@ function HomeContent() {
           )}
 
           {/* Raw JSON Data (Collapsible) */}
-          <details className="bg-card rounded-lg p-6 shadow-sm">
+          <details className="bg-card rounded-lg p-6 shadow-xs">
             <summary className="cursor-pointer font-semibold text-lg mb-4">
               Raw Game Data (JSON)
             </summary>

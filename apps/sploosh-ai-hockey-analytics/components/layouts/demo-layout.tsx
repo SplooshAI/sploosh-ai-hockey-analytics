@@ -32,7 +32,7 @@ export function DemoLayout({ children, onGameSelect, title }: DemoLayoutProps) {
   }, [hasMounted])
 
   return (
-    <div className="flex h-[100dvh] relative">
+    <div className="flex h-dvh relative">
       {/* Mobile menu button - aligned with header height */}
       <button
         onClick={() => setIsSidebarOpen(!isSidebarOpen)}
@@ -65,7 +65,7 @@ export function DemoLayout({ children, onGameSelect, title }: DemoLayoutProps) {
       {/* Main content - full width with minimal padding */}
       <main className="flex-1 overflow-auto relative bg-background" id="demo-content">
         {title && (
-          <div className="py-4 px-6 pl-16 lg:pl-6 bg-background/80 backdrop-blur-sm border-b flex items-center">
+          <div className="py-4 px-6 pl-16 lg:pl-6 bg-background/80 backdrop-blur-xs border-b flex items-center">
             <h1 className="text-2xl font-semibold truncate">{title}</h1>
           </div>
         )}

@@ -52,7 +52,7 @@ export const RinkControlPanel: React.FC<RinkControlPanelProps> = ({
       <div className="flex flex-col mb-4 bg-card rounded-lg p-4 shadow-md">
         <div className="flex justify-between items-center mb-2">
           <h2 className="text-xl font-semibold">Animation Controls</h2>
-          <div className="px-3 py-1 bg-background/80 backdrop-blur-sm text-foreground rounded-md text-sm font-medium shadow-lg">
+          <div className="px-3 py-1 bg-background/80 backdrop-blur-xs text-foreground rounded-md text-sm font-medium shadow-lg">
             {currentIndex !== null ? `${currentIndex + 1} / ${plays.length}` : `0 / ${plays.length}`}
           </div>
         </div>

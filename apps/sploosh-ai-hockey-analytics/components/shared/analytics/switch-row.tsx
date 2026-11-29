@@ -27,7 +27,7 @@ export function SwitchRow({ name, label, detail, checked, disabled, onChange }: 
         {detail && <span className="block text-xs text-muted-foreground">{detail}</span>}
       </span>
       <span aria-hidden="true" className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${checked ? 'bg-blue-600' : 'bg-gray-400'}`}>
-        <span className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-5' : 'translate-x-0'}`} />
+        <span className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${checked ? 'translate-x-5' : 'translate-x-0'}`} />
       </span>
     </button>
   )

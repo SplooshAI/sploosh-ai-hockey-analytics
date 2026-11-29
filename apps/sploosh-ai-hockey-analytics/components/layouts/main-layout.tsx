@@ -37,7 +37,7 @@ export function MainLayout({ children, onGameSelect, onSidebarRefresh }: MainLay
     }, [hasMounted])
 
     return (
-        <div className="flex h-[100dvh] relative">
+        <div className="flex h-dvh relative">
             {/* Mobile menu button - aligned with header height */}
             <button
                 onClick={() => {

@@ -9,11 +9,13 @@ interface ShareViewButtonProps {
   game: Parameters<typeof captureViewShared>[0]
   surface: ViewSurface
   filters: () => ViewFilters
+  /** Visible text, for places where "Share view" is too long */
+  label?: string
   className?: string
 }
 
 /** Shares the section as filtered right now */
-export function ShareViewButton({ game, surface, filters, className = '' }: ShareViewButtonProps) {
+export function ShareViewButton({ game, surface, filters, label = 'Share view', className = '' }: ShareViewButtonProps) {
   const [status, setStatus] = useState<'copied' | 'failed' | null>(null)
 
   useEffect(() => {
@@ -43,10 +45,10 @@ export function ShareViewButton({ game, surface, filters, className = '' }: Shar
     <button
       type="button"
       onClick={share}
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-border px-4 text-sm font-medium hover:bg-muted ${className}`}
+      className={`inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-md border border-border px-4 text-sm font-medium hover:bg-muted ${className}`}
     >
       <Share2 className="h-4 w-4" aria-hidden="true" />
-      <span aria-live="polite">{status === 'copied' ? 'Link copied' : status === 'failed' ? 'Could not copy' : 'Share view'}</span>
+      <span aria-live="polite">{status === 'copied' ? 'Link copied' : status === 'failed' ? 'Could not copy' : label}</span>
     </button>
   )
 }

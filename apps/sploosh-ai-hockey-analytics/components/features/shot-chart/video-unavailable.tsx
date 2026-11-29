@@ -8,7 +8,7 @@ import * as React from 'react'
 
 export const VideoUnavailable: React.FC = () => {
   return (
-    <div className="flex flex-col items-center justify-center h-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white p-8">
+    <div className="flex flex-col items-center justify-center h-full bg-linear-to-br from-slate-900 via-slate-800 to-slate-900 text-white p-8">
       {/* Animated Popcorn and Soda */}
       <div className="flex items-end gap-8 mb-8">
         {/* Popcorn */}
