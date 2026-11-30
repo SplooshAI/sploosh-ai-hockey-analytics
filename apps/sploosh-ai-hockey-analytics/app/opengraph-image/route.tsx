@@ -18,18 +18,18 @@ export async function GET() {
           width: '100%',
           height: '100%',
           display: 'flex',
-          flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
+          gap: 40,
           background: 'linear-gradient(135deg, #0b1d33 0%, #123a5c 60%, #1d6f8f 100%)',
           color: 'white',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 28 }}>
-          <img src={logoSrc} width={140} height={140} alt="" />
-          <div style={{ fontSize: 64, fontWeight: 700, whiteSpace: 'nowrap' }}>{SITE.name}</div>
+        <img src={logoSrc} width={220} height={220} alt="" />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14, whiteSpace: 'nowrap' }}>
+          <div style={{ fontSize: 58, fontWeight: 700, lineHeight: 1.1 }}>{SITE.name}</div>
+          <div style={{ fontSize: 38, lineHeight: 1.2, color: '#99d9d9' }}>See every shot. Replay every goal.</div>
         </div>
-        <div style={{ fontSize: 44, marginTop: 44, color: '#99d9d9' }}>See every shot. Replay every goal.</div>
       </div>
     ),
     { ...size }

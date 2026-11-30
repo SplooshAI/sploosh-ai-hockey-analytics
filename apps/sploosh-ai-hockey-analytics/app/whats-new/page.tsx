@@ -40,7 +40,7 @@ export default function WhatsNewPage() {
 
         {/* An invitation, never a gate: everything above is there without signing up */}
         <section aria-label="Get updates" className="flex flex-col items-center gap-3 rounded-lg border border-border/50 bg-secondary/30 p-5 text-center">
-          <p className="font-semibold">Want the next batch in your inbox, with a few surprises?</p>
+          <p className="font-semibold">Hear about new features by email, plus a few surprises.</p>
           <UpdatesSignup place="whats_new" />
         </section>
         <p className="text-center text-sm text-muted-foreground">
