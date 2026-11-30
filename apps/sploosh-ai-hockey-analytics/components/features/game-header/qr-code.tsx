@@ -16,9 +16,10 @@ interface QrCardProps {
   linkLabel?: string
 }
 
-const VARIANTS: Record<QrVariant, { title: string; hint: string; linkLabel: string }> = {
+const VARIANTS: Record<QrVariant, { title: string; tag?: string; hint: string; linkLabel: string }> = {
   sploosh: {
-    title: SITE.brand,
+    title: SITE.title,
+    tag: SITE.tag,
     hint: 'Scan or tap to open this game',
     linkLabel: 'Open this game on Sploosh.AI Hockey Analytics',
   },
@@ -38,17 +39,18 @@ const VARIANTS: Record<QrVariant, { title: string; hint: string; linkLabel: stri
  * the same in light and dark themes. Only the label tells them apart.
  */
 export const QrCard: React.FC<QrCardProps> = ({ url, variant, label, testId, hint: hintOverride, linkLabel: linkLabelOverride }) => {
-  const { title, hint: defaultHint, linkLabel: defaultLinkLabel } = VARIANTS[variant]
+  const { title, tag, hint: defaultHint, linkLabel: defaultLinkLabel } = VARIANTS[variant]
   const hint = hintOverride ?? defaultHint
   const linkLabel = linkLabelOverride ?? defaultLinkLabel
   return (
     <figure data-variant={variant} className="flex w-56 max-w-full flex-col items-center gap-2 rounded-xl border border-border bg-card p-3">
       <figcaption className="flex flex-col items-center gap-0.5 text-center">
-        <span className="inline-flex h-5 items-center justify-center gap-1.5 text-xs font-semibold text-foreground">
-          {variant === 'sploosh' && (
-            <Image src="/sploosh.ai/sploosh-ai-character-transparent.png" alt="" width={18} height={16} />
-          )}
-          {title}
+        {variant === 'sploosh' && (
+          <Image src="/sploosh.ai/sploosh-ai-character-transparent.png" alt="" width={32} height={29} />
+        )}
+        <span className="text-xs font-semibold leading-tight text-foreground">
+          <span className="block">{title}</span>
+          {tag && <span className="block">{tag}</span>}
         </span>
         <span className="text-[11px] text-muted-foreground">{hint}</span>
       </figcaption>

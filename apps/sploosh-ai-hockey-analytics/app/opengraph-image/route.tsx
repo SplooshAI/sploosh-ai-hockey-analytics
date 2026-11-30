@@ -1,6 +1,7 @@
 import { ImageResponse } from 'next/og'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
+import { SITE } from '@/lib/constants'
 
 const size = { width: 1200, height: 630 }
 
@@ -24,14 +25,11 @@ export async function GET() {
         }}
       >
         <img src={logoSrc} width={300} height={300} alt="" />
-        <div style={{ display: 'flex', flexDirection: 'column', marginLeft: 64, width: 700 }}>
-          <div style={{ fontSize: 40, color: '#99d9d9', letterSpacing: 2 }}>Sploosh.AI</div>
-          <div style={{ fontSize: 100, fontWeight: 700, lineHeight: 1.05, marginTop: 8 }}>Hockey</div>
-          <div style={{ fontSize: 100, fontWeight: 700, lineHeight: 1.05 }}>Analytics</div>
-          <div style={{ display: 'flex', alignSelf: 'flex-start', fontSize: 34, fontWeight: 700, letterSpacing: 4, marginTop: 20, padding: '4px 18px', border: '3px solid #99d9d9', borderRadius: 10, color: '#99d9d9' }}>
-            [PREVIEW]
-          </div>
-          <div style={{ fontSize: 34, marginTop: 28, color: '#cfe8f3' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', marginLeft: 56, width: 700, fontSize: 76, fontWeight: 700, lineHeight: 1.15 }}>
+          <div style={{ color: '#99d9d9' }}>Sploosh.AI:</div>
+          <div>Hockey Analytics</div>
+          <div style={{ fontSize: 40, letterSpacing: 4, color: '#99d9d9', marginTop: 12 }}>{SITE.tag}</div>
+          <div style={{ fontSize: 34, fontWeight: 400, marginTop: 28, color: '#cfe8f3' }}>
             Shot charts and game timelines
           </div>
         </div>

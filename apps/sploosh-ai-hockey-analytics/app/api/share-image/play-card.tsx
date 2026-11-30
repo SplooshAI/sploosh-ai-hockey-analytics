@@ -13,7 +13,7 @@ interface PlayCardProps {
   venue?: string
   /** The long date and the NHL game ID */
   details: string
-  wordmark: string | null
+  mascot: string | null
 }
 
 /** The largest drawing of a view that fits beside the play details */
@@ -27,7 +27,7 @@ const RINK_MAX_WIDTH = 440
 const RINK_MAX_HEIGHT = 330
 
 /** The 1200x630 social card for one play */
-export function PlayCard({ play, away, home, matchup, venue, details, wordmark }: PlayCardProps) {
+export function PlayCard({ play, away, home, matchup, venue, details, mascot }: PlayCardProps) {
   const color = play.side === 'home' ? home.color : play.side === 'away' ? away.color : '#334155'
   const spot = play.spot
   const rink = spot ? rinkSize(spot.zoom) : null
@@ -87,9 +87,9 @@ export function PlayCard({ play, away, home, matchup, venue, details, wordmark }
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 118, padding: '0 40px', backgroundColor: '#f8fafc', color: '#0f172a' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          {wordmark ? <img src={wordmark} width={150} height={42} alt="Sploosh.AI" /> : <span style={{ fontSize: 28, fontWeight: 800 }}>Sploosh.AI</span>}
-          <span style={{ fontSize: 24, fontWeight: 800 }}>{SITE.product}</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          {mascot && <img src={mascot} width={46} height={41} alt="" />}
+          <span style={{ fontSize: 23, fontWeight: 800 }}>{SITE.brand}</span>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
           <span style={{ fontSize: 26, fontWeight: 800 }}>{matchup}</span>

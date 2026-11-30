@@ -11,7 +11,7 @@ const play = (spot: PlaySummary['spot'], type = 'goal'): PlaySummary => ({
   score: { away: 1, home: 0 }, period: '1st', clock: '11:00', spot, replay: false, headline: 'SEA goal by Test Scorer',
 })
 const render = (spot: PlaySummary['spot'], type?: string) =>
-  renderToStaticMarkup(<PlayCard play={play(spot, type)} away={team} home={team} matchup="A vs B" details="Today" wordmark={null} />)
+  renderToStaticMarkup(<PlayCard play={play(spot, type)} away={team} home={team} matchup="A vs B" details="Today" mascot={null} />)
 const shotFrom = (feet: number) => ({ x: feet - NET_X, y: 0, distance: feet, zoom: zoomForDistance(feet) })
 
 describe('play card rink', () => {

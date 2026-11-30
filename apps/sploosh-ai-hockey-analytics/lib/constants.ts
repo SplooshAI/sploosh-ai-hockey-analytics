@@ -1,10 +1,10 @@
 export const SITE = {
-    // The name on tabs and link previews. Drop [PREVIEW] from all three when there is a production site
+    // One wording everywhere. Drop [PREVIEW] from all of these when there is a production site
     name: "🏒 Sploosh.AI: Hockey Analytics [PREVIEW]",
-    // Beside the Sploosh.AI wordmark on share images
-    product: "Hockey Analytics [PREVIEW]",
-    // Where the whole name sits on one line inside the app and in image descriptions
-    brand: "Sploosh.AI Hockey Analytics [PREVIEW]",
+    // Beside the Sploosh.AI robot on images and in the app
+    brand: "Sploosh.AI: Hockey Analytics [PREVIEW]",
+    title: "Sploosh.AI: Hockey Analytics",
+    tag: "[PREVIEW]",
     description: "Follow NHL games with live scores, interactive shot charts, and play-by-play.",
     url: "https://hockey-preview.sploosh.ai",
 } as const 

@@ -69,10 +69,10 @@ async function render(request: Request) {
   const eventId = getSharePlayId(url.searchParams.get('event'))
   const play = eventId ? playSummary(game as unknown as ShareFeed, eventId) : null
   if (play) {
-    const [away, home, wordmarkFile] = await Promise.all([
+    const [away, home, mascotFile] = await Promise.all([
       loadNhlArtwork(game.awayTeam.logo, 'team'),
       loadNhlArtwork(game.homeTeam.logo, 'team'),
-      readFile(path.join(process.cwd(), 'public/sploosh.ai/sploosh-ai-wordmark.png')).catch(() => null),
+      readFile(path.join(process.cwd(), 'public/sploosh.ai/sploosh-ai-character-transparent.png')).catch(() => null),
     ])
     const colors = scorebugColors(game.awayTeam.abbrev, game.homeTeam.abbrev)
     return new ImageResponse(
@@ -83,7 +83,7 @@ async function render(request: Request) {
         matchup={`${teamFullName((game as unknown as ShareFeed).awayTeam)} vs ${teamFullName((game as unknown as ShareFeed).homeTeam)}`}
         venue={[game.venue?.default, formatVenueLocation(game.venue?.default, game.venueLocation?.default)].filter(Boolean).join(', ') || undefined}
         details={[longDate(game.gameDate), `NHL Game ID ${gameId}`].filter(Boolean).join(' · ')}
-        wordmark={wordmarkFile ? `data:image/png;base64,${wordmarkFile.toString('base64')}` : null}
+        mascot={mascotFile ? `data:image/png;base64,${mascotFile.toString('base64')}` : null}
       />,
       { width: 1200, height: 630, headers: { 'Cache-Control': 'public, max-age=60, s-maxage=60', [TTL_HEADER]: lifetime(game.gameState) } },
     )
@@ -125,11 +125,10 @@ async function render(request: Request) {
       signal: AbortSignal.timeout(2500),
     }).then(({ games }) => games.find((entry) => String(entry.id) === gameId)).catch(() => undefined)
     : undefined
-  const [awayLogo, homeLogo, mascot, wordmark, scheduleGame] = await Promise.all([
+  const [awayLogo, homeLogo, mascot, scheduleGame] = await Promise.all([
     loadNhlArtwork(game.awayTeam.logo, 'team'),
     loadNhlArtwork(game.homeTeam.logo, 'team'),
     readFile(path.join(process.cwd(), 'public/sploosh.ai/sploosh-ai-character-transparent.png')).catch(() => null),
-    readFile(path.join(process.cwd(), 'public/sploosh.ai/sploosh-ai-wordmark.png')).catch(() => null),
     schedule,
   ])
   const mascotSrc = mascot ? `data:image/png;base64,${mascot.toString('base64')}` : null
@@ -187,18 +186,9 @@ async function render(request: Request) {
                 )}
               </div>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, backgroundColor: '#f8fafc', color: '#15191f', padding: '8px 12px' }}>
-              {wordmark ? (
-                <img src={`data:image/png;base64,${wordmark.toString('base64')}`} width={126} height={35} alt="Sploosh.AI" style={{ position: 'relative', top: -4 }} />
-              ) : <span style={{ fontSize: 24, fontWeight: 800 }}>Sploosh.AI</span>}
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 17, fontWeight: 800, color: '#0f172a', lineHeight: 1 }}>
-                <svg width="18" height="18" viewBox="0 0 24 24">
-                  <path d="M20 2 11 17c-1.5 2.6-2.6 3.4-5.3 3.4H2.5" fill="none" stroke="#985a2c" strokeWidth="3" strokeLinecap="round" />
-                  <path d="M20 2 16.5 8" fill="none" stroke="#c83b39" strokeWidth="3" strokeLinecap="round" />
-                  <ellipse cx="16.5" cy="21" rx="3.2" ry="1.8" fill="#0f172a" />
-                </svg>
-                {SITE.product}
-              </div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, backgroundColor: '#f8fafc', color: '#0f172a', height: 54, padding: '0 12px' }}>
+              {mascotSrc && <img src={mascotSrc} width={34} height={30} alt="" />}
+              <span style={{ fontSize: 18, fontWeight: 800 }}>{SITE.brand}</span>
             </div>
           </div>
           {zamboni && (
