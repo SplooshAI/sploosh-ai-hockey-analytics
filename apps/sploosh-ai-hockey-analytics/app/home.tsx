@@ -1,4 +1,6 @@
 'use client'
+import { UpdatesSignup } from '@/components/shared/updates/updates-signup'
+import { PuckDrop } from '@/components/features/game-header/puck-drop'
 import { useState, useEffect, useRef, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { MainLayout } from '@/components/layouts/main-layout'
@@ -329,10 +331,13 @@ function HomeContent() {
   }
 
   return (
-    <MainLayout onGameSelect={handleGameSelect} onSidebarRefresh={handleSidebarRefresh}>
+    <MainLayout onGameSelect={handleGameSelect} onSidebarRefresh={handleSidebarRefresh} footerSignup={false}>
       {/* Show playful rink only when no game is selected */}
       {!playByPlayData && !loading && !error && !isRateLimited && (
         <div className="text-center text-muted-foreground pt-16">
+          <div className="flex justify-center pb-6">
+            <UpdatesSignup place="header" />
+          </div>
           <div className="flex justify-center items-center w-full h-full">
             <NHLEdgeHockeyRink
               className="w-full h-auto"
@@ -450,6 +455,10 @@ function HomeContent() {
             />
           </div>
 
+          <div className="flex justify-center">
+            <UpdatesSignup place="header" />
+          </div>
+
           {/* Visualization - Shot Chart or Timeline based on data availability */}
           {hasLocationData(playByPlayData) ? (
             <>
@@ -476,22 +485,7 @@ function HomeContent() {
             <div className="bg-card rounded-lg p-6 shadow-xs">
               {/* Future/Scheduled Games - Show Placeholder */}
               {(playByPlayData.gameState === 'FUT' || playByPlayData.gameState === 'PRE') ? (
-                <div className="flex flex-col items-center justify-center py-16 space-y-6">
-                  <div className="flex justify-center items-center w-full">
-                    <NHLEdgeHockeyRink
-                      className="w-full max-w-2xl h-auto opacity-20"
-                      centerIceLogo='/sploosh.ai/sploosh-ai-character-transparent.png'
-                      centerIceLogoHeight={358}
-                      centerIceLogoWidth={400}
-                    />
-                  </div>
-                  <div className="text-center space-y-2">
-                    <h3 className="text-xl font-semibold text-muted-foreground">Upcoming Game</h3>
-                    <p className="text-sm text-muted-foreground">
-                      Check back after the game starts to see live stats and visualizations
-                    </p>
-                  </div>
-                </div>
+                <PuckDrop startTimeUTC={(playByPlayData as { startTimeUTC?: string }).startTimeUTC} />
               ) : (playByPlayData.gameState === 'LIVE' || playByPlayData.gameState === 'CRIT') ? (
                 /* Live Games with no shots yet - Show Timeline */
                 <div className="space-y-4">
