@@ -20,6 +20,24 @@
       "waitFor": "text=Game Timeline"
     },
     {
+      "name": "game-phone-320",
+      "path": "/?gameId=2026020414",
+      "viewport": {
+        "width": 320,
+        "height": 1400
+      },
+      "waitFor": "text=Game Timeline"
+    },
+    {
+      "name": "share-home",
+      "path": "/opengraph-image",
+      "viewport": {
+        "width": 1200,
+        "height": 630
+      },
+      "waitFor": "img"
+    },
+    {
       "name": "privacy-mobile",
       "path": "/privacy",
       "viewport": {

@@ -1,3 +1,4 @@
+import { SITE } from '@/lib/constants'
 import { RINK_VIEWS, rinkShapes } from '@/components/features/game-timeline/mini-rink'
 import type { PlaySummary } from '@/lib/play-share'
 import type { ZoomLevel } from '@/lib/utils/event-view'
@@ -88,7 +89,7 @@ export function PlayCard({ play, away, home, matchup, venue, details, wordmark }
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 118, padding: '0 40px', backgroundColor: '#f8fafc', color: '#0f172a' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
           {wordmark ? <img src={wordmark} width={150} height={42} alt="Sploosh.AI" /> : <span style={{ fontSize: 28, fontWeight: 800 }}>Sploosh.AI</span>}
-          <span style={{ fontSize: 24, fontWeight: 800 }}>Hockey Analytics</span>
+          <span style={{ fontSize: 24, fontWeight: 800 }}>{SITE.product}</span>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
           <span style={{ fontSize: 26, fontWeight: 800 }}>{matchup}</span>

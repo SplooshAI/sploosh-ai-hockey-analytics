@@ -1,4 +1,5 @@
 'use client'
+import { SITE } from '@/lib/constants'
 import Image from 'next/image'
 import { QRCodeSVG } from 'qrcode.react'
 
@@ -17,7 +18,7 @@ interface QrCardProps {
 
 const VARIANTS: Record<QrVariant, { title: string; hint: string; linkLabel: string }> = {
   sploosh: {
-    title: 'Sploosh.AI Hockey Analytics',
+    title: SITE.brand,
     hint: 'Scan or tap to open this game',
     linkLabel: 'Open this game on Sploosh.AI Hockey Analytics',
   },

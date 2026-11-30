@@ -28,6 +28,9 @@ export async function GET() {
           <div style={{ fontSize: 40, color: '#99d9d9', letterSpacing: 2 }}>Sploosh.AI</div>
           <div style={{ fontSize: 100, fontWeight: 700, lineHeight: 1.05, marginTop: 8 }}>Hockey</div>
           <div style={{ fontSize: 100, fontWeight: 700, lineHeight: 1.05 }}>Analytics</div>
+          <div style={{ display: 'flex', alignSelf: 'flex-start', fontSize: 34, fontWeight: 700, letterSpacing: 4, marginTop: 20, padding: '4px 18px', border: '3px solid #99d9d9', borderRadius: 10, color: '#99d9d9' }}>
+            [PREVIEW]
+          </div>
           <div style={{ fontSize: 34, marginTop: 28, color: '#cfe8f3' }}>
             Shot charts and game timelines
           </div>

@@ -1,4 +1,5 @@
 'use client'
+import { SITE } from '@/lib/constants'
 import Image from 'next/image'
 import { useState } from 'react'
 import { rankExplanation } from '@/lib/utils/standings'
@@ -216,7 +217,7 @@ export const Scorebug: React.FC<ScorebugProps> = ({ variant = 'keeper', awayTeam
           className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-2 rounded-b-2xl bg-black/75 py-2"
         >
           <Image src="/sploosh.ai/sploosh-ai-character-transparent.png" alt="" width={24} height={22} />
-          <span className="whitespace-nowrap text-center text-[clamp(7px,2.8vw,11px)] font-extrabold uppercase leading-tight tracking-widest text-white sm:text-xs sm:tracking-[0.2em]">Sploosh.AI Hockey Analytics</span>
+          <span className="whitespace-nowrap text-center text-[clamp(7px,2.8vw,11px)] font-extrabold uppercase leading-tight tracking-widest text-white sm:text-xs sm:tracking-[0.2em]">{SITE.brand}</span>
         </div>
       )}
       {look.badge === true && (

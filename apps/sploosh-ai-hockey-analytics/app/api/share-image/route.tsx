@@ -13,6 +13,7 @@ import { getShareGameId, getShareGameStatus, getShareShots, type ShareGame } fro
 import { getSharePlayId, longDate, playSummary, teamFullName, type ShareFeed } from '@/lib/play-share'
 import { cachedShareImage, FINAL_TTL_MS, LIVE_TTL_MS, TTL_HEADER } from '@/lib/share-image-cache'
 import { PlayCard } from './play-card'
+import { SITE } from '@/lib/constants'
 
 async function loadNhlArtwork(logo: string | undefined, kind: 'team' | 'event') {
   if (!logo) return null
@@ -186,17 +187,17 @@ async function render(request: Request) {
                 )}
               </div>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 14, backgroundColor: '#f8fafc', color: '#15191f', padding: '8px 24px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, backgroundColor: '#f8fafc', color: '#15191f', padding: '8px 12px' }}>
               {wordmark ? (
-                <img src={`data:image/png;base64,${wordmark.toString('base64')}`} width={140} height={39} alt="Sploosh.AI" style={{ position: 'relative', top: -4 }} />
+                <img src={`data:image/png;base64,${wordmark.toString('base64')}`} width={126} height={35} alt="Sploosh.AI" style={{ position: 'relative', top: -4 }} />
               ) : <span style={{ fontSize: 24, fontWeight: 800 }}>Sploosh.AI</span>}
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 18, fontWeight: 800, color: '#0f172a', lineHeight: 1 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 17, fontWeight: 800, color: '#0f172a', lineHeight: 1 }}>
                 <svg width="18" height="18" viewBox="0 0 24 24">
                   <path d="M20 2 11 17c-1.5 2.6-2.6 3.4-5.3 3.4H2.5" fill="none" stroke="#985a2c" strokeWidth="3" strokeLinecap="round" />
                   <path d="M20 2 16.5 8" fill="none" stroke="#c83b39" strokeWidth="3" strokeLinecap="round" />
                   <ellipse cx="16.5" cy="21" rx="3.2" ry="1.8" fill="#0f172a" />
                 </svg>
-                Hockey Analytics
+                {SITE.product}
               </div>
             </div>
           </div>

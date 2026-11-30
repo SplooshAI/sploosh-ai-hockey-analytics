@@ -25,8 +25,8 @@ export function syncPagePreview(search: string = window.location.search) {
     'twitter:description': SITE.description,
     'og:image': image,
     'twitter:image': image,
-    'og:image:alt': gameId ? 'NHL game card from Sploosh.AI Hockey Analytics' : SITE.name,
-    'twitter:image:alt': gameId ? 'NHL game card from Sploosh.AI Hockey Analytics' : SITE.name,
+    'og:image:alt': gameId ? `NHL game card from ${SITE.brand}` : SITE.name,
+    'twitter:image:alt': gameId ? `NHL game card from ${SITE.brand}` : SITE.name,
   }
   for (const [key, value] of Object.entries(values)) meta(key)?.setAttribute('content', value)
 }
