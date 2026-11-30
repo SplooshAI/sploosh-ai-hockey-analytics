@@ -88,3 +88,15 @@ Decided 2026-11-28: all of these land first, in this order.
 11. ~~Sample more games for penalty or incident video clips~~ (done 2026-11-28: 60 games, 1,077 videos, none)
 
 Then the promo video, MP4, and animated GIF, maybe with the Kraken Bear.
+
+## 12. Smoke test and share cards ✅
+
+Done 2026-11-30:
+
+- `ALLOWED_DEV_ORIGINS` for testing from other devices
+- One-line branding on share cards, a rink-first game card, and a matching play card with shots on goal
+- Centered scores and zoomed rinks on phones, wrapped standings on tablets
+- A Playwright [smoke test](../../e2e/README.md) with a watch mode
+
+Next: run the smoke test against the live site on a nightly schedule.
+
