@@ -8,10 +8,10 @@ import { PlayCard, rinkSize } from './play-card'
 const team = { abbrev: 'SEA', logo: null, color: '#001628' }
 const play = (spot: PlaySummary['spot'], type = 'goal'): PlaySummary => ({
   type, kind: 'Goal', side: 'away', team: 'SEA', title: 'Test Scorer', lines: [], tags: [],
-  score: { away: 1, home: 0 }, period: '1st', clock: '11:00', spot, replay: false, headline: 'SEA goal by Test Scorer',
+  score: { away: 1, home: 0 }, sog: { away: 4, home: 2 }, period: '1st', clock: '11:00', spot, replay: false, headline: 'SEA goal by Test Scorer',
 })
 const render = (spot: PlaySummary['spot'], type?: string) =>
-  renderToStaticMarkup(<PlayCard play={play(spot, type)} away={team} home={team} matchup="A vs B" details="Today" wordmark={null} />)
+  renderToStaticMarkup(<PlayCard play={play(spot, type)} away={team} home={team} matchup="A vs B" details="Today" mascot={null} />)
 const shotFrom = (feet: number) => ({ x: feet - NET_X, y: 0, distance: feet, zoom: zoomForDistance(feet) })
 
 describe('play card rink', () => {
@@ -49,5 +49,12 @@ describe('play card rink', () => {
       expect(rinkSize(zoom).width).toBeLessThanOrEqual(440)
       expect(rinkSize(zoom).height).toBeLessThanOrEqual(330)
     }
+  })
+
+  it('words the period like the game card and shows shots on goal', () => {
+    const html = render(undefined, 'goal')
+    expect(html).toContain('1st Period - 11:00')
+    expect(html).toContain('4 SOG')
+    expect(html).toContain('2 SOG')
   })
 })

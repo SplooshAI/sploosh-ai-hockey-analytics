@@ -45,7 +45,7 @@ describe('GameTimeline event cards', () => {
     expect(goal.getByText('Test Scorer')).toBeInTheDocument()
     expect(goal.getByText('Assists: Test Helper')).toBeInTheDocument()
     expect(goal.getByText('Slap shot')).toBeInTheDocument()
-    expect(goal.getByRole('group').getAttribute('aria-label')).toMatch(/^SEA 1, EDM 0, .+, 11:00 remaining$/)
+    expect(goal.getByRole('group').getAttribute('aria-label')).toMatch(/^SEA 1 \(1 SOG\), EDM 0 \(0 SOG\), .+, 11:00 remaining$/)
     expect(goal.getByRole('img', { name: 'Crease view, 7 feet from the net' })).toHaveAttribute('data-zoom', 'crease')
     fireEvent.click(goal.getByRole('button', { name: 'Watch the replay' }))
     expect(screen.getByTitle('Test Scorer Goal Highlight')).toBeInTheDocument()
@@ -58,8 +58,24 @@ describe('GameTimeline event cards', () => {
     expect(penalty.getByText('Cross checking')).toBeInTheDocument()
     expect(penalty.getByText('Drawn by Test Victim')).toBeInTheDocument()
     expect(penalty.getByText('2 min')).toBeInTheDocument()
-    expect(penalty.getByRole('group').getAttribute('aria-label')).toMatch(/^SEA 1, EDM 0, /)
+    expect(penalty.getByRole('group').getAttribute('aria-label')).toMatch(/^SEA 1 \(1 SOG\), EDM 0 \(0 SOG\), /)
     expect(penalty.getByRole('img')).toHaveAttribute('data-zoom', 'neutral')
     expect(penalty.queryByRole('button', { name: 'Watch the replay' })).toBeNull()
+  })
+
+  it('centers the score on a narrow card and keeps it far right on a wide one', () => {
+    render(<GameTimeline gameData={game as never} />)
+
+    for (const type of ['goal', 'penalty']) {
+      const score = card(type).getByTestId('event-score')
+      expect(score).toHaveClass('justify-center', '@lg:ml-auto')
+      expect(score.closest('article')).toHaveClass('@container')
+    }
+  })
+
+  it('sizes a zoomed rink to its own shape so it sits centered', () => {
+    render(<GameTimeline gameData={game as never} />)
+
+    expect(card('goal').getByRole('img', { name: /Crease view/ }).style.width).toBe('min(100%, 10rem)')
   })
 })

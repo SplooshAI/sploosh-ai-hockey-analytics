@@ -46,14 +46,17 @@ export function MiniRink({ spot, isGoal }: { spot: RinkSpot; isGoal: boolean }) 
   const description = spot.distance !== undefined ? `${label} view, ${spot.distance} feet from the net`
     : spot.zoom !== 'full' ? `${spot.area ?? label} view, where it happened` : 'Where it happened on the rink'
 
+  const [, , w, h] = box.split(' ').map(Number)
+
   return (
     <svg
       viewBox={box}
-      style={{ aspectRatio: ratio }}
+      // The box keeps the view's own shape, at most 10rem tall: a wider box shows extra ice on one side
+      style={{ aspectRatio: ratio, width: `min(100%, ${((10 * w) / h).toFixed(2)}rem)` }}
       role="img"
       aria-label={description}
       data-zoom={spot.zoom}
-      className="h-auto max-h-40 w-full max-w-full rounded-lg"
+      className="h-auto rounded-lg"
     >
       {rinkShapes(spot, isGoal)}
     </svg>

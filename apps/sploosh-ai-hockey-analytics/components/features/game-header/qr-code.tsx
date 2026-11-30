@@ -1,4 +1,5 @@
 'use client'
+import { SITE } from '@/lib/constants'
 import Image from 'next/image'
 import { QRCodeSVG } from 'qrcode.react'
 
@@ -17,7 +18,7 @@ interface QrCardProps {
 
 const VARIANTS: Record<QrVariant, { title: string; hint: string; linkLabel: string }> = {
   sploosh: {
-    title: 'Sploosh.AI Hockey Analytics',
+    title: SITE.name,
     hint: 'Scan or tap to open this game',
     linkLabel: 'Open this game on Sploosh.AI Hockey Analytics',
   },
@@ -41,9 +42,9 @@ export const QrCard: React.FC<QrCardProps> = ({ url, variant, label, testId, hin
   const hint = hintOverride ?? defaultHint
   const linkLabel = linkLabelOverride ?? defaultLinkLabel
   return (
-    <figure data-variant={variant} className="flex w-56 max-w-full flex-col items-center gap-2 rounded-xl border border-border bg-card p-3">
+    <figure data-variant={variant} className="flex w-64 max-w-full flex-col items-center gap-2 rounded-xl border border-border bg-card px-1.5 py-3">
       <figcaption className="flex flex-col items-center gap-0.5 text-center">
-        <span className="inline-flex h-5 items-center justify-center gap-1.5 text-xs font-semibold text-foreground">
+        <span className="inline-flex h-5 items-center justify-center gap-1.5 whitespace-nowrap text-[clamp(11px,3.2vw,12px)] font-semibold tracking-tight text-foreground">
           {variant === 'sploosh' && (
             <Image src="/sploosh.ai/sploosh-ai-character-transparent.png" alt="" width={18} height={16} />
           )}
