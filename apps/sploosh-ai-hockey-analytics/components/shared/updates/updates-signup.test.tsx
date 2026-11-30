@@ -46,7 +46,7 @@ describe('updates signup', () => {
   it('has a short wording for narrow spaces and keeps the full name for screen readers', () => {
     render(<UpdatesSignup place="header" />)
     const button = screen.getByRole('button', { name: 'Subscribe to Sploosh.AI: Hockey Analytics updates and surprises' })
-    expect(screen.getByText('Subscribe to updates and surprises')).toHaveClass('@md:hidden')
+    expect(screen.getByText('Subscribe for updates and surprises!')).toHaveClass('@md:hidden')
     expect(button).toHaveClass('whitespace-nowrap')
   })
 })
