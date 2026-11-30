@@ -15,6 +15,8 @@ Work is not done, and a pull request is not ready, until all three are true. Non
 
 Say plainly in the PR anything that was not checked, such as Safari or a real phone.
 
+After a change to how games, filters, export, or sharing work, run the smoke test (`e2e/README.md`).
+
 ## Install and run in Docker, always
 
 Use **this project's own Docker Compose setup** for every dependency install, test run, build, upgrade, and local run.
