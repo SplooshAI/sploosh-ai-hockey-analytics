@@ -40,7 +40,7 @@ export async function generateMetadata({
   const pageUrl = !gameId ? SITE.url
     : play && eventId ? getPlayShareUrl(gameId, eventId, play.replay && params.replay === '1') : getGameShareUrl(gameId)
   const image = gameId
-    ? { url: `/api/share-image?gameId=${gameId}${play ? `&event=${eventId}` : ''}`, width: 1200, height: 630, alt: play?.title ?? `NHL game card from ${SITE.brand}` }
+    ? { url: `/api/share-image?gameId=${gameId}${play ? `&event=${eventId}` : ''}`, width: 1200, height: 630, alt: play?.title ?? `NHL game card from ${SITE.name}` }
     : { url: '/opengraph-image', width: 1200, height: 630, alt: SITE.name }
 
   return {

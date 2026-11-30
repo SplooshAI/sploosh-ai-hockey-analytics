@@ -217,7 +217,7 @@ export const Scorebug: React.FC<ScorebugProps> = ({ variant = 'keeper', awayTeam
           className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 rounded-b-2xl bg-black/75 px-1 py-2 sm:gap-2"
         >
           <Image src="/sploosh.ai/sploosh-ai-character-transparent.png" alt="" width={24} height={22} className="h-auto w-[18px] sm:w-6" />
-          <span className="whitespace-nowrap text-center text-[clamp(9px,2.6vw,13px)] font-extrabold leading-tight tracking-tight text-white sm:text-sm sm:tracking-normal">{SITE.brand}</span>
+          <span className="whitespace-nowrap text-center text-[clamp(10px,3vw,13px)] font-extrabold leading-tight tracking-tight text-white sm:text-sm sm:tracking-normal">{SITE.name}</span>
         </div>
       )}
       {look.badge === true && (

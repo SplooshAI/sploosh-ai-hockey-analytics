@@ -188,7 +188,7 @@ async function render(request: Request) {
             </div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, backgroundColor: '#f8fafc', color: '#0f172a', height: 54, padding: '0 12px' }}>
               {mascotSrc && <img src={mascotSrc} width={34} height={30} alt="" />}
-              <span style={{ fontSize: 18, fontWeight: 800 }}>{SITE.brand}</span>
+              <span style={{ fontSize: 21, fontWeight: 800, whiteSpace: 'nowrap' }}>{SITE.name}</span>
             </div>
           </div>
           {zamboni && (

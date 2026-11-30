@@ -18,21 +18,18 @@ export async function GET() {
           width: '100%',
           height: '100%',
           display: 'flex',
+          flexDirection: 'column',
           alignItems: 'center',
-          padding: '0 80px',
+          justifyContent: 'center',
           background: 'linear-gradient(135deg, #0b1d33 0%, #123a5c 60%, #1d6f8f 100%)',
           color: 'white',
         }}
       >
-        <img src={logoSrc} width={300} height={300} alt="" />
-        <div style={{ display: 'flex', flexDirection: 'column', marginLeft: 56, width: 700, fontSize: 76, fontWeight: 700, lineHeight: 1.15 }}>
-          <div style={{ color: '#99d9d9' }}>Sploosh.AI:</div>
-          <div>Hockey Analytics</div>
-          <div style={{ fontSize: 40, letterSpacing: 4, color: '#99d9d9', marginTop: 12 }}>{SITE.tag}</div>
-          <div style={{ fontSize: 34, fontWeight: 400, marginTop: 28, color: '#cfe8f3' }}>
-            See every shot. Replay every goal.
-          </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 28 }}>
+          <img src={logoSrc} width={140} height={140} alt="" />
+          <div style={{ fontSize: 64, fontWeight: 700, whiteSpace: 'nowrap' }}>{SITE.name}</div>
         </div>
+        <div style={{ fontSize: 44, marginTop: 44, color: '#99d9d9' }}>See every shot. Replay every goal.</div>
       </div>
     ),
     { ...size }

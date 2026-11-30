@@ -18,7 +18,7 @@ interface QrCardProps {
 
 const VARIANTS: Record<QrVariant, { title: string; hint: string; linkLabel: string }> = {
   sploosh: {
-    title: SITE.brand,
+    title: SITE.name,
     hint: 'Scan or tap to open this game',
     linkLabel: 'Open this game on Sploosh.AI Hockey Analytics',
   },
@@ -44,10 +44,12 @@ export const QrCard: React.FC<QrCardProps> = ({ url, variant, label, testId, hin
   return (
     <figure data-variant={variant} className="flex w-64 max-w-full flex-col items-center gap-2 rounded-xl border border-border bg-card px-1.5 py-3">
       <figcaption className="flex flex-col items-center gap-0.5 text-center">
-        {variant === 'sploosh' && (
-          <Image src="/sploosh.ai/sploosh-ai-character-transparent.png" alt="" width={32} height={29} />
-        )}
-        <span className="whitespace-nowrap text-[clamp(10px,3vw,11px)] font-semibold leading-tight tracking-tight text-foreground">{title}</span>
+        <span className="inline-flex h-5 items-center justify-center gap-1.5 whitespace-nowrap text-[clamp(11px,3.2vw,12px)] font-semibold tracking-tight text-foreground">
+          {variant === 'sploosh' && (
+            <Image src="/sploosh.ai/sploosh-ai-character-transparent.png" alt="" width={18} height={16} />
+          )}
+          {title}
+        </span>
         <span className="text-[11px] text-muted-foreground">{hint}</span>
       </figcaption>
       <a

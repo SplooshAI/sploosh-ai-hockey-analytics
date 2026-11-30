@@ -89,7 +89,7 @@ export function PlayCard({ play, away, home, matchup, venue, details, mascot }: 
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 118, padding: '0 40px', backgroundColor: '#f8fafc', color: '#0f172a' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           {mascot && <img src={mascot} width={46} height={41} alt="" />}
-          <span style={{ fontSize: 23, fontWeight: 800 }}>{SITE.brand}</span>
+          <span style={{ fontSize: 25, fontWeight: 800, whiteSpace: 'nowrap' }}>{SITE.name}</span>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
           <span style={{ fontSize: 26, fontWeight: 800 }}>{matchup}</span>

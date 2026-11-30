@@ -67,7 +67,7 @@ describe('Scorebug', () => {
 
   it('shows the Sploosh.AI Hockey Analytics ribbon', () => {
     renderBug()
-    expect(screen.getByTestId('scorebug-badge')).toHaveTextContent('Sploosh.AI: Hockey Analytics [PREVIEW]')
+    expect(screen.getByTestId('scorebug-badge')).toHaveTextContent('Sploosh.AI: Hockey Analytics')
   })
 
   it('shows the arena line along the bottom', () => {
