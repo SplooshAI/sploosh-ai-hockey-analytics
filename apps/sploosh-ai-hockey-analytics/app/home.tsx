@@ -452,6 +452,9 @@ function HomeContent() {
               } as any}
               lastRefreshTime={lastRefreshTime}
               showQrCodes={!hasLocationData(playByPlayData)}
+              beforeLinks={!hasLocationData(playByPlayData) && (playByPlayData.gameState === 'FUT' || playByPlayData.gameState === 'PRE')
+                ? <PuckDrop startTimeUTC={(playByPlayData as { startTimeUTC?: string }).startTimeUTC} />
+                : undefined}
             />
           </div>
 
@@ -483,12 +486,9 @@ function HomeContent() {
                 <GameTimeline gameData={playByPlayData} />
               </div>
             </>
-          ) : (
+          ) : playByPlayData.gameState === 'FUT' || playByPlayData.gameState === 'PRE' ? null : (
             <div className="bg-card rounded-lg p-6 shadow-xs">
-              {/* Future/Scheduled Games - Show Placeholder */}
-              {(playByPlayData.gameState === 'FUT' || playByPlayData.gameState === 'PRE') ? (
-                <PuckDrop startTimeUTC={(playByPlayData as { startTimeUTC?: string }).startTimeUTC} />
-              ) : (playByPlayData.gameState === 'LIVE' || playByPlayData.gameState === 'CRIT') ? (
+              {(playByPlayData.gameState === 'LIVE' || playByPlayData.gameState === 'CRIT') ? (
                 /* Live Games with no shots yet - Show Timeline */
                 <div className="space-y-4">
                   <div className="bg-green-500/10 border border-green-500/20 rounded-lg p-4">

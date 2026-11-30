@@ -86,6 +86,8 @@ interface GameHeaderProps {
   lastRefreshTime?: Date | null
   /** Render the QR codes under the footer links; false when the page shows them elsewhere. */
   showQrCodes?: boolean
+  /** Shown above the links and QR codes, such as the puck drop countdown */
+  beforeLinks?: React.ReactNode
 }
 
 /**
@@ -93,7 +95,7 @@ interface GameHeaderProps {
  * Displays team logos, scores, records, SOG, game state, and venue
  * Matches the sidebar game card styling
  */
-export const GameHeader: React.FC<GameHeaderProps> = ({ gameData, className = '', lastRefreshTime, showQrCodes = true }) => {
+export const GameHeader: React.FC<GameHeaderProps> = ({ gameData, className = '', lastRefreshTime, showQrCodes = true, beforeLinks }) => {
   const searchParams = useSearchParams()
   const scorebugRef = useRef<HTMLDivElement>(null)
   const [copyStatus, setCopyStatus] = useState<'copied' | 'failed' | null>(null)
@@ -293,6 +295,8 @@ export const GameHeader: React.FC<GameHeaderProps> = ({ gameData, className = ''
           </div>
         </div>
       )}
+
+      {beforeLinks}
 
       {/* NHL Game Center and Share links, each with a QR code */}
       {(gameCenterUrl || shareUrl) && (
