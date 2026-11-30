@@ -45,6 +45,21 @@ sequenceDiagram
     A->>N: score and standings
 ```
 
+The `/api/nhl/*` routes share answers in memory (`lib/api/nhl-edge/server/shared.ts`), because the NHL limits how
+often the server may ask and every visitor shares that limit.
+
+```mermaid
+flowchart TD
+    R[Request to /api/nhl] --> F{Fresh answer kept?}
+    F -->|yes| OUT[Reply]
+    F -->|no| P{Same request already out?}
+    P -->|yes| WAIT[Wait for it] --> OUT
+    P -->|no| N[Ask the NHL]
+    N -->|answer| K[Keep it: 10 seconds live,<br/>an hour when finished or standings] --> OUT
+    N -->|429 and an older answer| OUT
+    N -->|other failure| ERR[Pass the error on]
+```
+
 ## Routes
 
 | Route | Purpose |
