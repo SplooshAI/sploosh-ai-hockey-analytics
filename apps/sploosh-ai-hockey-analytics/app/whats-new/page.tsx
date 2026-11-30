@@ -18,17 +18,11 @@ export default function WhatsNewPage() {
     <PageLayout>
       <MarkNewsSeen />
       <div className="mx-auto flex max-w-4xl flex-col gap-4 lg:gap-6">
-        {/* The left padding on small screens clears the fixed menu button */}
-        <div className="flex min-h-11 items-center pl-14 lg:pl-0">
-          <Link href="/" className="inline-flex min-h-11 items-center text-sm underline">
-            Back to games
-          </Link>
-        </div>
-
-        <header className="flex items-center gap-4 rounded-lg bg-card p-4 shadow-xs sm:p-6">
-          <Image src="/sploosh.ai/sploosh-ai-character-transparent.png" alt="Sploosh.AI" width={72} height={64} priority />
+        {/* The left margin on small screens clears the fixed menu button */}
+        <header className="ml-14 flex items-center gap-3 rounded-lg lg:ml-0 lg:gap-4 bg-card p-3 shadow-xs sm:p-6">
+          <Image src="/sploosh.ai/sploosh-ai-character-transparent.png" alt="Sploosh.AI" width={72} height={64} priority className="h-auto w-12 sm:w-[72px]" />
           <div>
-            <h1 className="text-2xl font-bold sm:text-3xl">What&apos;s new</h1>
+            <h1 className="text-xl font-bold sm:text-3xl">What&apos;s new</h1>
             <p className="text-sm text-muted-foreground">{SITE.name}</p>
           </div>
         </header>
