@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { parseDevOrigins } from "./lib/dev-origins";
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -11,7 +12,8 @@ const nextConfig: NextConfig = {
   },
   // Enable cross-origin HMR for mobile development from MacBook Pro
   // Allows iPhone/iPad on same network to receive live updates
-  allowedDevOrigins: ['192.168.0.33'],
+  // Set ALLOWED_DEV_ORIGINS in .env.local (see .env.example)
+  allowedDevOrigins: parseDevOrigins(process.env.ALLOWED_DEV_ORIGINS),
   // Enable Turbopack for both development and builds (stable configuration)
   turbopack: {
     rules: {
