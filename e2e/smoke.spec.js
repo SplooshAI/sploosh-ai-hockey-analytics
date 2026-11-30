@@ -100,7 +100,7 @@ test('shot chart filters change the markers and clear again', async ({ page }) =
   await chart.getByRole('button', { name: 'Clear Filters' }).click()
   await expect(chart.locator('select').nth(0)).toHaveValue('')
   await expect(chart.locator('select').nth(1)).toHaveValue('')
-  for (const name of ['Goals', 'Shots', 'Miss/Block']) await chart.getByRole('checkbox', { name }).check()
+  for (const name of ['Goals', 'Shots', 'Miss/Block']) await expect(chart.getByRole('checkbox', { name })).toBeChecked()
   await expect.poll(() => markers(page)).toBe(everything)
 })
 
