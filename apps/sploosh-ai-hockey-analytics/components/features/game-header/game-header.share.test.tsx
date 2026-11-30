@@ -136,10 +136,10 @@ describe('GameHeader - QR code labels and separation', () => {
 
   it('labels the Sploosh.AI code and the NHL code, each tied to its own code', () => {
     render(<GameHeader gameData={gameData} />)
-    expect(within(cardFor('qr-share')).getByText('Sploosh.AI: Hockey Analytics')).toBeInTheDocument()
+    expect(within(cardFor('qr-share')).getByText('Sploosh.AI: Hockey Analytics [PREVIEW]')).toBeInTheDocument()
     expect(within(cardFor('qr-share')).queryByText(/NHL/)).not.toBeInTheDocument()
     expect(within(cardFor('qr-game-center')).getByText(/NHL® Game Center/)).toBeInTheDocument()
-    expect(within(cardFor('qr-game-center')).queryByText('Sploosh.AI: Hockey Analytics')).not.toBeInTheDocument()
+    expect(within(cardFor('qr-game-center')).queryByText('Sploosh.AI: Hockey Analytics [PREVIEW]')).not.toBeInTheDocument()
   })
 
   it('gives each code its own visual treatment', () => {

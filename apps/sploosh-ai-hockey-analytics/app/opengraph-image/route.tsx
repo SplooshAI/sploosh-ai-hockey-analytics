@@ -30,7 +30,7 @@ export async function GET() {
           <div>Hockey Analytics</div>
           <div style={{ fontSize: 40, letterSpacing: 4, color: '#99d9d9', marginTop: 12 }}>{SITE.tag}</div>
           <div style={{ fontSize: 34, fontWeight: 400, marginTop: 28, color: '#cfe8f3' }}>
-            Shot charts and game timelines
+            See every shot. Replay every goal.
           </div>
         </div>
       </div>
