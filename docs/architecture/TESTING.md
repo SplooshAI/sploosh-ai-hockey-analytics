@@ -5,6 +5,14 @@
 This document outlines the testing approach for the Sploosh AI Hockey
 Analytics project.
 
+## Layers
+
+| Layer | Where | Run |
+| --- | --- | --- |
+| Unit and component | Beside the code, Vitest | `npm test` inside the app container |
+| Smoke test of the running app | `e2e/`, Playwright | `npm run test:smoke` ([guide](../../e2e/README.md)) |
+| Pull request screenshots | `scripts/pr-screenshots/` | Automatic on pull requests |
+
 ## Test File Organization
 
 ### Colocated Tests
@@ -199,18 +207,9 @@ As the project grows, we may need to establish patterns for:
 These will be documented as patterns emerge during Phase 1 testing
 setup.
 
-### E2E Test Organization
+### End-to-end tests
 
-E2E tests may warrant a dedicated folder structure:
-
-```text
-e2e/
-  game-loading.spec.ts
-  navigation.spec.ts
-  shot-chart.spec.ts
-```
-
-This will be determined during Phase 1 E2E test implementation.
+They live in `e2e/` at the repository root, see the [guide](../../e2e/README.md).
 
 ## References
 

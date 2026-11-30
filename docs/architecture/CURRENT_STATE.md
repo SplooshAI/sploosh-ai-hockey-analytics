@@ -1,9 +1,11 @@
 # Current State Architecture - Sploosh.AI Hockey Analytics
 
+> **Historical snapshot from January 2026.** For the system as it is now, see [ARCHITECTURE.md](ARCHITECTURE.md).
+
 **Last Updated:** 2026-01-04  
 **Version:** 2.2.6  
 **Type:** Architecture Documentation  
-**Status:** Living Document (Current State)
+**Status:** Historical snapshot
 
 ## Executive Summary
 
