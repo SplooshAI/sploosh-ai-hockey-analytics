@@ -79,7 +79,8 @@ async function render(request: Request) {
         away={{ abbrev: game.awayTeam.abbrev, logo: away, color: colors.away }}
         home={{ abbrev: game.homeTeam.abbrev, logo: home, color: colors.home }}
         matchup={`${teamFullName((game as unknown as ShareFeed).awayTeam)} vs ${teamFullName((game as unknown as ShareFeed).homeTeam)}`}
-        venue={[game.venue?.default, formatVenueLocation(game.venue?.default, game.venueLocation?.default)].filter(Boolean).join(', ') || undefined}
+        arena={game.venue?.default}
+        city={formatVenueLocation(game.venue?.default, game.venueLocation?.default) || undefined}
         details={[longDate(game.gameDate), `NHL Game ID ${gameId}`].filter(Boolean).join(' · ')}
         mascot={mascotFile ? `data:image/png;base64,${mascotFile.toString('base64')}` : null}
       />,

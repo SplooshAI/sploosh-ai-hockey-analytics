@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from 'react'
 import { Clock, AlertTriangle, Play, Target, Shield, XCircle, Circle, Users, Zap, StopCircle } from 'lucide-react'
 import { formatPeriodLabel } from '@/lib/utils/formatters'
-import { goalTags, rinkSpot, runningScores } from '@/lib/utils/event-view'
+import { goalTags, rinkSpot, runningScores, runningShots } from '@/lib/utils/event-view'
 import { MiniRink } from './mini-rink'
 import { describeEvent, EVENT_NAMES, getPlayerName, sentence } from '@/lib/utils/describe-play'
 import { EventScorebug } from './event-scorebug'
@@ -126,7 +126,7 @@ const ACCENTS: Record<string, string> = {
   giveaway: 'border-l-pink-500',
 }
 
-function EventCard({ event, score, gameData, rosterSpots, onReplay, linked, dimmed, onShowAll }: {
+function EventCard({ event, score, shots, gameData, rosterSpots, onReplay, linked, dimmed, onShowAll }: {
   /** True for the play a shared link points at */
   linked?: boolean
   /** True for the other plays while one is linked */
@@ -134,6 +134,7 @@ function EventCard({ event, score, gameData, rosterSpots, onReplay, linked, dimm
   onShowAll?: () => void
   event: TimelineEvent
   score: { away: number; home: number }
+  shots: { away: number; home: number }
   gameData: any
   rosterSpots: any[]
   onReplay: (overlay: { url: string; playerName: string; teamAbbrev?: string; play: PlayRef }) => void
@@ -193,6 +194,7 @@ function EventCard({ event, score, gameData, rosterSpots, onReplay, linked, dimm
             away={gameData.awayTeam}
             home={gameData.homeTeam}
             score={score}
+            notes={{ away: `${shots.away} SOG`, home: `${shots.home} SOG` }}
             period={shootout ? 'Shootout' : formatPeriodLabel(event.period, gameData)}
             clock={shootout ? undefined : event.timeRemaining}
           />
@@ -246,6 +248,14 @@ export function GameTimeline({ gameData, className = '' }: GameTimelineProps) {
   const scores = useMemo(
     () => runningScores(events.map((e) => ({ eventId: e.eventId, periodDescriptor: { periodType: e.periodType }, details: e.details }))),
     [events],
+  )
+  const shotsOnGoal = useMemo(
+    () => runningShots(
+      events.map((e) => ({ eventId: e.eventId, typeDescKey: e.type, periodDescriptor: { periodType: e.periodType }, details: e.details })),
+      gameData.awayTeam.id,
+      gameData.homeTeam.id,
+    ),
+    [events, gameData.awayTeam.id, gameData.homeTeam.id],
   )
   
   // Load preferences from localStorage
@@ -550,6 +560,7 @@ export function GameTimeline({ gameData, className = '' }: GameTimelineProps) {
               key={event.eventId}
               event={event}
               score={scores.get(event.eventId) ?? { away: 0, home: 0 }}
+              shots={shotsOnGoal.get(event.eventId) ?? { away: 0, home: 0 }}
               gameData={gameData}
               rosterSpots={rosterSpots}
               onReplay={setVideoOverlay}

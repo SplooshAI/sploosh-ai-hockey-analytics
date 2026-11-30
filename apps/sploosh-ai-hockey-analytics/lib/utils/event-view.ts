@@ -60,6 +60,25 @@ export function runningScores(plays: PlayLike[]): Map<number, { away: number; ho
   return scores
 }
 
+/** Shots on goal after each play, a goal's own included. Shootout attempts do not count. */
+export function runningShots(
+  plays: { eventId: number; typeDescKey?: string; periodDescriptor?: { periodType?: string }; details?: { eventOwnerTeamId?: number } }[],
+  awayId: number,
+  homeId: number
+): Map<number, { away: number; home: number }> {
+  const shots = new Map<number, { away: number; home: number }>()
+  let current = { away: 0, home: 0 }
+  for (const play of plays) {
+    const teamId = play.details?.eventOwnerTeamId
+    if (play.periodDescriptor?.periodType !== 'SO' && (play.typeDescKey === 'goal' || play.typeDescKey === 'shot-on-goal')) {
+      if (teamId === awayId) current = { ...current, away: current.away + 1 }
+      if (teamId === homeId) current = { ...current, home: current.home + 1 }
+    }
+    shots.set(play.eventId, current)
+  }
+  return shots
+}
+
 export type ZoomLevel = 'crease' | 'net-front' | 'zone' | 'full' | 'left-end' | 'neutral' | 'right-end'
 
 /** Feet from the middle of the goal line */

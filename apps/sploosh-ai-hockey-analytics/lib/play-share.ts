@@ -1,4 +1,4 @@
-import { goalTags, rinkSpot, runningScores, type PlayLike } from '@/lib/utils/event-view'
+import { goalTags, rinkSpot, runningScores, runningShots, type PlayLike } from '@/lib/utils/event-view'
 import { describeEvent, EVENT_NAMES, sentence } from '@/lib/utils/describe-play'
 import { formatPeriodLabel } from '@/lib/utils/formatters'
 
@@ -62,6 +62,7 @@ export function playSummary(game: ShareFeed, eventId: number) {
     lines,
     tags,
     score: runningScores(plays).get(eventId) ?? { away: 0, home: 0 },
+    sog: runningShots(plays, game.awayTeam.id, game.homeTeam.id).get(eventId) ?? { away: 0, home: 0 },
     period: shootout ? 'Shootout' : formatPeriodLabel(play.periodDescriptor?.number ?? 1, game),
     clock: shootout ? undefined : play.timeRemaining,
     spot: rinkSpot(play, !isAway),
