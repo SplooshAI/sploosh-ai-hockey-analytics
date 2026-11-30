@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
-import { fetchNHLEdge, ApiError } from '@/lib/api/nhl-edge/server/client'
+import { ApiError } from '@/lib/api/nhl-edge/server/client'
+import { fetchSharedNHLEdge } from '@/lib/api/nhl-edge/server/shared'
 import { NHL_EDGE_ENDPOINTS } from '@/lib/api/nhl-edge/endpoints'
 import type { NHLEdgeScheduleResponse } from '@/lib/api/nhl-edge/types/nhl-edge'
 
@@ -12,7 +13,7 @@ export async function GET(request: Request) {
     }
 
     try {
-        const data = await fetchNHLEdge<NHLEdgeScheduleResponse>(NHL_EDGE_ENDPOINTS.scores(date))
+        const data = await fetchSharedNHLEdge<NHLEdgeScheduleResponse>(NHL_EDGE_ENDPOINTS.scores(date))
         return NextResponse.json(data)
     } catch (error) {
         console.error('NHL Edge API Error:', error)
