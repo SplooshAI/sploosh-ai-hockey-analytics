@@ -161,7 +161,7 @@ function EventCard({ event, score, gameData, rosterSpots, onReplay, linked, dimm
       id={`play-${event.eventId}`}
       data-event-type={event.type}
       data-linked={linked || undefined}
-      className={`${linked ? 'ring-4 ring-amber-400 ring-offset-4 ring-offset-background shadow-[0_0_32px_8px_rgba(251,191,36,0.55)]' : ''} ${dimmed ? 'opacity-40' : ''} scroll-mt-24 transition-opacity rounded-xl border-l-8 bg-linear-to-br from-[#0b1d33] to-[#123a5c] p-3 text-white shadow-sm sm:p-4 ${ACCENTS[event.type] ?? 'border-l-slate-500'}`}
+      className={`@container ${linked ? 'ring-4 ring-amber-400 ring-offset-4 ring-offset-background shadow-[0_0_32px_8px_rgba(251,191,36,0.55)]' : ''} ${dimmed ? 'opacity-40' : ''} scroll-mt-24 transition-opacity rounded-xl border-l-8 bg-linear-to-br from-[#0b1d33] to-[#123a5c] p-3 text-white shadow-sm sm:p-4 ${ACCENTS[event.type] ?? 'border-l-slate-500'}`}
     >
       {linked && (
         <div className="-mx-3 -mt-3 mb-3 flex items-center justify-between gap-2 rounded-tr-lg bg-amber-400 pl-3 text-slate-900 sm:-mx-4 sm:-mt-4 sm:pl-4">
@@ -171,7 +171,8 @@ function EventCard({ event, score, gameData, rosterSpots, onReplay, linked, dimm
           </button>
         </div>
       )}
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      {/* A narrow card centers the score on its own row, a wide one keeps it far right for scanning */}
+      <div className="flex flex-col gap-2 @lg:flex-row @lg:flex-wrap @lg:items-center @lg:justify-between">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           {logo && (
             <span className="relative h-8 w-8 shrink-0">
@@ -187,13 +188,15 @@ function EventCard({ event, score, gameData, rosterSpots, onReplay, linked, dimm
             </span>
           ))}
         </div>
-        <EventScorebug
-          away={gameData.awayTeam}
-          home={gameData.homeTeam}
-          score={score}
-          period={shootout ? 'Shootout' : formatPeriodLabel(event.period, gameData)}
-          clock={shootout ? undefined : event.timeRemaining}
-        />
+        <div data-testid="event-score" className="flex justify-center @lg:ml-auto">
+          <EventScorebug
+            away={gameData.awayTeam}
+            home={gameData.homeTeam}
+            score={score}
+            period={shootout ? 'Shootout' : formatPeriodLabel(event.period, gameData)}
+            clock={shootout ? undefined : event.timeRemaining}
+          />
+        </div>
       </div>
 
       <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">

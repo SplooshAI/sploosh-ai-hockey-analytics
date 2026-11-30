@@ -62,4 +62,14 @@ describe('GameTimeline event cards', () => {
     expect(penalty.getByRole('img')).toHaveAttribute('data-zoom', 'neutral')
     expect(penalty.queryByRole('button', { name: 'Watch the replay' })).toBeNull()
   })
+
+  it('centers the score on a narrow card and keeps it far right on a wide one', () => {
+    render(<GameTimeline gameData={game as never} />)
+
+    for (const type of ['goal', 'penalty']) {
+      const score = card(type).getByTestId('event-score')
+      expect(score).toHaveClass('justify-center', '@lg:ml-auto')
+      expect(score.closest('article')).toHaveClass('@container')
+    }
+  })
 })

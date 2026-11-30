@@ -38,6 +38,15 @@
       "waitFor": "img"
     },
     {
+      "name": "game-tablet-768",
+      "path": "/?gameId=2026020414",
+      "viewport": {
+        "width": 768,
+        "height": 3000
+      },
+      "waitFor": "text=Game Timeline"
+    },
+    {
       "name": "privacy-mobile",
       "path": "/privacy",
       "viewport": {
