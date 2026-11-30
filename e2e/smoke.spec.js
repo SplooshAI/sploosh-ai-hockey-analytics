@@ -52,7 +52,7 @@ for (const game of games) {
     // The whole list runs once, on desktop. The phone checks the first game's layout
     test.skip(testInfo.project.name !== 'desktop-chrome' && game !== main, 'listed games run on desktop')
     await openGame(page, game)
-    if (game.ending !== 'upcoming') await expect(scorebug(page)).toContainText(endings[game.ending])
+    if (game.ending !== 'upcoming') await expect(scorebug(page)).toContainText(endings[game.ending] ?? new RegExp(`Final \\(${game.ending}\\)`, 'i'))
     if (game.score) {
       const [away, home] = game.score
       await expect(scorebug(page).locator('span.tabular-nums')).toHaveText([String(away), String(home)])

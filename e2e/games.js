@@ -1,6 +1,7 @@
 // The games the smoke test spot checks. Finished games give the same data every run.
 //   score    [away, home], checked on the scorebug with the ending
-//   ending   'REG', 'OT', 'SO', or 'upcoming' (not yet played, so only teams are checked)
+//   ending   'REG', 'OT', 'SO', or 'upcoming' (not yet played, so only teams are checked).
+//            Playoff games with several overtimes name the count: '4OT'
 //   noChart  the feed has no shot locations
 //   plays    event IDs worth opening as shared plays, each with its card
 // An upcoming game keeps passing after it is played. Give it a score then.
@@ -17,6 +18,10 @@ module.exports = [
   // Moments worth watching: each opens as a shared play
   { id: 2026020427, away: 'EDM', home: 'SEA', score: [3, 2], ending: 'OT', plays: [47, 1067], why: 'a fight and a goal with the goalie pulled' },
   { id: 2026020399, away: 'CHI', home: 'SEA', score: [3, 1], ending: 'REG', plays: [10], why: 'a penalty shot' },
+  // Playoff games with several overtimes, where there is no shootout
+  { id: 1935030111, away: 'DET', home: 'MMR', score: [1, 0], ending: '6OT', noChart: true, why: 'the longest NHL game, 1936' },
+  { id: 2019030121, away: 'CBJ', home: 'TBL', score: [2, 3], ending: '5OT', why: '2020 playoffs, five overtimes' },
+  { id: 2022030311, away: 'FLA', home: 'CAR', score: [3, 2], ending: '4OT', why: '2023 conference final, four overtimes' },
   // Special events
   { id: 2023020573, away: 'VGK', home: 'SEA', score: [0, 3], ending: 'REG', why: '2024 Winter Classic' },
   { id: 2026020309, away: 'CAR', home: 'SEA', score: [4, 1], ending: 'REG', why: '2026 Global Series, game 1' },
