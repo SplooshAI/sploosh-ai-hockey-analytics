@@ -13,9 +13,14 @@ interface MainLayoutProps {
     children: ReactNode
     onGameSelect?: (gameId: number) => void
     onSidebarRefresh?: () => void
+    /** What the sidebar's "NHL Games" title does on a page other than the games page */
+    onHome?: () => void
+    /** The games page opens the sidebar on a phone so a game can be picked; other pages show their content */
+    openSidebarOnMobile?: boolean
+    showWelcomeBack?: boolean
 }
 
-export function MainLayout({ children, onGameSelect, onSidebarRefresh }: MainLayoutProps) {
+export function MainLayout({ children, onGameSelect, onSidebarRefresh, onHome, openSidebarOnMobile = true, showWelcomeBack = true }: MainLayoutProps) {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false)
     const [hasMounted, setHasMounted] = useState(false)
 
@@ -31,10 +36,10 @@ export function MainLayout({ children, onGameSelect, onSidebarRefresh }: MainLay
         if (!hasMounted) {
             const isMobile = window.innerWidth < 1024 // 1024px matches our lg breakpoint
             const hasGameInUrl = new URLSearchParams(window.location.search).has('gameId')
-            setIsSidebarOpen(isMobile && !hasGameInUrl)
+            setIsSidebarOpen(openSidebarOnMobile && isMobile && !hasGameInUrl)
             setHasMounted(true)
         }
-    }, [hasMounted])
+    }, [hasMounted, openSidebarOnMobile])
 
     return (
         <div className="flex h-dvh relative">
@@ -66,13 +71,13 @@ export function MainLayout({ children, onGameSelect, onSidebarRefresh }: MainLay
                 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
                 z-40 w-64
             `}>
-                <Sidebar onClose={() => setIsSidebarOpen(false)} onGameSelect={onGameSelect} onRefresh={onSidebarRefresh} />
+                <Sidebar onClose={() => setIsSidebarOpen(false)} onGameSelect={onGameSelect} onRefresh={onSidebarRefresh} onHome={onHome} />
             </div>
 
             {/* Main content */}
             <main className="flex-1 overflow-auto relative" id="main-content">
                 <div className="p-4 lg:p-6">
-                    <WelcomeBack />
+                    {showWelcomeBack && <WelcomeBack />}
                     {children}
                 </div>
 
