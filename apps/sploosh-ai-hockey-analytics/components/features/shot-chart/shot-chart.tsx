@@ -267,10 +267,10 @@ export const ShotChart: React.FC<ShotChartProps> = ({
 
   // Clear filters to defaults
   const handleClearFilters = () => {
-    trackFilter('result', 'all', false)
+    trackFilter('result', 'all', true)
     setSelectedTeam(undefined)
     setSelectedPeriod(undefined)
-    setSelectedResults([]) // Clear all shot type selections
+    setSelectedResults([...SHOT_RESULTS]) // Every kind of shot shows again, as on a first visit
     setMarkerScale(1.5)
     
     // Clear from localStorage
