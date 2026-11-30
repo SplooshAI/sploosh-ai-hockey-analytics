@@ -43,7 +43,7 @@ or sent. It counts browsers, not people, and Safari may clear the record after a
 | `view_link_opened` | A shared view applies its filters | `surface`, game fields | Do shared views bring people in? |
 | `feedback_sent` | The feedback form is accepted | `kind` (`bug`, `feature`, `feedback`), never the words | Is the form used, and for what? |
 | `promo_video` | The tour video starts or finishes, once each per page visit | `action` (`played`, `finished`), `place` (`home`, `whats_new`) | Is the tour watched, to the end, and where? |
-| `updates_opened` | The updates signup is opened | `place` (`header`, `footer`, `settings`, `whats_new`) | Do people want updates, and where do they ask? Signups are counted in Flodesk, and `/thanks` page views show completions |
+| `updates_opened` | The updates signup is opened | `place` (`header` below the game score, `home`, `under_chart`, `under_stats`, `sidebar_top`, `sidebar_bottom`, `footer`, `settings`, `whats_new`) | Do people want updates, and where do they ask? Signups are counted in Flodesk, and `/thanks` page views show completions |
 | `welcome_back` | The returning visitor greeting | `action` (`shown`, `opened`, `dismissed`) | Does the greeting bring people to the news? |
 | `replay_opened` | A replay is launched | the same, `surface` is `shot_chart` or `timeline` | Which replays get watched, and from where? |
 | `replay_failed` | The player reports the video cannot play | the same | Which replays are broken? |

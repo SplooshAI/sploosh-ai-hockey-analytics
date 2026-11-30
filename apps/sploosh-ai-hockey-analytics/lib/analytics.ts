@@ -352,7 +352,9 @@ export function captureFeedbackSent(kind: 'bug' | 'feature' | 'feedback') {
   capture('feedback_sent', '/', { kind, $screen_name: `Feedback sent: ${kind}` })
 }
 
-export type SignupPlace = 'header' | 'footer' | 'settings' | 'whats_new'
+/** One name per button, so the dashboard can compare where people ask */
+export const SIGNUP_PLACES = ['header', 'home', 'under_chart', 'under_stats', 'sidebar_top', 'sidebar_bottom', 'footer', 'settings', 'whats_new'] as const
+export type SignupPlace = (typeof SIGNUP_PLACES)[number]
 
 /** Counts the signup being opened. Who signs up stays with Flodesk */
 export function captureUpdatesOpened(place: SignupPlace) {
