@@ -44,7 +44,7 @@ export function UpdatesSignup({ place, className = '' }: { place: SignupPlace; c
             captureUpdatesOpened(place)
           }}
           aria-label={SIGNUP_LABEL}
-          className={`inline-flex min-h-11 max-w-full items-center justify-center gap-2 whitespace-nowrap rounded-md border bg-background px-3 py-2 text-[clamp(11px,3.4vw,14px)] font-medium text-foreground hover:bg-muted ${className}`}
+          className={`inline-flex min-h-11 max-w-full items-center justify-center gap-2 whitespace-nowrap rounded-md border bg-background px-3 py-2 text-[clamp(13px,3.8vw,14px)] font-medium text-foreground hover:bg-muted ${className}`}
         >
           <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span className="@md:hidden">{SIGNUP_SHORT}</span>
