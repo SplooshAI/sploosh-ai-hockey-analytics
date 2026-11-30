@@ -8,6 +8,25 @@ npm run test:smoke        # the local app, which must already be running (npm ru
 npm run test:smoke:live   # https://hockey-preview.sploosh.ai
 ```
 
+Any other address: set `SMOKE_BASE_URL`, which also works with `test:smoke:watch`.
+
+```bash
+SMOKE_BASE_URL=https://some-preview.sploosh.ai npm run test:smoke
+```
+
+For an app running on this computer outside the Compose app, use `http://host.docker.internal:<port>`.
+
+To watch it, run one of these, then open <http://localhost:9323>:
+
+```bash
+npm run test:smoke:watch        # the local app
+npm run test:smoke:watch:live   # the live site
+```
+
+That is Playwright's UI mode: pick tests, press play, and follow each step with the page beside it. Choose
+the project (desktop or iPhone) in its filter. Stop it with Ctrl+C. After pulling the change that added the
+port, run `npm run docker:up:detach` once.
+
 - Runs in Playwright's own container, from the development Docker Compose file
 - Desktop Chrome runs everything. An iPhone-sized WebKit pass runs the first game, the interactions, and the
   pages. WebKit is Safari's engine, not a real iPhone

@@ -13,6 +13,8 @@
     "test:all": "npm run test && npm run test:workflows",
     "test:smoke": "docker compose -f docker/sploosh-ai-hockey-analytics/development/docker-compose.yml -p sploosh-ai-hockey-analytics-dev run --rm smoke",
     "test:smoke:live": "SMOKE_BASE_URL=https://hockey-preview.sploosh.ai docker compose -f docker/sploosh-ai-hockey-analytics/development/docker-compose.yml -p sploosh-ai-hockey-analytics-dev run --rm smoke",
+    "test:smoke:watch": "docker compose -f docker/sploosh-ai-hockey-analytics/development/docker-compose.yml -p sploosh-ai-hockey-analytics-dev run --rm smoke sh -c \"npm ci --no-audit --no-fund --silent && npx playwright test --ui-host=0.0.0.0 --ui-port=9323\"",
+    "test:smoke:watch:live": "SMOKE_BASE_URL=https://hockey-preview.sploosh.ai docker compose -f docker/sploosh-ai-hockey-analytics/development/docker-compose.yml -p sploosh-ai-hockey-analytics-dev run --rm smoke sh -c \"npm ci --no-audit --no-fund --silent && npx playwright test --ui-host=0.0.0.0 --ui-port=9323\"",
     "ghcr:build": "docker build -t ghcr.io/splooshai/sploosh-ai-hockey-analytics:latest -t ghcr.io/splooshai/sploosh-ai-hockey-analytics:$npm_package_version --build-arg GIT_HASH=$(git rev-parse HEAD) --build-arg GIT_DATE=$(git log -1 --format=%aI) ./apps/sploosh-ai-hockey-analytics",
     "ghcr:push": "docker push ghcr.io/splooshai/sploosh-ai-hockey-analytics:latest && docker push ghcr.io/splooshai/sploosh-ai-hockey-analytics:$npm_package_version",
     "ghcr:test": "npm run test:workflows:ghcr",
