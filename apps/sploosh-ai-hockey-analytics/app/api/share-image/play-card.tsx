@@ -23,7 +23,7 @@ export function rinkSize(zoom: ZoomLevel) {
   return { width: Math.round(w * scale), height: Math.round(h * scale) }
 }
 
-const RINK_MAX_WIDTH = 440
+const RINK_MAX_WIDTH = 340
 const RINK_MAX_HEIGHT = 330
 
 /** The 1200x630 social card for one play */
@@ -34,13 +34,14 @@ export function PlayCard({ play, away, home, matchup, venue, details, mascot }: 
   const caption = !spot ? undefined
     : spot.distance !== undefined ? `${RINK_VIEWS[spot.zoom].label} · ${spot.distance} ft`
     : spot.area ? [play.team, spot.area.toLowerCase()].filter(Boolean).join(' ') : undefined
+  // The same score bug as the game card, so the two read as one family
   const side = (team: PlayCardProps['away'], score: number, reverse = false) => (
-    <div style={{ display: 'flex', flexDirection: reverse ? 'row-reverse' : 'row', alignItems: 'center', justifyContent: 'space-between', width: 400, height: 118, padding: '0 28px', backgroundColor: team.color }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 86, height: 86, borderRadius: 43, backgroundColor: '#fff', color: '#334155', fontSize: 24, fontWeight: 700 }}>
-        {team.logo ? <img src={team.logo} width={76} height={76} alt="" style={{ objectFit: 'contain' }} /> : team.abbrev}
+    <div style={{ display: 'flex', flexDirection: reverse ? 'row-reverse' : 'row', alignItems: 'center', justifyContent: 'space-between', width: 380, height: 132, padding: '0 28px', backgroundColor: team.color }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 90, height: 90, borderRadius: 45, backgroundColor: '#fff', color: '#334155', fontSize: 24, fontWeight: 700 }}>
+        {team.logo ? <img src={team.logo} width={80} height={80} alt="" style={{ objectFit: 'contain' }} /> : team.abbrev}
       </div>
-      <span style={{ fontSize: 46, fontWeight: 900 }}>{team.abbrev}</span>
-      <span style={{ fontSize: 80, fontWeight: 900 }}>{score}</span>
+      <span style={{ fontSize: 44, fontWeight: 900 }}>{team.abbrev}</span>
+      <div style={{ display: 'flex', justifyContent: 'center', width: 100, fontSize: 80, fontWeight: 900 }}>{score}</div>
     </div>
   )
 
@@ -48,15 +49,15 @@ export function PlayCard({ play, away, home, matchup, venue, details, mascot }: 
     <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%', backgroundColor: '#0b1220', color: '#fff' }}>
       <div style={{ display: 'flex', justifyContent: 'center' }}>
         {side(away, play.score.away)}
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', width: 400, height: 118, backgroundColor: '#020617' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', width: 440, height: 132, backgroundColor: '#020617' }}>
           <span style={{ fontSize: 30, fontWeight: 700, color: '#bae6fd', textTransform: 'uppercase' }}>{play.period}</span>
           {play.clock && <span style={{ fontSize: 50, fontWeight: 900 }}>{play.clock}</span>}
         </div>
         {side(home, play.score.home, true)}
       </div>
 
-      <div style={{ display: 'flex', flexGrow: 1, alignItems: 'center', justifyContent: 'space-between', padding: '0 48px', borderLeft: `18px solid ${color}` }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14, width: spot ? 620 : 1060 }}>
+      <div style={{ display: 'flex', flexGrow: 1, alignItems: 'center', justifyContent: 'space-between', paddingLeft: 48, borderLeft: `18px solid ${color}` }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14, width: spot ? 700 : 1060 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
             <span style={{ fontSize: 40, fontWeight: 900, letterSpacing: 3, color: '#bae6fd', textTransform: 'uppercase' }}>
               {[play.kind, play.team].filter(Boolean).join(' · ')}
@@ -77,7 +78,7 @@ export function PlayCard({ play, away, home, matchup, venue, details, mascot }: 
           )}
         </div>
         {spot && rink && (
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, width: 380 }}>
             <svg width={rink.width} height={rink.height} viewBox={RINK_VIEWS[spot.zoom].box}>
               {rinkShapes(spot, play.type === 'goal', color)}
             </svg>
@@ -89,7 +90,7 @@ export function PlayCard({ play, away, home, matchup, venue, details, mascot }: 
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 118, padding: '0 40px', backgroundColor: '#f8fafc', color: '#0f172a' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           {mascot && <img src={mascot} width={46} height={41} alt="" />}
-          <span style={{ fontSize: 25, fontWeight: 800, whiteSpace: 'nowrap' }}>{SITE.name}</span>
+          <span style={{ fontSize: 28, fontWeight: 800, whiteSpace: 'nowrap' }}>{SITE.name}</span>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
           <span style={{ fontSize: 26, fontWeight: 800 }}>{matchup}</span>

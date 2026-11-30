@@ -1,6 +1,4 @@
-import { RINK_OUTLINE, RinkMarkings, SHOT_CHART_MARKINGS_OPACITY } from '@/components/features/hockey-rink/nhl-edge-hockey-rink/rink-markings'
-import { getGoalStarPoints, transformCoordinates } from '@/lib/utils/shot-chart-utils'
-import { scorebugColors, splitScorebugBackground } from '@/lib/utils/scorebug-style'
+import { scorebugColors } from '@/lib/utils/scorebug-style'
 import { specialEventTheme, specialGameBadge } from '@/lib/utils/special-game'
 import { formatVenueLocation } from '@/lib/utils/venue-location'
 import type { NHLEdgeScheduleResponse } from '@/lib/api/nhl-edge/types/nhl-edge'
@@ -13,7 +11,7 @@ import { getShareGameId, getShareGameStatus, getShareShots, type ShareGame } fro
 import { getSharePlayId, longDate, playSummary, teamFullName, type ShareFeed } from '@/lib/play-share'
 import { cachedShareImage, FINAL_TTL_MS, LIVE_TTL_MS, TTL_HEADER } from '@/lib/share-image-cache'
 import { PlayCard } from './play-card'
-import { SITE } from '@/lib/constants'
+import { GameCard } from './game-card'
 
 async function loadNhlArtwork(logo: string | undefined, kind: 'team' | 'event') {
   if (!logo) return null
@@ -143,95 +141,33 @@ async function render(request: Request) {
   const eventArtwork = await loadNhlArtwork(specialGame.specialEvent?.lightLogoUrl?.default, 'event')
   const venue = game.venue?.default ?? scheduleGame?.venue?.default
   const venueCity = formatVenueLocation(venue, game.venueLocation?.default ?? scheduleGame?.venueLocation?.default)
-  const sideArt = shots.length > 0 || Boolean(zamboni)
+
+  const note = (team: ShareGame['awayTeam']) => pregame ? team.record : team.sog != null ? `${team.sog} SOG` : undefined
+  const side = (index: 0 | 1) => ({
+    abbrev: teams[index].abbrev,
+    logo: logos[index],
+    color: index === 0 ? palette.away : palette.home,
+    score: teams[index].score,
+    note: note(teams[index]),
+  })
+  const dataUrl = (file: Buffer | null) => file ? `data:image/png;base64,${file.toString('base64')}` : null
 
   return new ImageResponse(
-    (
-      <div style={{ display: 'flex', flexDirection: 'column', justifyContent: eventLabel ? 'flex-start' : 'center', width: '100%', height: '100%', padding: eventLabel ? 0 : 54, background: eventLabel ? '#f1f3f6' : `linear-gradient(120deg, ${palette.away}52 0%, #0b1220 36%, #0b1220 64%, ${palette.home}66 100%), linear-gradient(90deg, #0b1220, #0b1220)`, color: '#fff' }}>
-        {eventLabel && (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, height: 154, backgroundColor: eventArtwork ? '#fff' : theme.accent, borderBottom: eventArtwork ? `6px solid ${theme.accent}` : '2px solid #ffffff55', color: theme.text, fontSize: 46, fontWeight: 900, letterSpacing: 4, padding: '16px 54px', textAlign: 'center' }}>
-            {eventArtwork ? <img src={eventArtwork} width={760} height={116} alt={eventLabel} style={{ objectFit: 'contain' }} /> : eventLabel.toUpperCase()}
-          </div>
-        )}
-        {liveMock && <div style={{ display: 'flex', justifyContent: 'center', fontSize: 16, letterSpacing: 2, marginBottom: 10 }}>LIVE MOCK</div>}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 36, flexGrow: eventLabel ? 1 : 0, padding: eventLabel ? '24px 54px' : 0 }}>
-          <div style={{ display: 'flex', flexDirection: 'column', width: sideArt ? 456 : 720, margin: sideArt ? 0 : '0 auto', flexShrink: 0, borderRadius: 58, overflow: 'hidden', border: eventLabel ? '2px solid #c9d1db' : '2px solid #ffffff55' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', background: splitScorebugBackground(palette.away, palette.home) }}>
-              <div style={{ display: 'flex', padding: '26px 18px 0' }}>
-                {teams.map((team, index) => (
-                  <div key={team.id} style={{ display: 'flex', justifyContent: 'center', width: '50%', flexDirection: index === 0 ? 'row' : 'row-reverse', gap: 12 }}>
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, width: 82 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 66, height: 66, borderRadius: '50%', backgroundColor: '#fff', color: '#334155', fontSize: 20, fontWeight: 700 }}>
-                        {logos[index] ? <img src={logos[index]!} width={66} height={66} alt="" style={{ objectFit: 'contain' }} /> : team.abbrev}
-                      </div>
-                      <span style={{ fontSize: 25, fontWeight: 700 }}>{team.abbrev}</span>
-                      {(pregame ? team.record : team.sog != null) && (
-                        <span style={{ fontSize: 19 }}>{pregame ? team.record : `${team.sog} SOG`}</span>
-                      )}
-                    </div>
-                    {!pregame && <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minWidth: 72, height: 66, fontSize: 64, fontWeight: 900 }}>{team.score ?? '–'}</div>}
-                  </div>
-                ))}
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, padding: '17px 12px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, border: '1px solid #ffffff88', borderRadius: 8, backgroundColor: '#0b1220', padding: '6px 15px', fontSize: 23, fontWeight: 700, textTransform: 'uppercase', color: live ? (game.clock?.inIntermission ? '#fca5a5' : '#86efac') : '#fff' }}>
-                  {live && !game.clock?.inIntermission && <div style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: '#4ade80' }} />}
-                  {getShareGameStatus(game)}
-                </div>
-                {(venue || venueCity) && (
-                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, maxWidth: '100%', padding: '7px 15px', borderRadius: 10, backgroundColor: '#0b1220', textAlign: 'center' }}>
-                    {venue && <span style={{ fontSize: 22, fontWeight: 700, lineHeight: 1.15 }}>{venue}</span>}
-                    {venueCity && <span style={{ fontSize: 17, color: '#dbe6f2', lineHeight: 1.15 }}>{venueCity}</span>}
-                  </div>
-                )}
-              </div>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, backgroundColor: '#f8fafc', color: '#0f172a', height: 54, padding: '0 12px' }}>
-              {mascotSrc && <img src={mascotSrc} width={34} height={30} alt="" />}
-              <span style={{ fontSize: 21, fontWeight: 800, whiteSpace: 'nowrap' }}>{SITE.name}</span>
-            </div>
-          </div>
-          {zamboni && (
-            <div style={{ display: 'flex', width: 600, alignItems: 'center', justifyContent: 'center' }}>
-              <img src={`data:image/png;base64,${zamboni.toString('base64')}`} width={380} height={238}
-                alt="" style={{ objectFit: 'contain' }} />
-            </div>
-          )}
-          {shots.length > 0 && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <svg width="600" height="267" viewBox="-15 -24 2430 1080">
-                <path d={RINK_OUTLINE} fill="#fff" stroke="#666" strokeWidth={4} />
-                {mascotSrc && <image href={mascotSrc} x={1000} y={310} width={400} height={358} />}
-                {RinkMarkings({ opacity: SHOT_CHART_MARKINGS_OPACITY })}
-                {shots.filter((shot) => !shot.goal).map((shot, index) => {
-                  const { cx, cy } = transformCoordinates(shot.x, shot.y)
-                  return <circle key={index} cx={cx} cy={cy} r={22} fill={palette[shot.side]} />
-                })}
-                {shots.filter((shot) => shot.goal).map((shot, index) => {
-                  const { cx, cy } = transformCoordinates(shot.x, shot.y)
-                  return <polygon key={index} points={getGoalStarPoints(cx, cy, 60)}
-                    fill={palette[shot.side]} stroke="#fff" strokeWidth="10" />
-                })}
-              </svg>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 24, fontSize: 23, color: eventLabel ? '#263449' : '#fff' }}>
-                {(['away', 'home'] as const).map((side, index) => (
-                  <div key={side} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <div style={{ width: 19, height: 19, borderRadius: 10, border: '2px solid #fff', backgroundColor: palette[side] }} />
-                    {teams[index].abbrev}
-                  </div>
-                ))}
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <svg width="24" height="24" viewBox="0 0 24 24">
-                    <polygon points={getGoalStarPoints(12, 12, 10)} fill={eventLabel ? "#263449" : "#fff"} />
-                  </svg>
-                  Goal
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-    ),
+    <GameCard
+      away={side(0)}
+      home={side(1)}
+      status={getShareGameStatus(game)}
+      statusColor={live ? (game.clock?.inIntermission ? '#fca5a5' : '#86efac') : '#fff'}
+      running={live && !game.clock?.inIntermission}
+      pregame={pregame}
+      venue={venue}
+      venueCity={venueCity || undefined}
+      shots={shots}
+      event={eventLabel ? { label: eventLabel, artwork: eventArtwork, accent: theme.accent, text: theme.text } : undefined}
+      mascot={mascotSrc}
+      zamboni={dataUrl(zamboni)}
+      mock={liveMock}
+    />,
     { width: 1200, height: 630, headers: { 'Cache-Control': liveMock ? 'no-store' : 'public, max-age=60, s-maxage=60', ...(liveMock ? {} : { [TTL_HEADER]: lifetime(game.gameState) }) } },
   )
 }
