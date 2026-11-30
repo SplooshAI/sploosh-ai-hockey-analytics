@@ -20,9 +20,11 @@ interface MainLayoutProps {
     showWelcomeBack?: boolean
     /** Off on What's new, which has its own updates signup and should not link to itself */
     showNewsFooter?: boolean
+    /** Off on the games page, which offers the signup beside its header */
+    footerSignup?: boolean
 }
 
-export function MainLayout({ children, onGameSelect, onSidebarRefresh, onHome, openSidebarOnMobile = true, showWelcomeBack = true, showNewsFooter = true }: MainLayoutProps) {
+export function MainLayout({ children, onGameSelect, onSidebarRefresh, onHome, openSidebarOnMobile = true, showWelcomeBack = true, showNewsFooter = true, footerSignup = true }: MainLayoutProps) {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false)
     const [hasMounted, setHasMounted] = useState(false)
 
@@ -87,9 +89,11 @@ export function MainLayout({ children, onGameSelect, onSidebarRefresh, onHome, o
                 <footer className="mt-8 p-4 lg:p-6 border-t border-border/50 bg-secondary/30 space-y-6">
                     {showNewsFooter && (
                         <>
-                            <div className="flex justify-center">
-                                <UpdatesSignup place="footer" />
-                            </div>
+                            {footerSignup && (
+                                <div className="flex justify-center">
+                                    <UpdatesSignup place="footer" />
+                                </div>
+                            )}
                             <div className="flex justify-center">
                                 <Link href="/whats-new" className="inline-flex min-h-11 items-center underline text-sm">What&apos;s new</Link>
                             </div>

@@ -352,7 +352,7 @@ export function captureFeedbackSent(kind: 'bug' | 'feature' | 'feedback') {
   capture('feedback_sent', '/', { kind, $screen_name: `Feedback sent: ${kind}` })
 }
 
-export type SignupPlace = 'footer' | 'settings' | 'whats_new'
+export type SignupPlace = 'header' | 'footer' | 'settings' | 'whats_new'
 
 /** Counts the signup being opened. Who signs up stays with Flodesk */
 export function captureUpdatesOpened(place: SignupPlace) {

@@ -15,14 +15,14 @@ describe('updates signup', () => {
 
   it('takes its full height at once, so the arriving form does not move it', () => {
     render(<UpdatesSignup place="footer" />)
-    fireEvent.click(screen.getByRole('button', { name: 'Get updates and surprises' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Update me on Sploosh.AI: Hockey Analytics' }))
     expect(screen.getByRole('dialog')).toHaveClass('h-full', 'max-h-176')
   })
 
   it('keeps the form hidden until the Zamboni has crossed', () => {
     vi.useFakeTimers()
     render(<UpdatesSignup place="footer" />)
-    fireEvent.click(screen.getByRole('button', { name: 'Get updates and surprises' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Update me on Sploosh.AI: Hockey Analytics' }))
     expect(screen.getByTestId('updates-form')).toHaveClass('invisible')
     act(() => vi.advanceTimersByTime(4999))
     expect(screen.getByTestId('updates-form')).toHaveClass('invisible')
@@ -34,7 +34,7 @@ describe('updates signup', () => {
   it('loads Flodesk only after the visitor asks', async () => {
     render(<UpdatesSignup place="footer" />)
     expect(showSignupForm).not.toHaveBeenCalled()
-    fireEvent.click(screen.getByRole('button', { name: 'Get updates and surprises' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Update me on Sploosh.AI: Hockey Analytics' }))
     await waitFor(() => expect(showSignupForm).toHaveBeenCalledOnce())
     expect(screen.getByRole('status')).toBeInTheDocument()
     expect(captureUpdatesOpened).toHaveBeenCalledWith('footer')
