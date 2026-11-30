@@ -22,3 +22,21 @@ services:
     labels:
       ai.sploosh.application: "Next.js"
       ai.sploosh.project: "sploosh-ai-hockey-analytics"
+
+  # Browser smoke test of the app above: npm run test:smoke. Only runs when asked for
+  smoke:
+    image: mcr.microsoft.com/playwright:v1.64.1-noble
+    profiles: ["smoke"]
+    working_dir: /e2e
+    # Shares the app's network, so the app is at localhost:3000 as it is in a browser on this computer
+    network_mode: "service:sploosh-ai-hockey-analytics-app"
+    depends_on:
+      - sploosh-ai-hockey-analytics-app
+    volumes:
+      - ../../../e2e:/e2e
+      - /e2e/node_modules
+    environment:
+      - SMOKE_BASE_URL=${SMOKE_BASE_URL:-http://localhost:3000}
+      - CI=1
+    command: sh -c "npm ci --no-audit --no-fund --silent && npx playwright test"
+    ipc: host
