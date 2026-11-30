@@ -18,9 +18,11 @@ interface MainLayoutProps {
     /** The games page opens the sidebar on a phone so a game can be picked; other pages show their content */
     openSidebarOnMobile?: boolean
     showWelcomeBack?: boolean
+    /** Off on What's new, which has its own updates signup and should not link to itself */
+    showNewsFooter?: boolean
 }
 
-export function MainLayout({ children, onGameSelect, onSidebarRefresh, onHome, openSidebarOnMobile = true, showWelcomeBack = true }: MainLayoutProps) {
+export function MainLayout({ children, onGameSelect, onSidebarRefresh, onHome, openSidebarOnMobile = true, showWelcomeBack = true, showNewsFooter = true }: MainLayoutProps) {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false)
     const [hasMounted, setHasMounted] = useState(false)
 
@@ -83,12 +85,16 @@ export function MainLayout({ children, onGameSelect, onSidebarRefresh, onHome, o
 
                 {/* Footer */}
                 <footer className="mt-8 p-4 lg:p-6 border-t border-border/50 bg-secondary/30 space-y-6">
-                    <div className="flex justify-center">
-                        <UpdatesSignup place="footer" />
-                    </div>
-                    <div className="flex justify-center">
-                        <Link href="/whats-new" className="inline-flex min-h-11 items-center underline text-sm">What&apos;s new</Link>
-                    </div>
+                    {showNewsFooter && (
+                        <>
+                            <div className="flex justify-center">
+                                <UpdatesSignup place="footer" />
+                            </div>
+                            <div className="flex justify-center">
+                                <Link href="/whats-new" className="inline-flex min-h-11 items-center underline text-sm">What&apos;s new</Link>
+                            </div>
+                        </>
+                    )}
                     <SplooshCopyright variant="footer" />
                     <div className="pt-4 border-t border-border/30">
                         <NHLAttribution variant="footer" />

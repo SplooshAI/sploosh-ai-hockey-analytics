@@ -17,6 +17,9 @@ describe('PageLayout', () => {
         const go = vi.fn()
         render(<PageLayout go={go}><p>content</p></PageLayout>)
         expect(screen.getByTestId('sidebar').parentElement!.className).toContain('-translate-x-full')
+        // The page brings its own signup, and does not link to itself
+        expect(screen.queryByRole('button', { name: 'Get updates and surprises' })).toBeNull()
+        expect(screen.queryByRole('link', { name: "What's new" })).toBeNull()
         fireEvent.click(screen.getByText('pick a game'))
         fireEvent.click(screen.getByText('home'))
         expect(go.mock.calls).toEqual([['/?gameId=2026020414'], ['/']])
