@@ -1,6 +1,6 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { PuckDrop, timeUntil } from './puck-drop'
+import { countdownParts, PuckDrop, timeUntil } from './puck-drop'
 
 describe('PuckDrop', () => {
   beforeEach(() => {
@@ -21,6 +21,14 @@ describe('PuckDrop', () => {
   it('counts down to the start', () => {
     render(<PuckDrop startTimeUTC="2026-12-01T00:00:00Z" />)
     expect(screen.getByRole('heading')).toHaveTextContent('Puck drop in 4 hours')
+  })
+
+  it('ticks down by the second', () => {
+    expect(countdownParts(90_061_000).map((part) => part.value)).toEqual([1, 1, 1, 1])
+    render(<PuckDrop startTimeUTC="2026-11-30T20:01:00Z" />)
+    expect(screen.getByTestId('countdown')).toHaveTextContent('00hrs01min00sec')
+    act(() => vi.advanceTimersByTime(1000))
+    expect(screen.getByTestId('countdown')).toHaveTextContent('00hrs00min59sec')
   })
 
   it('covers a start that has passed or is unknown', () => {
