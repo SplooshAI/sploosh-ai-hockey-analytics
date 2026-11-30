@@ -6,6 +6,7 @@ import { MarkNewsSeen } from '@/components/shared/welcome-back/welcome-back'
 import { SITE } from '@/lib/constants'
 import { news } from '@/lib/whats-new'
 import { PromoVideo } from '@/components/shared/promo/promo-video'
+import { PageLayout } from '@/components/layouts/page-layout'
 
 export const metadata: Metadata = {
   title: `What's new | ${SITE.name}`,
@@ -14,43 +15,40 @@ export const metadata: Metadata = {
 
 export default function WhatsNewPage() {
   return (
-    <main className="h-dvh overflow-y-auto bg-[#181A20] text-white">
+    <PageLayout>
       <MarkNewsSeen />
-      <div className="mx-auto flex max-w-2xl flex-col gap-6 p-5 sm:p-8">
-        <Link href="/" className="inline-flex min-h-11 items-center self-start underline">
-          Back to games
-        </Link>
-        <header className="flex flex-col items-center gap-3 text-center">
-          <Image src="/sploosh.ai/sploosh-ai-character-transparent.png" alt="Sploosh.AI" width={112} height={100} priority />
-          <h1 className="text-3xl font-black sm:text-4xl">What&apos;s new</h1>
-          <p className="text-slate-300">Sploosh.AI Hockey Analytics</p>
+      <div className="mx-auto flex max-w-4xl flex-col gap-4 lg:gap-6">
+        {/* The left margin on small screens clears the fixed menu button */}
+        <header className="ml-14 flex items-center gap-3 rounded-lg lg:ml-0 lg:gap-4 bg-card p-3 shadow-xs sm:p-6">
+          <Image src="/sploosh.ai/sploosh-ai-character-transparent.png" alt="Sploosh.AI" width={72} height={64} priority className="h-auto w-12 sm:w-[72px]" />
+          <div>
+            <h1 className="text-xl font-bold sm:text-3xl">What&apos;s new</h1>
+            <p className="text-sm text-muted-foreground">{SITE.name}</p>
+          </div>
         </header>
 
-        {/* An invitation, never a gate: everything below is there without signing up */}
-        <section aria-label="Get updates" className="flex flex-col items-center gap-3 rounded-2xl bg-[#236CDB] p-5 text-center">
-          <p className="font-semibold">Want the next batch in your inbox, with a few surprises?</p>
-          <UpdatesSignup place="whats_new" />
-          <a href="#news" className="inline-flex min-h-11 items-center underline">
-            Just show me what&apos;s new
-          </a>
-        </section>
-
-        <PromoVideo place="whats_new" />
-
-        <ul id="news" className="flex flex-col gap-3">
+        <ul id="news" className="grid gap-3 sm:grid-cols-2">
           {news.map((item) => (
-            <li key={item.title} className="rounded-2xl border border-white/15 bg-white/5 p-4">
-              <h2 className="text-lg font-bold text-sky-300">{item.title}</h2>
-              <p className="text-slate-200">{item.detail}</p>
+            <li key={item.title} className="rounded-lg border border-border/50 bg-card p-4 shadow-xs">
+              <h2 className="font-semibold">{item.title}</h2>
+              <p className="mt-1 text-sm text-muted-foreground">{item.detail}</p>
             </li>
           ))}
         </ul>
-        <p className="pb-4 text-center text-sm text-slate-400">
+
+        <PromoVideo place="whats_new" />
+
+        {/* An invitation, never a gate: everything above is there without signing up */}
+        <section aria-label="Get updates" className="flex flex-col items-center gap-3 rounded-lg border border-border/50 bg-secondary/30 p-5 text-center">
+          <p className="font-semibold">Want the next batch in your inbox, with a few surprises?</p>
+          <UpdatesSignup place="whats_new" />
+        </section>
+        <p className="text-center text-sm text-muted-foreground">
           <Link href="/privacy" className="underline">
             Privacy
           </Link>
         </p>
       </div>
-    </main>
+    </PageLayout>
   )
 }

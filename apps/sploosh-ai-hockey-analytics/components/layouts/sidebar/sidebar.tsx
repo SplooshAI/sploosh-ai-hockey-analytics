@@ -18,9 +18,10 @@ interface SidebarProps {
     onClose?: () => void
     onGameSelect?: (gameId: number) => void
     onRefresh?: () => void
+    onHome?: () => void
 }
 
-export default function Sidebar({ onClose, onGameSelect, onRefresh }: SidebarProps) {
+export default function Sidebar({ onClose, onGameSelect, onRefresh, onHome }: SidebarProps) {
     const [selectedDate, setSelectedDate] = useState<Date>(getToday)
     const [isLoadingGames, setIsLoadingGames] = useState(false)
     const [gamesCount, setGamesCount] = useState<number>(0)
@@ -29,6 +30,7 @@ export default function Sidebar({ onClose, onGameSelect, onRefresh }: SidebarPro
     // like game selection does; router.push('/') resolves against a stale router URL once
     // a game was picked through history.replaceState and goes back to the first game.
     const handleHomeClick = () => {
+        if (onHome) return onHome()
         setSelectedDate(prev => {
             const today = getToday()
             return isSameDay(prev, today) ? prev : today

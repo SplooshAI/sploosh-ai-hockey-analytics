@@ -72,6 +72,24 @@
         "height": 630
       },
       "waitFor": "img"
+    },
+    {
+      "name": "whats-new-desktop",
+      "path": "/whats-new",
+      "viewport": {
+        "width": 1280,
+        "height": 1400
+      },
+      "waitFor": "text=What's new"
+    },
+    {
+      "name": "whats-new-mobile",
+      "path": "/whats-new",
+      "viewport": {
+        "width": 375,
+        "height": 1800
+      },
+      "waitFor": "text=What's new"
     }
   ]
 }
