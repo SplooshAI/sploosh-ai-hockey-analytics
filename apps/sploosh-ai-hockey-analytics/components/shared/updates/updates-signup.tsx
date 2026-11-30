@@ -8,7 +8,7 @@ import { Mail } from 'lucide-react'
 import { captureUpdatesOpened, type SignupPlace } from '@/lib/analytics'
 import { LoadingRink, RINK_CROSSING_MS } from './loading-rink'
 import { showSignupForm } from '@/lib/updates'
-import { SIGNUP_LABEL } from './signup-label'
+import { SIGNUP_LABEL, SIGNUP_LEAD, SIGNUP_TAIL } from './signup-label'
 
 export function UpdatesSignup({ place, className = '' }: { place: SignupPlace; className?: string }) {
   const [open, setOpen] = useState(false)
@@ -41,10 +41,13 @@ export function UpdatesSignup({ place, className = '' }: { place: SignupPlace; c
           setOpen(true)
           captureUpdatesOpened(place)
         }}
-        className={`inline-flex min-h-11 max-w-full items-center justify-center gap-2 whitespace-nowrap rounded-md border bg-background px-3 py-2 text-center text-[clamp(11px,3.2vw,14px)] font-medium text-foreground hover:bg-muted ${className}`}
+        className={`inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-md border bg-background px-3 py-2 text-center text-[clamp(11px,3.2vw,14px)] font-medium leading-snug text-foreground hover:bg-muted ${className}`}
       >
         <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
-        {SIGNUP_LABEL}
+        <span className="flex flex-col sm:flex-row sm:gap-1">
+          <span className="whitespace-nowrap">{SIGNUP_LEAD}</span>{' '}
+          <span className="whitespace-nowrap">{SIGNUP_TAIL}</span>
+        </span>
       </button>
       {open &&
         createPortal(

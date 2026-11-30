@@ -1,6 +1,6 @@
 # Updates signup with Flodesk
 
-**Update me on Sploosh.AI: Hockey Analytics**, beside the header on the games page, in other pages' footers, and under the gear, opens the Flodesk form `6b0b63c50d596143bd0f6860`
+**Subscribe to Sploosh.AI: Hockey Analytics updates and surprises**, beside the header on the games page, in other pages' footers, and under the gear, opens the Flodesk form `6b0b63c50d596143bd0f6860`
 (public by design, in `lib/updates.ts`), which adds people to the segment **INTERESTED: Hockey Analytics**.
 
 - Nothing loads from Flodesk until the button is pressed. No email address touches this app.
