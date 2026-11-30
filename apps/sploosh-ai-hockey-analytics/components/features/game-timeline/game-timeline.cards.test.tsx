@@ -72,4 +72,10 @@ describe('GameTimeline event cards', () => {
       expect(score.closest('article')).toHaveClass('@container')
     }
   })
+
+  it('sizes a zoomed rink to its own shape so it sits centered', () => {
+    render(<GameTimeline gameData={game as never} />)
+
+    expect(card('goal').getByRole('img', { name: /Crease view/ }).style.width).toBe('min(100%, 10rem)')
+  })
 })
