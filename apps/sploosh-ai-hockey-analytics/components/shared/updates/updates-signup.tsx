@@ -8,7 +8,7 @@ import { Mail } from 'lucide-react'
 import { captureUpdatesOpened, type SignupPlace } from '@/lib/analytics'
 import { LoadingRink, RINK_CROSSING_MS } from './loading-rink'
 import { showSignupForm } from '@/lib/updates'
-import { SIGNUP_LABEL, SIGNUP_LEAD, SIGNUP_TAIL } from './signup-label'
+import { SIGNUP_LABEL, SIGNUP_SHORT } from './signup-label'
 
 export function UpdatesSignup({ place, className = '' }: { place: SignupPlace; className?: string }) {
   const [open, setOpen] = useState(false)
@@ -35,20 +35,22 @@ export function UpdatesSignup({ place, className = '' }: { place: SignupPlace; c
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => {
-          setOpen(true)
-          captureUpdatesOpened(place)
-        }}
-        className={`inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-md border bg-background px-3 py-2 text-center text-[clamp(11px,3.2vw,14px)] font-medium leading-snug text-foreground hover:bg-muted ${className}`}
-      >
-        <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
-        <span className="flex flex-col sm:flex-row sm:gap-1">
-          <span className="whitespace-nowrap">{SIGNUP_LEAD}</span>{' '}
-          <span className="whitespace-nowrap">{SIGNUP_TAIL}</span>
-        </span>
-      </button>
+      {/* The room it has decides the wording, so it stays on one line in a phone or the narrow gear panel */}
+      <div className="@container flex w-full justify-center">
+        <button
+          type="button"
+          onClick={() => {
+            setOpen(true)
+            captureUpdatesOpened(place)
+          }}
+          aria-label={SIGNUP_LABEL}
+          className={`inline-flex min-h-11 max-w-full items-center justify-center gap-2 whitespace-nowrap rounded-md border bg-background px-3 py-2 text-[clamp(13px,3.8vw,14px)] font-medium text-foreground hover:bg-muted ${className}`}
+        >
+          <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span className="@md:hidden">{SIGNUP_SHORT}</span>
+          <span className="hidden @md:inline">{SIGNUP_LABEL}</span>
+        </button>
+      </div>
       {open &&
         createPortal(
           <div className="fixed inset-0 z-70 flex items-center justify-center bg-black/60 p-3" onClick={() => setOpen(false)}>
