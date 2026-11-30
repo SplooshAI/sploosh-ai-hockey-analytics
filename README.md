@@ -1,24 +1,51 @@
-# Welcome
+# Sploosh.AI: Hockey Analytics
 
-You can view the live app at:
+Follow NHL games with live scores, interactive shot charts, and play-by-play.
 
-[https://hockey-preview.sploosh.ai/](https://hockey-preview.sploosh.ai/)
+**Live:** <https://hockey-preview.sploosh.ai/> · [What's new](https://hockey-preview.sploosh.ai/whats-new)
+
+## Features
+
+- Score bug with shots on goal, records, and standings
+- Shot chart with filters, and export to SVG, PNG, or JPG
+- Play-by-play cards with the score and shots at each moment, a zoomed rink, and goal replays
+- Share a game, a play, or a filtered view, each with its own preview card
+
+## Quick start
+
+Everything installs and runs in Docker. With Docker Desktop running:
+
+```bash
+npm run docker:up:detach
+```
+
+The app is at <http://localhost:3000>. Stop and remove it with `npm run docker:down`, rebuild from scratch with
+`npm run docker:build`. Run tests and lint inside the app's container, as described in [CLAUDE.md](CLAUDE.md).
+
+To test from a phone on the same Wi-Fi, set `ALLOWED_DEV_ORIGINS` in
+`apps/sploosh-ai-hockey-analytics/.env.local` (see `.env.example`).
+
+## Smoke test
+
+```bash
+npm run test:smoke
+```
+
+`test:smoke:live` checks the live site and `test:smoke:watch` lets you watch. See [e2e/README.md](e2e/README.md).
+
+## How it fits together
+
+```mermaid
+flowchart LR
+    V([Browser]) --> CF[Cloudflare Tunnel] --> APP[Next.js app in Docker] --> NHL[(NHL EDGE API)]
+```
+
+[Architecture](docs/architecture/ARCHITECTURE.md) · [Roadmap](docs/planning/ROADMAP.md) · [All docs](docs/README.md)
 
 ## Background
 
-This project was initially created on `Thu May 25 19:07:08 2023 -0700`
-to generate a shot chart using game data provided by the NHL. It was
-initially based on the previous NHL stats API:
-
-[https://statsapi.web.nhl.com/api/v1](https://statsapi.web.nhl.com/api/v1)
-
-which was deprecated on `November 7th, 2023`.
-
-This change completely broke my initial NHL shot chart implementation.
-
-Work is underway to rewrite the NHL shot chart to accommodate the new
-endpoints and data structure, though no release date has been targeted
-as of this writing.
+This project began on May 25, 2023, as a shot chart built on the NHL's previous stats API, which was retired on
+November 7, 2023. It now runs on the NHL EDGE API.
 
 **IMPORTANT:** The NHL Edge API is publicly available; however, it is
 undocumented and subject to change. [@Zmalski](https://github.com/Zmalski)
@@ -32,7 +59,7 @@ which is a fantastic guide for working with the NHL Edge API in your projects.
 
 ### Sploosh.AI Hockey Analytics
 
-© 2025 Sploosh.AI. All rights reserved.
+© 2026 Sploosh.AI. All rights reserved.
 
 This is an advanced hockey analytics and visualization platform developed
 by Sploosh.AI. The platform provides innovative tools for analyzing NHL
@@ -53,16 +80,10 @@ All statistics and data displayed in this application are sourced from
 publicly available NHL and NHL EDGE APIs. Proper attribution is
 displayed in both the sidebar and footer of the application.
 
-## Demo
+## Deployment
 
-This application runs in Docker on an Oracle Cloud VM behind a Cloudflare
-Tunnel and can be accessed at: <https://hockey-preview.sploosh.ai/>. See
+Merging to `main` bumps the version and deploys to the Oracle Cloud VM behind a Cloudflare Tunnel. See
 [docs/deployment/oracle-vm.md](docs/deployment/oracle-vm.md).
-
-## Development
-
-The application will be available at <http://localhost:3000> regardless of
-which method you choose.
 
 ## Version Control and Signed Commits
 
@@ -92,37 +113,7 @@ The project uses GitHub's native commit verification:
   for their local environment
 - GitHub Actions uses native GitHub commit verification
 
-For more details on contributing, see [CONTRIBUTING.md](./.github/CONTRIBUTING.md).
-
-### Option 1: Local Development
-
-Install dependencies and start the development server:
-
-```bash
-# Navigate to the app
-cd apps/sploosh-ai-hockey-analytics
-
-# Install dependencies
-npm install
-
-# Start the development server
-npm run dev
-```
-
-### Option 2: Using Docker
-
-If you prefer to use Docker, you can use these commands:
-
-```bash
-# Build and start the container
-npm run docker:up
-
-# Run in detached mode (optional)
-npm run docker:up:detach
-
-# Stop the container
-npm run docker:down
-```
+For more details on contributing, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ### Testing GitHub Actions Locally
 

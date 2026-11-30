@@ -44,18 +44,7 @@ always kept up-to-date with the current system state.
 
 ## Historical Snapshots
 
-See `2026-01-03-initial-state.md` for a comprehensive snapshot of the system
-architecture as of January 3, 2026 (initial state). This document captures:
-
-- Technology stack
-- Project structure
-- Architecture patterns
-- Data models
-- Testing strategy
-- CI/CD pipeline
-- Performance characteristics
-- Known issues and technical debt
-- Future considerations
+See [CURRENT_STATE.md](CURRENT_STATE.md) for the system as it was in January 2026.
 
 ## File Naming
 
