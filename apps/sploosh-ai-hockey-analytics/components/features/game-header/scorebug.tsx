@@ -56,7 +56,7 @@ const TeamEnd: React.FC<{ team?: ScorebugTeam; fallback: string; showSog: boolea
       </span>
       {/* Records and standings can arrive after the score. Keep their rows in the layout. */}
       {reserveTeamDetails ? (
-        <div className="flex min-h-[3.75em] max-w-full flex-col items-center text-[10px] sm:min-h-[1.25em] sm:text-[11px]">
+        <div className="flex min-h-[3.75em] max-w-full flex-col items-center text-[10px] sm:min-h-[2.5em] sm:text-[11px] lg:min-h-[1.25em]">
           {team?.rank && <RankLine rank={team.rank} />}
         </div>
       ) : team?.rank && <RankLine rank={team.rank} />}
@@ -251,10 +251,10 @@ export const Scorebug: React.FC<ScorebugProps> = ({ variant = 'keeper', awayTeam
 function RankLine({ rank }: { rank: string }) {
   const [open, setOpen] = useState(false)
   const note = rankExplanation(rank)
-  const base = 'max-w-36 text-balance text-center text-[10px] leading-tight opacity-70 sm:max-w-none sm:whitespace-nowrap sm:text-[11px]'
+  const base = 'max-w-36 text-balance text-center text-[10px] leading-tight opacity-70 sm:max-w-full sm:text-[11px]'
   if (!note) return <span data-testid="team-rank" className={base}>{rank}</span>
   return (
-    <span className="relative flex flex-col items-center">
+    <span className="relative flex max-w-full flex-col items-center">
       <button
         type="button"
         data-testid="team-rank"

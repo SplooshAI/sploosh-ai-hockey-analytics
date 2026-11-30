@@ -206,4 +206,13 @@ describe('scorebugColors', () => {
   it('falls back to a neutral color for an unknown team', () => {
     expect(scorebugColors('XXX', 'SEA').away).toBe('#475569')
   })
+
+  it('lets a long standings line wrap inside its column instead of clipping', () => {
+    const rank = '6th in Pacific, 13th in West (5 spots, 7 pts behind WC2)'
+    render(<Scorebug variant="split" awayTeam={{ abbrev: 'SEA', rank }} homeTeam={{ abbrev: 'EDM' }} status="Final" statusClass="" showSog />)
+
+    const line = screen.getByTestId('team-rank')
+    expect(line).toHaveClass('sm:max-w-full')
+    expect(line.className).not.toContain('whitespace-nowrap')
+  })
 })
