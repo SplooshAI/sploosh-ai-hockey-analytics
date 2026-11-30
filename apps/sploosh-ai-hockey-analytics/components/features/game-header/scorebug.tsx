@@ -123,7 +123,7 @@ export const Scorebug: React.FC<ScorebugProps> = ({ variant = 'keeper', awayTeam
     },
     split: {
       // Straight seam on narrow screens so the slash never cuts through the scores; diagonal from sm up
-      box: 'border border-white/20 text-white shadow-lg bg-[linear-gradient(90deg,var(--away)_0%,var(--away)_49.5%,#f8fafc_49.5%,#f8fafc_50.5%,var(--home)_50.5%,var(--home)_100%)] sm:bg-[linear-gradient(115deg,var(--away)_0%,var(--away)_49.5%,#f8fafc_49.5%,#f8fafc_50.5%,var(--home)_50.5%,var(--home)_100%)]',
+      box: 'border border-white/20 text-white shadow-lg bg-[linear-gradient(90deg,var(--away)_0%,var(--away)_49.5%,#f8fafc_49.5%,#f8fafc_50.5%,var(--home)_50.5%,var(--home)_100%)] sm:bg-none sm:bg-[var(--away)]',
       style: { '--away': away, '--home': home } as React.CSSProperties,
       num: 'text-4xl font-black min-[360px]:text-5xl sm:text-6xl drop-shadow-lg',
       plate: plateClass('rounded-md border border-white/40 bg-black/60'),
@@ -199,6 +199,12 @@ export const Scorebug: React.FC<ScorebugProps> = ({ variant = 'keeper', awayTeam
       className={`relative w-full overflow-visible rounded-2xl px-3 sm:px-6 ${look.badge === 'ribbon' ? 'mt-2 pb-12 pt-5' : 'mt-9 pb-3 pt-14'} ${look.box}`}
       style={look.style}
     >
+      {/* The slanted divide turns about the middle of the status plate, so it crosses the plate at every width and height */}
+      {variant === 'split' && (
+        <div aria-hidden className="pointer-events-none absolute inset-0 hidden overflow-hidden rounded-2xl sm:block">
+          <div data-testid="scorebug-divide" className="absolute inset-y-0 left-[calc(50%+2px)] w-full origin-[0_50px] -skew-x-[25deg] border-l-8 border-[#f8fafc] bg-[var(--home)]" />
+        </div>
+      )}
       {look.watermark && (
         <>
           <span className="pointer-events-none absolute bottom-0 left-3 select-none text-7xl font-black text-white/10 sm:text-8xl">{awayTeam?.abbrev}</span>
