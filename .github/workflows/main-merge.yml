@@ -156,46 +156,24 @@ jobs:
         run: |
           echo "Waiting for checks to complete on PR #${{ needs.version-bump.outputs.pr_number }}"
           
-          # Wait for checks to complete (timeout after 10 minutes)
-          timeout=600
-          while [ $timeout -gt 0 ]; do
-            # Get check status using correct fields
-            STATUSES=$(gh pr view ${{ needs.version-bump.outputs.pr_number }} --json statusCheckRollup --jq '.statusCheckRollup.[].state')
-            echo "Current check statuses:"
-            echo "$STATUSES"
-            
-            # Check if any are still pending
-            if echo "$STATUSES" | grep -q "PENDING"; then
-              echo "Checks still running... ($timeout seconds remaining)"
-              sleep 10
-              timeout=$((timeout - 10))
-              continue
-            fi
-            
-            # Check if any failed
-            if echo "$STATUSES" | grep -q "FAILURE"; then
-              echo "Some checks failed!"
-              exit 1
-            fi
-            
-            # If we get here, all checks have completed successfully
-            echo "All checks passed!"
-            
-            # Get the branch name before merging
-            BRANCH_NAME=$(gh pr view ${{ needs.version-bump.outputs.pr_number }} --json headRefName --jq '.headRefName')
-            
-            # Merge the PR
-            gh pr merge ${{ needs.version-bump.outputs.pr_number }} --merge
-            
-            # Delete the branch after successful merge
-            git push origin --delete $BRANCH_NAME
-            echo "Cleaned up branch: $BRANCH_NAME"
-            
-            exit 0
-          done
-          
-          echo "Timeout waiting for checks!"
-          exit 1
+          PR=${{ needs.version-bump.outputs.pr_number }}
+
+          # Watch the checks until they finish, stopping after 10 minutes. A PR with no checks at all is fine.
+          set +e
+          OUTPUT=$(timeout 600 gh pr checks "$PR" --watch --fail-fast 2>&1)
+          STATUS=$?
+          set -e
+          echo "$OUTPUT"
+          if [ "$STATUS" -ne 0 ] && ! echo "$OUTPUT" | grep -q "no checks reported"; then
+            echo "Checks failed or timed out!"
+            exit 1
+          fi
+          echo "All checks passed!"
+
+          BRANCH_NAME=$(gh pr view "$PR" --json headRefName --jq '.headRefName')
+          gh pr merge "$PR" --merge
+          git push origin --delete "$BRANCH_NAME"
+          echo "Cleaned up branch: $BRANCH_NAME"
 
   start-preview-deploy:
     name: Start Deploy Preview
