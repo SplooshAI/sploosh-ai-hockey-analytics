@@ -1,5 +1,11 @@
 [
   {
+    "id": "2026-11-30-quicker-games-list",
+    "date": "2026-11-30",
+    "title": "A quicker games list",
+    "detail": "The list loads with one request instead of one more for every game."
+  },
+  {
     "id": "2026-11-30-whats-new-notice",
     "date": "2026-11-30",
     "title": "See what changed before you refresh",
