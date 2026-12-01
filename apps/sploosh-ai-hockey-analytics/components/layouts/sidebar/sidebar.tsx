@@ -6,6 +6,7 @@ import { GamesList } from '@/components/features/games/list/games-list'
 import { Version } from '../../shared/version/version'
 import { NHLAttribution } from '../../shared/nhl-attribution/nhl-attribution'
 import { SettingsButton } from '@/components/shared/settings/settings-button'
+import { UpdatesSignup } from '@/components/shared/updates/updates-signup'
 import { GamesDatePicker } from '@/components/features/games/date-picker/games-date-picker'
 import { isSameDay, startOfDay } from 'date-fns'
 
@@ -75,6 +76,7 @@ export default function Sidebar({ onClose, onGameSelect, onRefresh, onHome }: Si
 
             <div className="flex-1 min-h-0 overflow-y-auto pb-safe">
                 <div className="p-4">
+                    <UpdatesSignup place="sidebar_top" className="mb-3" />
                     <GamesList
                         date={selectedDate}
                         onGameSelect={onGameSelect}
@@ -84,6 +86,7 @@ export default function Sidebar({ onClose, onGameSelect, onRefresh, onHome }: Si
                         onGamesCountChange={setGamesCount}
                     />
                     <div className="pt-4 mt-4 border-t border-border/50 space-y-3">
+                        <UpdatesSignup place="sidebar_bottom" />
                         <Version />
                         <NHLAttribution variant="sidebar" />
                     </div>

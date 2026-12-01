@@ -50,6 +50,8 @@ interface ShotChartProps {
   gameData: any
   /** Optional className for the container */
   className?: string
+  /** Shown under the chart's Share and Export buttons, above the statistics */
+  belowChart?: React.ReactNode
   /** Whether to show the center ice logo */
   showCenterLogo?: boolean
   /** Center ice logo URL (defaults to NHL logo) */
@@ -80,6 +82,7 @@ function calculateStats(shots: ShotEvent[]): ShotChartStats {
 
 
 export const ShotChart: React.FC<ShotChartProps> = ({
+  belowChart,
   gameData,
   className = '',
   showCenterLogo = false,
@@ -735,6 +738,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({
             Export
           </button>
         </div>
+        {belowChart}
         {exportOpen && (
           <ShotChartExportDialog
             build={buildExport}

@@ -336,7 +336,7 @@ function HomeContent() {
       {!playByPlayData && !loading && !error && !isRateLimited && (
         <div className="text-center text-muted-foreground pt-16">
           <div className="flex justify-center pb-6">
-            <UpdatesSignup place="header" />
+            <UpdatesSignup place="home" />
           </div>
           <div className="flex justify-center items-center w-full h-full">
             <NHLEdgeHockeyRink
@@ -471,7 +471,9 @@ function HomeContent() {
                   gameData={{...playByPlayData, ...gameCenterData}}
                   showCenterLogo={true}
                   centerIceLogo={cachedLogoUrl}
+                  belowChart={<UpdatesSignup place="under_chart" className="mt-2" />}
                 />
+                <UpdatesSignup place="under_stats" className="mt-6" />
                 <GameQrCodes
                   gameId={playByPlayData.id}
                   gameCenterLink={`/gamecenter/${playByPlayData.id}/recap`}

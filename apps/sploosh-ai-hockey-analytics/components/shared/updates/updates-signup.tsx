@@ -8,7 +8,7 @@ import { Mail } from 'lucide-react'
 import { captureUpdatesOpened, type SignupPlace } from '@/lib/analytics'
 import { LoadingRink, RINK_CROSSING_MS } from './loading-rink'
 import { showSignupForm } from '@/lib/updates'
-import { SIGNUP_LABEL, SIGNUP_SHORT } from './signup-label'
+import { SIGNUP_LABEL, SIGNUP_SHORT, SIGNUP_TINY } from './signup-label'
 
 export function UpdatesSignup({ place, className = '' }: { place: SignupPlace; className?: string }) {
   const [open, setOpen] = useState(false)
@@ -47,7 +47,8 @@ export function UpdatesSignup({ place, className = '' }: { place: SignupPlace; c
           className={`inline-flex min-h-11 max-w-full items-center justify-center gap-2 whitespace-nowrap rounded-md border bg-background px-3 py-2 text-[clamp(13px,3.8vw,14px)] font-medium text-foreground hover:bg-muted ${className}`}
         >
           <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span className="@md:hidden">{SIGNUP_SHORT}</span>
+          <span className="@[16rem]:hidden">{SIGNUP_TINY}</span>
+          <span className="hidden @[16rem]:inline @md:hidden">{SIGNUP_SHORT}</span>
           <span className="hidden @md:inline">{SIGNUP_LABEL}</span>
         </button>
       </div>
