@@ -3,6 +3,9 @@
   "version": "2.57.3",
   "description": "Explore hockey data from the NHL EDGE API.",
   "scripts": {
+    "open": "npm run open:web",
+    "open:web": "open https://hockey-preview.sploosh.ai",
+    "open:posthog": "open https://us.posthog.com/project/774446/home",
     "dev": "npm run dev --prefix apps/sploosh-ai-hockey-analytics",
     "build": "npm run build --prefix apps/sploosh-ai-hockey-analytics",
     "lint": "npm run lint --prefix apps/sploosh-ai-hockey-analytics",

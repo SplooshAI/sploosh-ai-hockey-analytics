@@ -11,6 +11,16 @@ Follow NHL games with live scores, interactive shot charts, and play-by-play.
 - Play-by-play cards with the score and shots at each moment, a zoomed rink, and goal replays
 - Share a game, a play, or a filtered view, each with its own preview card
 
+## Open the app
+
+On macOS, these commands open the app and its PostHog project in your default browser.
+
+```bash
+npm run open  # Alias for open:web
+npm run open:web
+npm run open:posthog
+```
+
 ## Quick start
 
 Everything installs and runs in Docker. With Docker Desktop running:
