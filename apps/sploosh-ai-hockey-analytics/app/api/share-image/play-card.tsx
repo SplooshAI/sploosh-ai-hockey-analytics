@@ -1,4 +1,4 @@
-import { SITE } from '@/lib/constants'
+import { BrandRibbon } from './brand-ribbon'
 import { RINK_VIEWS, rinkShapes } from '@/components/features/game-timeline/mini-rink'
 import type { PlaySummary } from '@/lib/play-share'
 import type { ZoomLevel } from '@/lib/utils/event-view'
@@ -65,7 +65,7 @@ export function PlayCard({ play, away, home, matchup, arena, city, details, masc
       </div>
 
       <div style={{ display: 'flex', flexGrow: 1, alignItems: 'center', justifyContent: 'space-between', paddingLeft: 48, borderLeft: `18px solid ${color}` }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14, width: spot ? 700 : 1060 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, width: spot ? 700 : 1060 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
             <span style={{ fontSize: 40, fontWeight: 900, letterSpacing: 3, color: '#bae6fd', textTransform: 'uppercase' }}>
               {[play.kind, play.team].filter(Boolean).join(' · ')}
@@ -84,6 +84,10 @@ export function PlayCard({ play, away, home, matchup, arena, city, details, masc
               Watch the replay
             </div>
           )}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 2, marginTop: 6 }}>
+            <span style={{ fontSize: 21, fontWeight: 700, color: '#e2e8f0' }}>{matchup}</span>
+            <span style={{ fontSize: 18, color: '#94a3b8' }}>{details}</span>
+          </div>
         </div>
         {spot && rink && (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, width: 380 }}>
@@ -95,16 +99,7 @@ export function PlayCard({ play, away, home, matchup, arena, city, details, masc
         )}
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 118, padding: '0 40px', backgroundColor: '#f8fafc', color: '#0f172a' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          {mascot && <img src={mascot} width={46} height={41} alt="" />}
-          <span style={{ fontSize: 28, fontWeight: 800, whiteSpace: 'nowrap' }}>{SITE.name}</span>
-        </div>
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
-          <span style={{ fontSize: 26, fontWeight: 800 }}>{matchup}</span>
-          <span style={{ fontSize: 19, color: '#475569' }}>{details}</span>
-        </div>
-      </div>
+      <BrandRibbon away={away.color} home={home.color} mascot={mascot} />
     </div>
   )
 }

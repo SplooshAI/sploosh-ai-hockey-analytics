@@ -30,7 +30,8 @@ describe('play card rink', () => {
     expect(html).toContain(`viewBox="${RINK_VIEWS.full.box}"`)
     expect(html).not.toContain(' ft<')
     expect(html).not.toContain('stroke-dasharray')
-    expect(html).not.toContain('<polygon points')
+    // The footer has its own shapes, so look only above it
+    expect(html.split('position:relative;width:1200px')[0]).not.toContain('<polygon points')
   })
 
   it.each(['left-end', 'neutral', 'right-end'] as const)('zooms a penalty to the %s view and names whose zone it is', (zoom) => {
@@ -56,5 +57,11 @@ describe('play card rink', () => {
     expect(html).toContain('1st Period - 11:00')
     expect(html).toContain('4 SOG')
     expect(html).toContain('2 SOG')
+  })
+
+  it('keeps the matchup and date, and closes with the brand footer', () => {
+    const html = render(undefined)
+    for (const text of ['A vs B', 'Today', 'Sploosh.AI: Hockey Analytics']) expect(html).toContain(text)
+    expect(html.indexOf('A vs B')).toBeLessThan(html.indexOf('Sploosh.AI: Hockey Analytics'))
   })
 })
