@@ -34,7 +34,14 @@ port, run `npm run docker:up:detach` once.
 - One page at a time with a 10 second pause (`SMOKE_PAUSE_MS`). The NHL limits requests, and the live site's
   visitors share that limit, so do not run it back to back or during busy games
 - Failures leave a screenshot and trace in `e2e/test-results/`
-- Not part of CI
+- Not part of the PR checks. It runs against the live site every night, see below
+
+## Nightly run
+
+[nightly-smoke.yml](../.github/workflows/nightly-smoke.yml) runs the whole suite against
+<https://hockey-preview.sploosh.ai> at 09:17 UTC. GitHub emails a failed run, and its screenshots and traces are
+attached to the run as `smoke-failures`. To run it by hand: Actions, Nightly Smoke Test, Run workflow, with an
+optional test name filter.
 
 ## Adding a game
 
