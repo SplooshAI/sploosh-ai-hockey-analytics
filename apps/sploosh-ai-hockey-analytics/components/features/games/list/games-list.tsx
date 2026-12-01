@@ -7,7 +7,7 @@ import { RefreshSettings } from '@/components/shared/refresh/refresh-settings'
 import { ErrorMessage } from '@/components/shared/error'
 import { getFriendlyErrorMessage } from '@/lib/utils/error-messages'
 import type { NHLEdgeGame } from '@/lib/api/nhl-edge/types/nhl-edge'
-import { getScores, getGameCenter } from '@/lib/api/nhl-edge'
+import { getScores } from '@/lib/api/nhl-edge'
 import { useDebounce } from '@/hooks/use-debounce'
 import { GamesListSkeleton } from './games-list-skeleton'
 import { shouldEnableAutoRefresh } from '@/lib/utils/game-state'
@@ -51,46 +51,16 @@ export function GamesList({ date, onGameSelect, onClose, onRefresh, onLoadingCha
             if (error) setError(null)
 
             const currentFormattedDate = format(date, 'yyyy-MM-dd')
-            const scoresData = await getScores(currentFormattedDate)
+            // One request: the server adds each game's special event and city to the scores
+            const scoresData = await getScores(currentFormattedDate, { details: true })
+            if (!Array.isArray(scoresData.games)) throw new Error('Incomplete scores')
 
-            // If this is a refresh (same date) and we have existing games with special events
-            if (currentFormattedDate === currentDateRef.current && games.length > 0) {
-                // Only fetch game center for games transitioning from PRE to LIVE
-                const enrichedGames = await Promise.all(
-                    scoresData.games.map(async (game) => {
-                        const existingGame = games.find(g => g.id === game.id)
-
-                        // If game transitioned from PRE to LIVE, fetch fresh game center data
-                        if (existingGame?.gameState === 'PRE' && game.gameState === 'LIVE') {
-                            try {
-                                const gameCenterData = await getGameCenter(game.id.toString())
-                                return { ...game, ...gameCenterData }
-                            } catch (error) {
-                                console.error(`Failed to fetch game center data for game ${game.id}:`, error)
-                                return keepGameDetails(game, existingGame)
-                            }
-                        }
-
-                        // Otherwise, merge new scores data with what only the first load fetched
-                        return keepGameDetails(game, existingGame)
-                    })
-                )
-                setGames(enrichedGames)
-            } else {
-                // New date or initial load - fetch game center data for all games
-                const enrichedGames = await Promise.all(
-                    scoresData.games.map(async (game) => {
-                        try {
-                            const gameCenterData = await getGameCenter(game.id.toString())
-                            return { ...game, ...gameCenterData }
-                        } catch (error) {
-                            console.error(`Failed to fetch game center data for game ${game.id}:`, error)
-                            return game
-                        }
-                    })
-                )
-                setGames(enrichedGames)
-            }
+            // A refresh keeps what an earlier answer had, in case the details were missing this time
+            setGames(
+                currentFormattedDate === currentDateRef.current && games.length > 0
+                    ? scoresData.games.map((game) => keepGameDetails(game, games.find((g) => g.id === game.id)))
+                    : scoresData.games
+            )
 
             // Update the current date ref after successful fetch
             currentDateRef.current = currentFormattedDate
@@ -165,20 +135,9 @@ export function GamesList({ date, onGameSelect, onClose, onRefresh, onLoadingCha
 
             const fetchData = async (attemptNumber = 0) => {
                 try {
-                    const scoresData = await getScores(formattedDate)
-
-                    // Always fetch game center data for new dates
-                    const enrichedGames = await Promise.all(
-                        scoresData.games.map(async (game) => {
-                            try {
-                                const gameCenterData = await getGameCenter(game.id.toString())
-                                return { ...game, ...gameCenterData }
-                            } catch (error) {
-                                console.error(`Failed to fetch game center data for game ${game.id}:`, error)
-                                return game
-                            }
-                        })
-                    )
+                    const scoresData = await getScores(formattedDate, { details: true })
+                    if (!Array.isArray(scoresData.games)) throw new Error('Incomplete scores')
+                    const enrichedGames = scoresData.games
 
                     setGames(enrichedGames)
                     setLastRefreshTime(new Date())

@@ -72,6 +72,8 @@ function HomeContent() {
   const reportedGameRef = useRef<number | null>(null)
   const selectedGameIdRef = useRef<number | null>(null)
   const abortControllerRef = useRef<AbortController | null>(null)
+  // The game whose records and standings are in hand: they do not change while it is played
+  const teamInfoFor = useRef<number | null>(null)
 
   const rateLimitCooldown = useRef<RateLimitCooldown | null>(null)
   const rateLimitTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -151,7 +153,7 @@ function HomeContent() {
 
         // Best effort: learn from the scores feed whether this is a neutral-site game. A failure only
         // means no neutral-site badge; it never blocks the game.
-        if (playByPlayData?.gameDate) {
+        if (playByPlayData?.gameDate && teamInfoFor.current !== gameId) {
           fetch(`/api/nhl/scores?date=${playByPlayData.gameDate}`, { signal: abortController.signal })
             .then((response) => response.json())
             .then(async (scores) => {
@@ -165,6 +167,8 @@ function HomeContent() {
                 .then((response) => (response.ok ? response.json() : null))
                 .catch(() => null)
               setHeaderTeamInfo({ gameId, awayRecord: scoreGame?.awayTeam?.record, homeRecord: scoreGame?.homeTeam?.record, standings: standingsByTeam(standings) })
+              // Only once both answered, so a failure is tried again on the next refresh
+              if (scoreGame && standings) teamInfoFor.current = gameId
             })
             .catch(() => {})
         }

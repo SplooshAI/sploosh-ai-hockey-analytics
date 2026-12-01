@@ -27,6 +27,10 @@ The page asks its own `/api/nhl/*` routes, which ask the NHL. The browser keeps 
 and shows it if a refresh fails. When the NHL answers 429, the page says so and retries by itself. Live games
 refresh every 20 seconds.
 
+The games list is one request. The server adds each game's special event and arena city, which the scores feed does
+not send, and keeps them for six hours (`lib/api/nhl-edge/server/game-details.ts`). A game page asks for records
+and standings once.
+
 ```mermaid
 sequenceDiagram
     participant B as Browser
@@ -38,8 +42,8 @@ sequenceDiagram
         B->>A: /api/nhl/play-by-play and game-center
         A->>N: play-by-play and landing
     and The sidebar
-        B->>A: /api/nhl/scores, then game-center per game
-        A->>N: score and landing
+        B->>A: /api/nhl/scores?details=1
+        A->>N: score, plus landing per game at most every few hours
     end
     B->>A: /api/nhl/scores and standings for the game's date
     A->>N: score and standings
