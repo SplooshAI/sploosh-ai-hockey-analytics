@@ -45,10 +45,10 @@ describe('UpdateNotice', () => {
     expect(screen.getByRole('status')).toHaveTextContent('A new version is ready')
     expect(screen.getByRole('status')).toHaveTextContent(`You have v${current}, the latest is v99.0.0`)
     expect(captureUpdateNotice).toHaveBeenCalledTimes(1)
-    expect(captureUpdateNotice).toHaveBeenCalledWith('update_notice_shown', current, '99.0.0')
+    expect(captureUpdateNotice).toHaveBeenCalledWith('update_notice_shown', current, '99.0.0', 0)
     fireEvent.click(screen.getByRole('button', { name: 'Refresh' }))
     expect(reload).toHaveBeenCalledOnce()
-    expect(captureUpdateNotice).toHaveBeenCalledWith('update_notice_refreshed', current, '99.0.0')
+    expect(captureUpdateNotice).toHaveBeenCalledWith('update_notice_refreshed', current, '99.0.0', 0)
   })
 
   it('asks when the window regains focus', async () => {
@@ -79,5 +79,18 @@ describe('UpdateNotice', () => {
     send.mockRejectedValueOnce(new Error('offline'))
     await comeBack()
     expect(screen.queryByRole('status')).toBeNull()
+  })
+
+  it('names what a refresh would bring, and does not greet with it again', async () => {
+    const fresh = [1, 2, 3, 4].map((n) => ({ id: `2099-01-0${n}-x`, date: `2099-01-0${n}`, title: `Change ${n}`, detail: '' }))
+    send.mockResolvedValueOnce(new Response(JSON.stringify({ version: '99.0.0', releases: fresh })))
+    render(<UpdateNotice reload={vi.fn()} />)
+    await comeBack()
+    const list = screen.getByTestId('change-list')
+    expect(list).toHaveTextContent('Change 1')
+    expect(list).toHaveTextContent('and 1 more')
+    expect(screen.getByRole('link', { name: "What's new" })).toHaveAttribute('href', '/whats-new')
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh' }))
+    expect(window.localStorage.getItem('hockey-news-seen')).toBe('2099-01-01-x')
   })
 })

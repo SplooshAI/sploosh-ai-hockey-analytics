@@ -1,0 +1,68 @@
+[
+  {
+    "id": "2026-11-30-whats-new-notice",
+    "date": "2026-11-30",
+    "title": "See what changed before you refresh",
+    "detail": "The new version notice lists what is new since the one you have open."
+  },
+  {
+    "id": "2026-11-30-replays-reachable",
+    "date": "2026-11-30",
+    "title": "Goal replays are easier to open",
+    "detail": "Goal stars sit on top, with a gold outline, and the shot card stays on screen."
+  },
+  {
+    "id": "2026-11-30-puck-drop",
+    "date": "2026-11-30",
+    "title": "Puck drop countdown",
+    "detail": "A game that has not started counts down to the second."
+  },
+  {
+    "id": "2026-11-30-share-cards",
+    "date": "2026-11-30",
+    "title": "New share cards",
+    "detail": "The shot chart leads a game card, play cards show shots on goal, and exports carry our footer."
+  },
+  {
+    "id": "2026-11-30-phones",
+    "date": "2026-11-30",
+    "title": "Tidier on phones and tablets",
+    "detail": "Centered scores and rinks, and standings that no longer clip."
+  },
+  {
+    "id": "2026-11-28-share-play",
+    "date": "2026-11-28",
+    "title": "Share any goal or penalty",
+    "detail": "A link opens right on the play, with its own preview card, and a goal can start its replay."
+  },
+  {
+    "id": "2026-11-28-share-view",
+    "date": "2026-11-28",
+    "title": "Share your view",
+    "detail": "Send a shot chart or play-by-play with your filters already set."
+  },
+  {
+    "id": "2026-11-28-export",
+    "date": "2026-11-28",
+    "title": "Export the shot chart",
+    "detail": "Preview it, add a scorebug, legend, or team stats, then save SVG, PNG, or JPG."
+  },
+  {
+    "id": "2026-11-28-sticky-score",
+    "date": "2026-11-28",
+    "title": "A scoreboard that follows you",
+    "detail": "The score stays on screen while you scroll."
+  },
+  {
+    "id": "2026-11-28-analytics-switches",
+    "date": "2026-11-28",
+    "title": "You are in charge of analytics",
+    "detail": "The gear has a switch for each kind, and one for all of it."
+  },
+  {
+    "id": "2026-11-28-feedback",
+    "date": "2026-11-28",
+    "title": "Tell us what you think",
+    "detail": "Report a bug or ask for a feature from the gear."
+  }
+]
