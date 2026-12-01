@@ -88,24 +88,24 @@ const GoalMarker: React.FC<{
       >
         {tooltip && <title>{tooltip}</title>}
       </circle>
-      {/* Visual star marker */}
+      {/* The star as the legend shows it: team color with a gold outline */}
       <polygon
+        data-testid="goal-star"
         points={points}
         fill={color}
-        stroke="#FFFFFF"
-        strokeWidth={isHovered ? 4 : 3}
+        stroke="#FFD700"
+        strokeWidth={isHovered ? 6 : 5}
         className="pointer-events-none transition-all duration-200"
         style={{ filter: isHovered ? `drop-shadow(0 0 8px ${color})` : 'none' }}
       />
-      {/* Team color accent ring */}
+      {/* A dark edge so the gold stands out on white ice */}
       <polygon
         points={points}
         fill="none"
-        stroke={color}
+        stroke="#111827"
         strokeWidth={isHovered ? 2 : 1.5}
-        strokeDasharray="none"
         className="pointer-events-none transition-all duration-200"
-        style={{ transform: 'scale(1.15)', transformOrigin: `${cx}px ${cy}px` }}
+        style={{ transform: 'scale(1.2)', transformOrigin: `${cx}px ${cy}px` }}
       />
     </g>
   )
