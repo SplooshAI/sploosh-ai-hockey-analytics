@@ -12,9 +12,6 @@ on:
         description: 'Run only tests whose name matches this (blank runs everything)'
         required: false
         default: ''
-  push:
-    branches:
-      - '*/nightly-smoke-test'
 
 permissions:
   contents: read
@@ -37,7 +34,7 @@ jobs:
       SMOKE_BASE_URL: https://hockey-preview.sploosh.ai
       CI: '1'
       HOME: /root
-      ONLY: ${{ github.event_name == 'push' && '4-2 win|page / loads' || inputs.only }}
+      ONLY: ${{ inputs.only }}
     steps:
       - uses: actions/checkout@v4
 
