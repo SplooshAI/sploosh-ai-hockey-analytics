@@ -1,0 +1,53 @@
+name: Nightly Smoke Test
+
+# The browser smoke test in e2e/ against the live site, early in the US morning when no games are on,
+# so it does not share the NHL request limit with busy visitors. Also runs by hand from the Actions tab.
+on:
+  schedule:
+    # 09:17 UTC: 4:17am Eastern in winter, 5:17am in summer
+    - cron: '17 9 * * *'
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'Run only tests whose name matches this (blank runs everything)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: Smoke test the live site
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    concurrency:
+      group: nightly-smoke
+      cancel-in-progress: false
+    # The same image the local smoke test runs in. Keep the version in step with e2e/package.json
+    container:
+      image: mcr.microsoft.com/playwright:v1.64.1-noble
+    defaults:
+      run:
+        working-directory: e2e
+    env:
+      SMOKE_BASE_URL: https://hockey-preview.sploosh.ai
+      CI: '1'
+      HOME: /root
+      ONLY: ${{ inputs.only }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Run the smoke test
+        run: npx playwright test ${ONLY:+--grep "$ONLY"}
+
+      - name: Keep screenshots and traces from a failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-failures
+          path: e2e/test-results/
+          retention-days: 14
