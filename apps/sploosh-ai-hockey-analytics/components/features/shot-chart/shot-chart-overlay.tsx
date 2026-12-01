@@ -285,7 +285,8 @@ export const ShotChartOverlay: React.FC<ShotChartOverlayProps> = ({
 
   return (
     <g className={className}>
-      {shots.map((shot, idx) => {
+      {/* Goals are drawn last, so later shots at the net cannot cover a star and its replay */}
+      {[...shots].sort((a, b) => Number(a.result === 'goal') - Number(b.result === 'goal')).map((shot, idx) => {
         const { cx, cy } = transformCoordinates(shot.xCoord, shot.yCoord)
         // Use team colors with automatic contrast adjustment
         const color = (homeTeamId && awayTeamId) 

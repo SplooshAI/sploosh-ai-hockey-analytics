@@ -15,6 +15,11 @@ describe('shot chart export dialog', () => {
   })
   afterEach(cleanup)
 
+  it('sits above the floating scroll button, so its bottom buttons can be tapped', () => {
+    render(<ShotChartExportDialog build={() => null} fileName={() => 'chart.svg'} onExported={vi.fn()} onClose={vi.fn()} />)
+    expect(screen.getByRole('dialog').parentElement).toHaveClass('z-60')
+  })
+
   const setup = () => {
     const props = {
       build: vi.fn(() => document.createElementNS('http://www.w3.org/2000/svg', 'svg')),

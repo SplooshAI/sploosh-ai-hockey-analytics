@@ -113,7 +113,8 @@ export const ShotTooltip: React.FC<ShotTooltipProps> = ({
 
         // Check if tooltip would go off top edge
         if (y - tooltipHeight - gap < 20) {
-          // Position below the marker instead
+          // Position below the marker instead, pulled up as far as needed to keep its last button on screen
+          finalY = Math.max(0, Math.min(y, viewportHeight - tooltipHeight - gap - 12))
           transform = `translate(-50%, ${gap}px)`
         }
       }
@@ -143,7 +144,7 @@ export const ShotTooltip: React.FC<ShotTooltipProps> = ({
   return (
     <div
       ref={tooltipRef}
-      className="fixed z-50 transition-all duration-200 pointer-events-auto"
+      className="fixed z-60 max-h-[calc(100dvh-24px)] overflow-y-auto transition-all duration-200 pointer-events-auto"
       style={tooltipStyle}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
