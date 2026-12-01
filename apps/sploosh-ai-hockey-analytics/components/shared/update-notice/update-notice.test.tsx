@@ -43,6 +43,7 @@ describe('UpdateNotice', () => {
     await comeBack()
     await tick()
     expect(screen.getByRole('status')).toHaveTextContent('A new version is ready')
+    expect(screen.getByRole('status')).toHaveTextContent(`You have v${current}, the latest is v99.0.0`)
     expect(captureUpdateNotice).toHaveBeenCalledTimes(1)
     expect(captureUpdateNotice).toHaveBeenCalledWith('update_notice_shown', current, '99.0.0')
     fireEvent.click(screen.getByRole('button', { name: 'Refresh' }))
