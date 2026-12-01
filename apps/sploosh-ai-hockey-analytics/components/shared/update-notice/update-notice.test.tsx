@@ -42,7 +42,7 @@ describe('UpdateNotice', () => {
     live = '99.0.0'
     await comeBack()
     await tick()
-    expect(screen.getByRole('status')).toHaveTextContent('A new version is ready')
+    expect(screen.getByRole('status')).toHaveTextContent('A new version is available')
     expect(screen.getByRole('status')).toHaveTextContent(`You have v${current}, the latest is v99.0.0`)
     expect(captureUpdateNotice).toHaveBeenCalledTimes(1)
     expect(captureUpdateNotice).toHaveBeenCalledWith('update_notice_shown', current, '99.0.0', 0)
@@ -55,7 +55,7 @@ describe('UpdateNotice', () => {
     render(<UpdateNotice />)
     live = '99.0.0'
     await act(async () => void window.dispatchEvent(new Event('focus')))
-    expect(screen.getByRole('status')).toHaveTextContent('A new version is ready')
+    expect(screen.getByRole('status')).toHaveTextContent('A new version is available')
   })
 
   it('stays away after Later until an even newer version', async () => {

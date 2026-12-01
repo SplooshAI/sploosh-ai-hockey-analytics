@@ -63,7 +63,7 @@ export function UpdateNotice({ reload = () => window.location.reload() }: { relo
       className="fixed inset-x-3 bottom-24 z-40 mx-auto flex max-w-md flex-wrap items-center justify-center gap-x-3 gap-y-2 rounded-xl border border-white/20 bg-slate-900 p-3 text-white shadow-2xl sm:bottom-8"
     >
       <div className="w-full text-center">
-        <p className="text-sm font-semibold">A new version is ready</p>
+        <p className="text-sm font-semibold">A new version is available</p>
         <p className="text-xs text-slate-300 tabular-nums">
           You have <span className="whitespace-nowrap">v{current}</span>, the latest is{' '}
           <span className="whitespace-nowrap font-semibold text-white">v{latest}</span>
