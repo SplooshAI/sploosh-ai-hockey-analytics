@@ -33,8 +33,16 @@ describe('shot chart export', () => {
   })
 
   it('adds only the scorebug above the rink', () => {
-    expect(result.getAttribute('viewBox')).toBe('-75 -245 2550 1340')
+    expect(result.getAttribute('viewBox')).toBe('-75 -245 2550 1514')
     expect(result.textContent).not.toContain('sploosh.ai')
+  })
+
+  it('closes with the score bug footer in both team colors', () => {
+    const brand = result.querySelector('[data-export="brand"]')
+    expect(brand?.textContent).toBe('Sploosh.AI: Hockey Analytics')
+    expect(brand?.getAttribute('transform')).toBe('translate(-75 1095)')
+    expect(Array.from(brand!.querySelectorAll('polygon'), (p) => p.getAttribute('fill'))).toEqual(['#001628', '#FF4C00', '#f8fafc'])
+    expect(brand?.querySelector('image')?.getAttribute('href')).toBe('/sploosh.ai/sploosh-ai-character-transparent.png')
   })
 
   it('adds the legend and team stats only when asked', () => {
@@ -47,7 +55,7 @@ describe('shot chart export', () => {
     expect(full.querySelector('[data-export="legend"]')?.textContent).toContain('Miss/Block')
     expect(full.querySelector('[data-export="stats"]')?.textContent).toContain('Seattle Kraken')
     expect(full.querySelector('[data-export="stats"]')?.textContent).toContain('54')
-    expect(full.getAttribute('viewBox')).toBe('-75 -245 2550 2070')
+    expect(full.getAttribute('viewBox')).toBe('-75 -245 2550 2244')
   })
 
   it('names the file after the game', () => {

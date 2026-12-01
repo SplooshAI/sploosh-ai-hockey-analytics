@@ -1,3 +1,6 @@
+import { RIBBON_DIVIDE, RIBBON_ROBOT, RIBBON_SHADE, ribbonLayout } from '@/lib/brand-ribbon'
+import { SITE } from '@/lib/constants'
+
 export type ExportFormat = 'svg' | 'png' | 'jpg'
 
 export type ScorebugSize = 'small' | 'large'
@@ -46,6 +49,8 @@ const SCOREBUGS = { small: { scale: 0.75, room: 170 }, large: { scale: 1.65, roo
 const BUG = { side: 520, middle: 360, height: 170 }
 const LEGEND_HEIGHT = 130
 const STATS_HEIGHT = 600
+// The same proportion of the width as on a share card
+export const RIBBON_HEIGHT = 174
 
 function text(content: string, x: number, y: number, size: number, extra: Record<string, string> = {}) {
   const el = document.createElementNS(SVG_NS, 'text')
@@ -59,6 +64,31 @@ function shape(tag: 'rect' | 'circle' | 'image' | 'line' | 'polygon', attributes
   const el = document.createElementNS(SVG_NS, tag)
   for (const [name, value] of Object.entries(attributes)) el.setAttribute(name, String(value))
   return el
+}
+
+// The score bug's footer, closing every export
+function ribbon(away: string, home: string, top: number) {
+  const { away: awayPoints, home: homePoints, divide, fontSize, robot, gap } = ribbonLayout(VIEW.width, RIBBON_HEIGHT)
+  const group = document.createElementNS(SVG_NS, 'g')
+  group.setAttribute('data-export', 'brand')
+  group.setAttribute('transform', `translate(${VIEW.x} ${top})`)
+  group.appendChild(shape('polygon', { points: awayPoints, fill: away }))
+  group.appendChild(shape('polygon', { points: homePoints, fill: home }))
+  group.appendChild(shape('polygon', { points: divide, fill: RIBBON_DIVIDE }))
+  group.appendChild(shape('rect', { x: 0, y: 0, width: VIEW.width, height: RIBBON_HEIGHT, fill: RIBBON_SHADE }))
+  // The name is held to a set width, so the pair stays centered whatever font the viewer has
+  const nameWidth = Math.round(SITE.name.length * fontSize * 0.56)
+  const left = (VIEW.width - (robot.width + gap + nameWidth)) / 2
+  group.appendChild(shape('image', { href: RIBBON_ROBOT, x: left, y: (RIBBON_HEIGHT - robot.height) / 2, width: robot.width, height: robot.height }))
+  group.appendChild(
+    text(SITE.name, left + robot.width + gap, RIBBON_HEIGHT / 2 + fontSize * 0.35, fontSize, {
+      fill: '#FFFFFF',
+      'font-weight': 'bold',
+      textLength: String(nameWidth),
+      lengthAdjust: 'spacingAndGlyphs',
+    }),
+  )
+  return group
 }
 
 /** Points an NHL logo at this site, which can hand its contents to the saved file */
@@ -172,7 +202,7 @@ export function buildShotChartSvg(
 ): SVGSVGElement {
   const svg = rink.cloneNode(true) as SVGSVGElement
   const { room } = SCOREBUGS[size]
-  const height = VIEW.height + room + (extras.legend ? LEGEND_HEIGHT : 0) + (extras.stats ? STATS_HEIGHT : 0)
+  const height = VIEW.height + room + (extras.legend ? LEGEND_HEIGHT : 0) + (extras.stats ? STATS_HEIGHT : 0) + RIBBON_HEIGHT
   const top = VIEW.y - room
   svg.removeAttribute('class')
   svg.setAttribute('viewBox', `${VIEW.x} ${top} ${VIEW.width} ${height}`)
@@ -196,6 +226,7 @@ export function buildShotChartSvg(
     below += LEGEND_HEIGHT
   }
   if (extras.stats) svg.appendChild(statsCards(extras.stats, below))
+  svg.appendChild(ribbon(bug.away.color, bug.home.color, top + height - RIBBON_HEIGHT))
 
   return svg
 }

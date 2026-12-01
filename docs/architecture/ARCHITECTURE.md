@@ -83,11 +83,15 @@ flowchart TD
     C -->|no| F[Play-by-play from the NHL]
     F -->|failed| HOME[Redirect to /opengraph-image]
     F --> E{Known play?}
-    E -->|yes| PLAY[PlayCard: score bug with shots on goal,<br/>details, zoomed rink]
-    E -->|no| GAME[GameCard: score bug, full-rink shot chart,<br/>Zamboni before puck drop]
+    E -->|yes| PLAY[PlayCard: score bug with shots on goal,<br/>details, zoomed rink, brand footer]
+    E -->|no| GAME[GameCard: score bug, full-rink shot chart,<br/>Zamboni before puck drop, brand footer]
     PLAY --> OUT
     GAME --> OUT
 ```
+
+Every share card and shot chart export closes with the same footer as the main score bug. Its shape is in
+`lib/brand-ribbon.ts`; `app/api/share-image/brand-ribbon.tsx` draws it on cards and `lib/shot-chart-export.ts` in
+SVG, PNG, and JPG files. The app's own link image is the robot and name already, so it has no footer.
 
 Cards are kept 30 seconds for a live game and an hour for a finished one, at most 100 (`lib/share-image-cache.ts`).
 
