@@ -57,11 +57,8 @@ capture_ref() {
   echo "==> [$label] serving on :$port"
   ( cd "$app" && exec npx --no-install next start -p "$port" ) >"$WORK/$label-server.log" 2>&1 &
   SERVER_PID=$!
-  for _ in $(seq 1 60); do
-    curl -fsS -o /dev/null "http://localhost:$port/" 2>/dev/null && break
-    sleep 1
-  done
-  curl -fsS -o /dev/null "http://localhost:$port/" || { echo "Server did not start:" >&2; tail -20 "$WORK/$label-server.log" >&2; exit 1; }
+  # curl retries until the server answers
+  curl -fsS -o /dev/null --retry 60 --retry-connrefused --retry-all-errors --retry-delay 1 "http://localhost:$port/" || { echo "Server did not start:" >&2; tail -20 "$WORK/$label-server.log" >&2; exit 1; }
 
   echo "==> [$label] capturing"
   node "$HERE/capture.mjs" "http://localhost:$port" "$OUT" "$label"

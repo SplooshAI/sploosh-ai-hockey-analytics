@@ -150,7 +150,8 @@ if [[ "$OUTCOME" == "all" ]]; then
     for outcome in "${outcomes[@]}"; do
         echo ""
         launch_game "$outcome"
-        sleep 1  # Small delay between launches
+        # Pacing only: opening a tab gives nothing to wait on, so this short delay is the one sleep kept
+        sleep 1
     done
 else
     # Check if outcome is valid

@@ -45,11 +45,6 @@ jobs:
 
       - name: Verify the public site
         run: |
-          for i in $(seq 1 12); do
-            code=$(curl -s -o /dev/null --max-time 15 -w '%{http_code}' https://hockey-preview.sploosh.ai/ || true)
-            echo "Attempt $i: https://hockey-preview.sploosh.ai/ -> ${code:-000}"
-            [ "$code" = "200" ] && exit 0
-            sleep 10
-          done
-          echo "Site did not return 200 after the deploy"
-          exit 1
+          # curl retries until the site answers, so no sleeping loop is needed
+          curl -fsS -o /dev/null --max-time 15 --retry 12 --retry-all-errors --retry-delay 10 https://hockey-preview.sploosh.ai/ \
+            || { echo "Site did not return 200 after the deploy"; exit 1; }

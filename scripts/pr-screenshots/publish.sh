@@ -59,11 +59,8 @@ RAW="https://raw.githubusercontent.com/$SLUG/$PUB_SHA/$DEST"
 # Every image must actually be reachable before the Markdown is used.
 for f in "$DIR"/*.png; do
   url="$RAW/$(basename "$f")"
-  for _ in 1 2 3 4 5 6; do
-    [ "$(curl -s -o /dev/null -w '%{http_code}' "$url")" = 200 ] && continue 2
-    sleep 2
-  done
-  echo "Image not reachable: $url" >&2; exit 1
+  curl -fsS -o /dev/null --retry 14 --retry-all-errors --retry-delay 2 "$url" \
+    || { echo "Image not reachable: $url" >&2; exit 1; }
 done
 
 echo "| Page | Before | After |"
