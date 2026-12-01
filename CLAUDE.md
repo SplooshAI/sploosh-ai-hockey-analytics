@@ -17,6 +17,9 @@ Say plainly in the PR anything that was not checked, such as Safari or a real ph
 
 After a change to how games, filters, export, or sharing work, run the smoke test (`e2e/README.md`).
 
+**Tell visitors.** A change they would notice gets an entry at the top of `apps/sploosh-ai-hockey-analytics/lib/releases.json`
+in the same pull request. It feeds the new version notice, the welcome back greeting, and What's new.
+
 ## Install and run in Docker, always
 
 Use **this project's own Docker Compose setup** for every dependency install, test run, build, upgrade, and local run.

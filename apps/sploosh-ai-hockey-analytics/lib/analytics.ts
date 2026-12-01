@@ -401,10 +401,10 @@ export function captureLink(href: string, qrCode: boolean) {
   capture('share_qr_opened', '/', { kind, ...(id ? { game_id: id } : {}), $screen_name: `Share QR: ${kind}${id ? ` #${id}` : ''}` })
 }
 
-export type UpdateNoticeEvent = 'update_notice_shown' | 'update_notice_refreshed' | 'update_notice_dismissed'
+export type UpdateNoticeEvent = 'update_notice_shown' | 'update_notice_refreshed' | 'update_notice_dismissed' | 'update_notice_opened'
 
-export function captureUpdateNotice(event: UpdateNoticeEvent, from: string, to: string) {
-  capture(event, '/', { from_version: from, to_version: to, $screen_name: `New version ${to}: ${event.replace('update_notice_', '')}` })
+export function captureUpdateNotice(event: UpdateNoticeEvent, from: string, to: string, changes = 0) {
+  capture(event, '/', { from_version: from, to_version: to, changes, $screen_name: `New version ${to}: ${event.replace('update_notice_', '')}` })
 }
 
 export function captureNhlRateLimited(endpoint: 'play_by_play' | 'game_center', automaticRetry: boolean) {

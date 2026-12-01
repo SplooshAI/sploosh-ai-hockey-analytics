@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { UpdatesSignup } from '@/components/shared/updates/updates-signup'
 import { MarkNewsSeen } from '@/components/shared/welcome-back/welcome-back'
 import { SITE } from '@/lib/constants'
-import { news } from '@/lib/whats-new'
+import { releases } from '@/lib/releases'
 import { PromoVideo } from '@/components/shared/promo/promo-video'
 import { PageLayout } from '@/components/layouts/page-layout'
 
@@ -28,8 +28,8 @@ export default function WhatsNewPage() {
         </header>
 
         <ul id="news" className="grid gap-3 sm:grid-cols-2">
-          {news.map((item) => (
-            <li key={item.title} className="rounded-lg border border-border/50 bg-card p-4 shadow-xs">
+          {releases.map((item) => (
+            <li key={item.id} className="rounded-lg border border-border/50 bg-card p-4 shadow-xs">
               <h2 className="font-semibold">{item.title}</h2>
               <p className="mt-1 text-sm text-muted-foreground">{item.detail}</p>
             </li>
