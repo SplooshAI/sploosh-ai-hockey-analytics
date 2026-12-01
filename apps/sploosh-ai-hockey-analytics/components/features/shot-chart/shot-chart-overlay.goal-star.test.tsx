@@ -13,4 +13,15 @@ describe('goal marker', () => {
     )
     expect(screen.getByTestId('goal-star')).toHaveAttribute('stroke', '#FFD700')
   })
+
+  it('draws a goal above shots taken after it, so its star can be reached', () => {
+    const later = { ...goal, eventId: 2, result: 'missed-shot' }
+    const { container } = render(
+      <svg>
+        <ShotChartOverlay shots={[goal, later] as never} gameData={{ awayTeam: { id: 1, abbrev: 'SEA' }, homeTeam: { id: 2, abbrev: 'EDM' } }} />
+      </svg>,
+    )
+    const miss = container.querySelector('line') as Element
+    expect(miss.compareDocumentPosition(screen.getByTestId('goal-star')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
 })
