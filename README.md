@@ -13,12 +13,18 @@ Follow NHL games with live scores, interactive shot charts, and play-by-play.
 
 ## Open the app
 
-On macOS, these commands open the app and its PostHog project in your default browser.
+On macOS, one command opens the GitHub repo, the deployed site tabs, and the app’s PostHog project in your default browser.
 
 ```bash
-npm run open  # Alias for open:web
-npm run open:web
-npm run open:posthog
+npm run open
+```
+
+Open one destination at a time:
+
+```bash
+npm run open:repo  # GitHub repository
+npm run open:web  # Live site
+npm run open:posthog  # PostHog project
 ```
 
 ## Quick start
