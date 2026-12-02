@@ -1,8 +1,9 @@
 {
-  "comment": "Pages captured for every PR that touches visible output. A finished historical game is used so before and after show the same data; the sidebar game list is live and may differ. Add a page here when a PR changes something these do not show. The app scrolls inside its own container, so a tall viewport (not fullPage) is what captures the whole page. `click` is an optional selector clicked after the page renders. The mobile sidebar stays closed on a game link, so game shots need no click.",
+  "comment": "Each shot's paths map changed files to relevant before/after screenshots. Only the most specific matching shots are captured. A finished historical game keeps before and after comparable. localStorage can seed UI state; beforeWaitFor can assert shared page content when a new feature is absent from the base ref. Add a focused shot when a change is not covered. The app scrolls inside its own container, so use a tall viewport rather than fullPage.",
   "shots": [
     {
       "name": "game-desktop",
+      "paths": ["apps/sploosh-ai-hockey-analytics/components/features/**", "apps/sploosh-ai-hockey-analytics/app/game/**"],
       "path": "/?gameId=2026020414",
       "viewport": {
         "width": 1280,
@@ -12,6 +13,7 @@
     },
     {
       "name": "game-mobile",
+      "paths": ["apps/sploosh-ai-hockey-analytics/components/features/**", "apps/sploosh-ai-hockey-analytics/app/game/**"],
       "path": "/?gameId=2026020414",
       "viewport": {
         "width": 390,
@@ -21,6 +23,7 @@
     },
     {
       "name": "game-phone-320",
+      "paths": ["apps/sploosh-ai-hockey-analytics/components/features/**", "apps/sploosh-ai-hockey-analytics/app/game/**"],
       "path": "/?gameId=2026020414",
       "viewport": {
         "width": 320,
@@ -30,6 +33,7 @@
     },
     {
       "name": "share-home",
+      "paths": ["apps/sploosh-ai-hockey-analytics/app/opengraph-image.*", "apps/sploosh-ai-hockey-analytics/app/icon.*"],
       "path": "/opengraph-image",
       "viewport": {
         "width": 1200,
@@ -39,6 +43,7 @@
     },
     {
       "name": "game-tablet-768",
+      "paths": ["apps/sploosh-ai-hockey-analytics/components/features/**", "apps/sploosh-ai-hockey-analytics/app/game/**"],
       "path": "/?gameId=2026020414",
       "viewport": {
         "width": 768,
@@ -48,6 +53,7 @@
     },
     {
       "name": "privacy-mobile",
+      "paths": ["apps/sploosh-ai-hockey-analytics/app/privacy/**"],
       "path": "/privacy",
       "viewport": {
         "width": 375,
@@ -57,6 +63,7 @@
     },
     {
       "name": "privacy-desktop",
+      "paths": ["apps/sploosh-ai-hockey-analytics/app/privacy/**"],
       "path": "/privacy",
       "viewport": {
         "width": 1280,
@@ -66,6 +73,7 @@
     },
     {
       "name": "home",
+      "paths": ["apps/sploosh-ai-hockey-analytics/app/page.*", "apps/sploosh-ai-hockey-analytics/components/layouts/**"],
       "path": "/",
       "viewport": {
         "width": 1280,
@@ -75,6 +83,7 @@
     },
     {
       "name": "share-regular",
+      "paths": ["apps/sploosh-ai-hockey-analytics/app/api/share-image/**", "apps/sploosh-ai-hockey-analytics/components/features/share/**"],
       "path": "/api/share-image?gameId=2026020414",
       "viewport": {
         "width": 1280,
@@ -84,6 +93,7 @@
     },
     {
       "name": "share-global-series",
+      "paths": ["apps/sploosh-ai-hockey-analytics/app/api/share-image/**", "apps/sploosh-ai-hockey-analytics/components/features/share/**"],
       "path": "/api/share-image?gameId=2026020309",
       "viewport": {
         "width": 1280,
@@ -93,6 +103,7 @@
     },
     {
       "name": "share-play",
+      "paths": ["apps/sploosh-ai-hockey-analytics/app/api/share-image/**", "apps/sploosh-ai-hockey-analytics/components/features/share/**"],
       "path": "/api/share-image?gameId=2026020414&event=179",
       "viewport": {
         "width": 1200,
@@ -102,6 +113,7 @@
     },
     {
       "name": "whats-new-desktop",
+      "paths": ["apps/sploosh-ai-hockey-analytics/app/whats-new/**", "apps/sploosh-ai-hockey-analytics/components/shared/update-notice/**"],
       "path": "/whats-new",
       "viewport": {
         "width": 1280,
@@ -111,12 +123,41 @@
     },
     {
       "name": "whats-new-mobile",
+      "paths": ["apps/sploosh-ai-hockey-analytics/app/whats-new/**", "apps/sploosh-ai-hockey-analytics/components/shared/update-notice/**"],
       "path": "/whats-new",
       "viewport": {
         "width": 375,
         "height": 1800
       },
       "waitFor": "text=What's new"
+    },
+    {
+      "name": "welcome-back-desktop",
+      "paths": ["apps/sploosh-ai-hockey-analytics/components/shared/welcome-back/**", "apps/sploosh-ai-hockey-analytics/lib/releases.*"],
+      "path": "/?gameId=2026020414",
+      "viewport": { "width": 1280, "height": 300 },
+      "waitFor": "text=Welcome back! New since your last visit:",
+      "readyFor": "text=FINAL",
+      "beforeWaitFor": "text=Game Timeline",
+      "hide": ["button[aria-label=\"Scroll to top\"]"],
+      "localStorage": {
+        "hockey-visits": "__RETURNING_VISIT__",
+        "hockey-news-seen": "2026-11-30-quicker-games-list"
+      }
+    },
+    {
+      "name": "welcome-back-mobile",
+      "paths": ["apps/sploosh-ai-hockey-analytics/components/shared/welcome-back/**", "apps/sploosh-ai-hockey-analytics/lib/releases.*"],
+      "path": "/?gameId=2026020414",
+      "viewport": { "width": 375, "height": 280 },
+      "waitFor": "text=Welcome back! New since your last visit:",
+      "readyFor": "text=FINAL",
+      "beforeWaitFor": "text=Game Timeline",
+      "hide": ["button[aria-label=\"Scroll to top\"]"],
+      "localStorage": {
+        "hockey-visits": "__RETURNING_VISIT__",
+        "hockey-news-seen": "2026-11-30-quicker-games-list"
+      }
     }
   ]
 }
