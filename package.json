@@ -1,6 +1,6 @@
 {
   "name": "sploosh-ai-hockey-analytics",
-  "version": "2.57.7",
+  "version": "2.57.8",
   "description": "Explore hockey data from the NHL EDGE API.",
   "scripts": {
     "open": "open https://github.com/SplooshAI/sploosh-ai-hockey-analytics https://hockey-preview.sploosh.ai https://us.posthog.com/project/774446/home",
