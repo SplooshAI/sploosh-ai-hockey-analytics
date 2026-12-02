@@ -38,14 +38,13 @@ export function WelcomeBack() {
     captureWelcomeBack(action)
   }
 
-  // The left padding on small screens clears the fixed menu button
   return (
-    <aside aria-label="Welcome back" className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#236CDB] py-2 pl-16 pr-4 text-white lg:pl-4">
-      <div className="min-w-0 flex-1">
+    <aside aria-label="Welcome back" className="mb-4 mt-14 flex flex-col items-start gap-3 rounded-lg bg-[#236CDB] py-3 pl-16 pr-4 text-white sm:flex-row sm:items-center sm:justify-between sm:gap-2 lg:mt-0 lg:pl-4">
+      <div className="w-full min-w-0 sm:flex-1">
         <p className="text-sm font-semibold">Welcome back! New since your last visit:</p>
         <ChangeList changes={unseen} className="mt-0.5" />
       </div>
-      <div className="flex gap-2">
+      <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
         <Link href="/whats-new" onClick={() => close('opened')} className="inline-flex min-h-11 items-center rounded-md bg-white px-3 text-sm font-bold text-slate-900">
           See what&apos;s new
         </Link>
