@@ -8,6 +8,8 @@ description: Capture and publish before/after screenshots for a pull request tha
 Every PR that changes visible output gets before and after screenshots. CI does
 this automatically (`.github/workflows/pr-screenshots.yml`); this skill is for
 checking a change yourself first, or when CI cannot show it.
+The PR description section is titled **Screenshots**; the table labels the
+before and after columns.
 
 ## Steps
 
@@ -18,13 +20,17 @@ checking a change yourself first, or when CI cannot show it.
    npm run pr:screenshots
    ```
 
-   Output goes to `screenshots/` (gitignored): `before-<page>.png` and
-   `after-<page>.png` for each page in `scripts/pr-screenshots/shots.json`.
+   Output goes to `screenshots/` (gitignored): before/after images only for
+   the shots whose `paths` match files changed by this PR. Builds run in
+   parallel; the runner waits for the expected page state rather than taking
+   every configured screenshot.
 3. **Look at them.** Open a few. Check the change is actually visible, nothing
    is clipped, and before and after are the same game and viewport.
-4. If the change is not visible in the existing pages, add a page to
-   `scripts/pr-screenshots/shots.json` (path, viewport, and a `waitFor` text
-   that proves the page rendered) and capture again.
+4. If the change is not visible in the existing pages, add a focused shot to
+   `scripts/pr-screenshots/shots.json` with its changed-file `paths`, route,
+   viewport, and a `waitFor` text that proves the change rendered. Use
+   `localStorage` to set up state such as a returning visitor; use
+   `beforeWaitFor` when the feature should only appear after the change.
 5. To put them on a PR by hand, publish and get the Markdown:
 
    ```bash
@@ -48,6 +54,7 @@ mistake.
 
 - Needs Node and network access. Playwright and its Chromium install on first
   run into `scripts/pr-screenshots/node_modules`, not the app's dependencies.
-- A build of each ref takes a couple of minutes.
+- Each ref still gets a fresh build, but the builds run concurrently and only
+  relevant routes are captured.
 - The sidebar game list is live data and can differ between before and after.
   The game page itself uses a fixed finished game so they match.

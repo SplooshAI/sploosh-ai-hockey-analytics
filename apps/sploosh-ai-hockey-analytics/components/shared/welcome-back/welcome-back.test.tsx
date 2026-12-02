@@ -34,4 +34,16 @@ describe('welcome back', () => {
     render(<WelcomeBack />)
     expect(screen.queryByRole('complementary')).toBeNull()
   })
+
+  it('stacks its message on mobile, clears the fixed menu, and keeps both actions available', () => {
+    daysAgo(3)
+    render(<WelcomeBack />)
+
+    const banner = screen.getByRole('complementary', { name: 'Welcome back' })
+    expect(banner).toHaveClass('mt-14', 'flex-col', 'px-4', 'sm:flex-row', 'lg:mt-0')
+    expect(banner).not.toHaveClass('pl-16')
+    expect(screen.getByRole('link', { name: "See what's new" })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Later' })).toBeVisible()
+    expect(screen.getByRole('link', { name: "See what's new" }).parentElement).toHaveClass('w-full', 'flex-wrap', 'sm:w-auto')
+  })
 })

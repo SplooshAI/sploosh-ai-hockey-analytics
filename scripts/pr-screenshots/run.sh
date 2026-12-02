@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
-# Builds the app at two git refs, serves each one, and captures the pages in
-# shots.json from both, so a PR shows a real before and after.
+# Builds the app at two git refs concurrently and captures only pages mapped
+# to changed files in shots.json.
 #
 # Always builds from source and queries the live NHL API: never reuse an old
 # build or a cached screenshot, because the point is to show what the code
@@ -42,10 +42,40 @@ cleanup() {
 }
 trap cleanup EXIT
 
-echo "==> Installing the capture tooling"
-( cd "$HERE" && npm install --no-audit --no-fund --silent && npx --no-install playwright install chromium >/dev/null )
+if [ ! -d "$HERE/node_modules/playwright" ]; then
+  echo "==> Installing the capture tooling"
+  ( cd "$HERE" && npm ci --no-audit --no-fund --silent && npx --no-install playwright install chromium >/dev/null )
+fi
 
-capture_ref() {
+echo "==> Selecting screenshots for changed files"
+CHANGED="$WORK/changed-files.txt"
+git -C "$REPO" diff --name-only "$BASE...$HEAD_REF" > "$CHANGED"
+SHOT_NAMES="$(node - "$HERE/shots.json" "$CHANGED" <<'NODE'
+const fs = require('node:fs')
+const { shots } = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'))
+const files = fs.readFileSync(process.argv[3], 'utf8').trim().split('\n').filter(Boolean)
+const matches = (pattern, file) => {
+  const regex = new RegExp('^' + pattern.split('**').map((part) => part.split('*').map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[^/]*')).join('.*') + '$')
+  return regex.test(file)
+}
+const selected = new Set()
+for (const file of files) {
+  const hits = shots.flatMap((shot) => (shot.paths || []).filter((pattern) => matches(pattern, file)).map((pattern) => ({ shot, pattern })))
+  if (!hits.length) continue
+  const specificity = Math.max(...hits.map(({ pattern }) => pattern.replace(/[*]/g, '').length))
+  for (const { shot, pattern } of hits) if (pattern.replace(/[*]/g, '').length === specificity) selected.add(shot.name)
+}
+if (!selected.size) {
+  console.error('No screenshot mapping matches changed files. Add paths to scripts/pr-screenshots/shots.json.')
+  process.exit(3)
+}
+console.log([...selected].join(','))
+NODE
+)"
+echo "==> Selected: $SHOT_NAMES"
+find "$OUT" -maxdepth 1 -type f \( -name 'before-*.png' -o -name 'after-*.png' \) -delete
+
+build_ref() {
   local label="$1" ref="$2" port="$3"
   local tree="$WORK/$label"
   echo "==> [$label] $ref: building"
@@ -54,6 +84,17 @@ capture_ref() {
   ( cd "$app" && npm ci --no-audit --no-fund --silent && npm run build >"$WORK/$label-build.log" 2>&1 ) \
     || { echo "Build failed for $ref:" >&2; tail -30 "$WORK/$label-build.log" >&2; exit 1; }
 
+}
+
+echo "==> Building before and after concurrently"
+build_ref before "$BASE" 3100 & BEFORE_BUILD_PID=$!
+build_ref after "$HEAD_REF" 3101 & AFTER_BUILD_PID=$!
+wait "$BEFORE_BUILD_PID"
+wait "$AFTER_BUILD_PID"
+
+capture_ref() {
+  local label="$1" port="$2"
+  local app="$WORK/$label/$APP_REL"
   echo "==> [$label] serving on :$port"
   ( cd "$app" && exec npx --no-install next start -p "$port" ) >"$WORK/$label-server.log" 2>&1 &
   SERVER_PID=$!
@@ -61,14 +102,18 @@ capture_ref() {
   curl -fsS -o /dev/null --retry 60 --retry-connrefused --retry-all-errors --retry-delay 1 "http://localhost:$port/" || { echo "Server did not start:" >&2; tail -20 "$WORK/$label-server.log" >&2; exit 1; }
 
   echo "==> [$label] capturing"
-  node "$HERE/capture.mjs" "http://localhost:$port" "$OUT" "$label"
+  SHOT_NAMES="$SHOT_NAMES" node "$HERE/capture.mjs" "http://localhost:$port" "$OUT" "$label"
   kill "$SERVER_PID" 2>/dev/null || true
   wait "$SERVER_PID" 2>/dev/null || true
   SERVER_PID=""
 }
 
-capture_ref before "$BASE" 3100
-capture_ref after "$HEAD_REF" 3101
+capture_ref before 3100 & BEFORE_CAPTURE_PID=$!
+capture_ref after 3101 & AFTER_CAPTURE_PID=$!
+wait "$BEFORE_CAPTURE_PID"
+wait "$AFTER_CAPTURE_PID"
 
 echo "==> Screenshots in $OUT"
-ls -1 "$OUT"/*.png
+for name in $(printf '%s' "$SHOT_NAMES" | tr ',' ' '); do
+  ls -1 "$OUT"/before-"$name".png "$OUT"/after-"$name".png
+done

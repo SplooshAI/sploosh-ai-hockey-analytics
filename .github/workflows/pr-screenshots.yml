@@ -83,7 +83,7 @@ jobs:
 
           {
             echo '<!-- pr-screenshots:start -->'
-            echo '## Screenshots, before and after'
+            echo '## Screenshots'
             echo
             echo "Built from \`${{ github.base_ref }}\` and from \`${HEAD_SHA::7}\`, against the live NHL API. Added automatically; edits inside this block are replaced on the next push."
             echo 'Pages are listed in `scripts/pr-screenshots/shots.json`. Add the `no-visual-change` label to skip this for a change with no visible effect.'
