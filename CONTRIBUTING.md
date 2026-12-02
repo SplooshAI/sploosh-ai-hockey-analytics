@@ -57,6 +57,4 @@ Note: The `!` indicates a breaking change and will trigger a major version bump 
 
 Pull requests that change what the app looks like get before and after
 screenshots automatically (the `PR Screenshots` check). For a change with no
-visible effect, add the `no-visual-change` label. The PR description section is
-titled **Screenshots**; the table labels before and after. Details are in
-`CLAUDE.md`.
+visible effect, add the `no-visual-change` label. Details are in `CLAUDE.md`.

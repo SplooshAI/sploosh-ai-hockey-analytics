@@ -70,21 +70,17 @@ Visible changes are anything under `apps/sploosh-ai-hockey-analytics/` in
 `app/`, `components/`, `hooks/`, `lib/`, `public/`, or the build config.
 
 - **It is automatic.** The `PR Screenshots` workflow
-  (`.github/workflows/pr-screenshots.yml`) builds `main` and the PR head in
-  parallel, captures only shots mapped to changed files in
-  `scripts/pr-screenshots/shots.json`, and writes a before/after table into the
-  **Screenshots** section of the PR description (between
+  (`.github/workflows/pr-screenshots.yml`) builds `main` and the PR head,
+  captures the pages in `scripts/pr-screenshots/shots.json`, and writes a
+  before/after table into the **PR description** (between
   `<!-- pr-screenshots:start -->` and `<!-- pr-screenshots:end -->`; it is
   replaced on every push and leaves the rest of the description alone). The
-  table labels the columns before and after. Screenshots belong in the
-  description, not buried in a comment. Do not
+  screenshots belong in the description, not buried in a comment. Do not
   attach images by hand unless the workflow cannot show the change.
 - **A change with no visible effect** (a refactor, a dependency bump, docs, a
   deploy script) gets the `no-visual-change` label instead.
-- **Add a focused shot to `shots.json`** when a PR changes something the
-  existing shots do not show (a new route, a state that needs a specific
-  game). Set its `paths` to the files that should select it; use `localStorage`
-  and `beforeWaitFor` when the UI needs a specific state.
+- **Add a page to `shots.json`** when a PR changes something the existing
+  pages do not show (a new route, a state that needs a specific game).
 - **Always against live data and a fresh build.** Never screenshot a stale
   build, a cached image, or a copy made only for a preview: the shot must show
   what the code produces right now. The scripts always build from source.
@@ -93,8 +89,7 @@ Visible changes are anything under `apps/sploosh-ai-hockey-analytics/` in
   workflow, or use the `pr-screenshots` skill
   (`.claude/skills/pr-screenshots/SKILL.md`) to capture and publish the same
   before/after yourself and paste the table in). If it is not visible, the
-  `no-visual-change` label must be on the PR. The section heading is
-  `## Screenshots`; the table carries the before/after labels.
+  `no-visual-change` label must be on the PR.
 - **Images are linked by commit SHA**, from the never-deleted
   `pr-screenshots` branch, not by branch name or relative path. A relative
   path does not render in a PR, and a branch-name link turns into a 404 when

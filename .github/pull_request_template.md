@@ -24,8 +24,7 @@ version: revert   # Reverting changes
 <!--
 Automatic: when a PR changes code under apps/sploosh-ai-hockey-analytics (app,
 components, hooks, lib, public), the "PR Screenshots" check posts before and
-after screenshots into this section. The section stays titled "Screenshots";
-the table labels the before and after columns. Nothing to attach by hand.
+after screenshots into this description. Nothing to attach by hand.
 -->
 
 - [ ] There is no visible change, and I added the `no-visual-change` label
