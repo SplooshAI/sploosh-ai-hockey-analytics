@@ -39,7 +39,7 @@ export function WelcomeBack() {
   }
 
   return (
-    <aside aria-label="Welcome back" className="mb-4 mt-14 flex flex-col items-start gap-3 rounded-lg bg-[#236CDB] py-3 pl-16 pr-4 text-white sm:flex-row sm:items-center sm:justify-between sm:gap-2 lg:mt-0 lg:pl-4">
+    <aside aria-label="Welcome back" className="mb-4 mt-14 flex flex-col items-start gap-3 rounded-lg bg-[#236CDB] px-4 py-3 text-white sm:flex-row sm:items-center sm:justify-between sm:gap-2 lg:mt-0">
       <div className="w-full min-w-0 sm:flex-1">
         <p className="text-sm font-semibold">Welcome back! New since your last visit:</p>
         <ChangeList changes={unseen} className="mt-0.5" />
