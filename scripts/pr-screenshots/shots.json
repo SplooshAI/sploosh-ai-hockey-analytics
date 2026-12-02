@@ -136,8 +136,9 @@
       "paths": ["apps/sploosh-ai-hockey-analytics/components/shared/welcome-back/**", "apps/sploosh-ai-hockey-analytics/lib/releases.*"],
       "path": "/?gameId=2026020414",
       "viewport": { "width": 1280, "height": 300 },
-      "waitFor": "text=Game Timeline",
+      "waitFor": "text=Welcome back! New since your last visit:",
       "readyFor": "text=FINAL",
+      "beforeWaitFor": "text=Game Timeline",
       "hide": ["button[aria-label=\"Scroll to top\"]"],
       "localStorage": {
         "hockey-visits": "__RETURNING_VISIT__",
@@ -149,8 +150,9 @@
       "paths": ["apps/sploosh-ai-hockey-analytics/components/shared/welcome-back/**", "apps/sploosh-ai-hockey-analytics/lib/releases.*"],
       "path": "/?gameId=2026020414",
       "viewport": { "width": 375, "height": 280 },
-      "waitFor": "text=Game Timeline",
+      "waitFor": "text=Welcome back! New since your last visit:",
       "readyFor": "text=FINAL",
+      "beforeWaitFor": "text=Game Timeline",
       "hide": ["button[aria-label=\"Scroll to top\"]"],
       "localStorage": {
         "hockey-visits": "__RETURNING_VISIT__",

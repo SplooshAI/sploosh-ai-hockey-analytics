@@ -1,5 +1,11 @@
 [
   {
+    "id": "2026-12-02-mobile-welcome-back",
+    "date": "2026-12-02",
+    "title": "A roomier welcome-back on phones",
+    "detail": "The changelog now stacks below the menu, with both actions easy to reach."
+  },
+  {
     "id": "2026-11-30-quicker-games-list",
     "date": "2026-11-30",
     "title": "A quicker games list",
