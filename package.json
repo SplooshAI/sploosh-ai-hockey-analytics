@@ -2,7 +2,12 @@
   "name": "sploosh-ai-hockey-analytics",
   "version": "2.57.8",
   "description": "Explore hockey data from the NHL EDGE API.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SplooshAI/sploosh-ai-hockey-analytics.git"
+  },
   "scripts": {
+    "start": "npm run docker:up",
     "open": "open https://github.com/SplooshAI/sploosh-ai-hockey-analytics https://hockey-preview.sploosh.ai https://us.posthog.com/project/774446/home",
     "open:repo": "open https://github.com/SplooshAI/sploosh-ai-hockey-analytics",
     "open:web": "open https://hockey-preview.sploosh.ai",

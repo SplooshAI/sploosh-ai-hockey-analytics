@@ -1,4 +1,4 @@
-import { formatScorebugFinalStatus, formatScorebugLiveStatus } from '@/lib/utils/formatters'
+import { formatScorebugFinalStatus, formatScorebugLiveStatus, isFinalGameState } from '@/lib/utils/formatters'
 import type { NHLEdgeGame, NHLEdgePlay, NHLEdgeTeam } from '@/lib/api/nhl-edge/types/nhl-edge'
 
 type ShareTeam = Pick<NHLEdgeTeam, 'id' | 'abbrev' | 'record' | 'score' | 'sog'> & Partial<Pick<NHLEdgeTeam, 'logo'>>
@@ -19,7 +19,7 @@ export function getShareGameId(value: string | string[] | null | undefined) {
 }
 
 export function getShareGameStatus(game: ShareGame) {
-  if (game.gameState === 'OFF' || game.gameState === 'FINAL') {
+  if (isFinalGameState(game.gameState)) {
     return formatScorebugFinalStatus(game.periodDescriptor)
   }
   if (game.gameState === 'LIVE' || game.gameState === 'CRIT') {

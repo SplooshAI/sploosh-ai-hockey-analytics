@@ -2,6 +2,7 @@ import { differenceInCalendarDays, format } from 'date-fns'
 import { deviceDetails, deviceKind, loadDeviceHints } from './device'
 import { getVersionInfo } from './version'
 import { currentVisit } from './visits'
+import { isFinalGameState } from './utils/formatters'
 
 // All PostHog events go through this file. Send allowlisted values only, never the raw
 // address bar, free text, or personal data. Events: docs/deployment/analytics.md
@@ -131,7 +132,7 @@ export function gameTitle({ id, gameDate, gameState, awayTeam, homeTeam, clock, 
   const score = `${awayTeam.abbrev} ${awayTeam.score ?? 0} / ${homeTeam.abbrev} ${homeTeam.score ?? 0}`
   const period = periodDescriptor ? periodName(periodDescriptor) : undefined
   let when: string | undefined
-  if (gameState === 'FINAL' || gameState === 'OFF') {
+  if (isFinalGameState(gameState)) {
     when = periodDescriptor && periodDescriptor.periodType !== 'REG' ? `Final - ${period}` : 'Final'
   } else if (period === 'SO') {
     when = 'SO'

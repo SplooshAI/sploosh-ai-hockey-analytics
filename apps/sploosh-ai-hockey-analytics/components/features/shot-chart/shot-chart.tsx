@@ -42,7 +42,7 @@ import {
   transformCoordinates,
   type ShotEvent,
 } from '@/lib/utils/shot-chart-utils'
-import { formatTeamFullName, formatPeriodLabel } from '@/lib/utils/formatters'
+import { formatTeamFullName, formatPeriodLabel, isFinalGameState } from '@/lib/utils/formatters'
 
 interface ShotChartProps {
   /** Complete NHL EDGE game data */
@@ -361,7 +361,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({
     if (!rink || !overlay) return null
     const away = gameData.awayTeam?.abbrev ?? 'Away'
     const home = gameData.homeTeam?.abbrev ?? 'Home'
-    const started = ['LIVE', 'CRIT', 'FINAL', 'OFF'].includes(gameData.gameState)
+    const started = ['LIVE', 'CRIT'].includes(gameData.gameState) || isFinalGameState(gameData.gameState)
     const [period, clock] = (started ? getShareGameStatus(gameData) : 'Scheduled').split(' - ')
     const colors = scorebugColors(away, home)
     const side = (info: any, abbrev: string, fill: string) => ({

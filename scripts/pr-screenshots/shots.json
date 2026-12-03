@@ -3,7 +3,7 @@
   "shots": [
     {
       "name": "game-desktop",
-      "paths": ["apps/sploosh-ai-hockey-analytics/components/features/**", "apps/sploosh-ai-hockey-analytics/app/game/**"],
+      "paths": ["apps/sploosh-ai-hockey-analytics/components/features/**", "apps/sploosh-ai-hockey-analytics/app/game/**", "apps/sploosh-ai-hockey-analytics/lib/utils/formatters.ts"],
       "path": "/?gameId=2026020414",
       "viewport": {
         "width": 1280,
@@ -13,7 +13,7 @@
     },
     {
       "name": "game-mobile",
-      "paths": ["apps/sploosh-ai-hockey-analytics/components/features/**", "apps/sploosh-ai-hockey-analytics/app/game/**"],
+      "paths": ["apps/sploosh-ai-hockey-analytics/components/features/**", "apps/sploosh-ai-hockey-analytics/app/game/**", "apps/sploosh-ai-hockey-analytics/lib/utils/formatters.ts"],
       "path": "/?gameId=2026020414",
       "viewport": {
         "width": 390,
@@ -23,7 +23,7 @@
     },
     {
       "name": "game-phone-320",
-      "paths": ["apps/sploosh-ai-hockey-analytics/components/features/**", "apps/sploosh-ai-hockey-analytics/app/game/**"],
+      "paths": ["apps/sploosh-ai-hockey-analytics/components/features/**", "apps/sploosh-ai-hockey-analytics/app/game/**", "apps/sploosh-ai-hockey-analytics/lib/utils/formatters.ts"],
       "path": "/?gameId=2026020414",
       "viewport": {
         "width": 320,
@@ -43,7 +43,7 @@
     },
     {
       "name": "game-tablet-768",
-      "paths": ["apps/sploosh-ai-hockey-analytics/components/features/**", "apps/sploosh-ai-hockey-analytics/app/game/**"],
+      "paths": ["apps/sploosh-ai-hockey-analytics/components/features/**", "apps/sploosh-ai-hockey-analytics/app/game/**", "apps/sploosh-ai-hockey-analytics/lib/utils/formatters.ts"],
       "path": "/?gameId=2026020414",
       "viewport": {
         "width": 768,
@@ -83,7 +83,7 @@
     },
     {
       "name": "share-regular",
-      "paths": ["apps/sploosh-ai-hockey-analytics/app/api/share-image/**", "apps/sploosh-ai-hockey-analytics/components/features/share/**"],
+      "paths": ["apps/sploosh-ai-hockey-analytics/app/api/share-image/**", "apps/sploosh-ai-hockey-analytics/components/features/share/**", "apps/sploosh-ai-hockey-analytics/lib/game-share-card.ts"],
       "path": "/api/share-image?gameId=2026020414",
       "viewport": {
         "width": 1280,
@@ -93,7 +93,7 @@
     },
     {
       "name": "share-global-series",
-      "paths": ["apps/sploosh-ai-hockey-analytics/app/api/share-image/**", "apps/sploosh-ai-hockey-analytics/components/features/share/**"],
+      "paths": ["apps/sploosh-ai-hockey-analytics/app/api/share-image/**", "apps/sploosh-ai-hockey-analytics/components/features/share/**", "apps/sploosh-ai-hockey-analytics/lib/game-share-card.ts"],
       "path": "/api/share-image?gameId=2026020309",
       "viewport": {
         "width": 1280,
@@ -113,7 +113,7 @@
     },
     {
       "name": "whats-new-desktop",
-      "paths": ["apps/sploosh-ai-hockey-analytics/app/whats-new/**", "apps/sploosh-ai-hockey-analytics/components/shared/update-notice/**"],
+      "paths": ["apps/sploosh-ai-hockey-analytics/app/whats-new/**", "apps/sploosh-ai-hockey-analytics/components/shared/update-notice/**", "apps/sploosh-ai-hockey-analytics/lib/releases.*"],
       "path": "/whats-new",
       "viewport": {
         "width": 1280,
@@ -123,7 +123,7 @@
     },
     {
       "name": "whats-new-mobile",
-      "paths": ["apps/sploosh-ai-hockey-analytics/app/whats-new/**", "apps/sploosh-ai-hockey-analytics/components/shared/update-notice/**"],
+      "paths": ["apps/sploosh-ai-hockey-analytics/app/whats-new/**", "apps/sploosh-ai-hockey-analytics/components/shared/update-notice/**", "apps/sploosh-ai-hockey-analytics/lib/releases.*"],
       "path": "/whats-new",
       "viewport": {
         "width": 375,

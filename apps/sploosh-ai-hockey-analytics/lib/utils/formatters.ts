@@ -125,6 +125,10 @@ function getOrdinalSuffix(num: number): string {
 
 type ScorebugPeriod = { number: number; periodType: string }
 
+export function isFinalGameState(gameState?: string) {
+  return gameState === 'FINAL' || gameState === 'OFF' || gameState === 'OVER'
+}
+
 function getExtraPeriodLabel(period?: ScorebugPeriod) {
   if (period?.periodType === 'SO') return 'SO'
   if (period?.periodType !== 'OT') return null

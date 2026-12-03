@@ -7,7 +7,9 @@
  * shots, or plotted on the shot chart, or a 4-3 game shows 9 goals.
  */
 
-const isFinal = (gameData: any) => gameData?.gameState === 'FINAL' || gameData?.gameState === 'OFF'
+import { isFinalGameState } from './formatters'
+
+const isFinal = (gameData: any) => isFinalGameState(gameData?.gameState)
 
 export const isShootoutPlay = (play: any): boolean => play?.periodDescriptor?.periodType === 'SO'
 

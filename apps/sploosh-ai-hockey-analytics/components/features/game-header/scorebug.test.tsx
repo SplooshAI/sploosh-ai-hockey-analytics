@@ -160,7 +160,7 @@ describe('GameHeader uses the Split scorebug', () => {
         gameData={{
           id: 2026020149,
           gameDate: '2026-10-20',
-          gameState: 'FINAL',
+          gameState: 'OVER',
           awayTeam: away,
           homeTeam: home,
           venue: { default: 'Climate Pledge Arena' },
@@ -172,6 +172,22 @@ describe('GameHeader uses the Split scorebug', () => {
     expect(screen.getByTestId('scorebug')).toHaveAttribute('data-variant', 'split')
     expect(screen.getAllByText(/Climate Pledge Arena/)).toHaveLength(1)
     expect(screen.getByText('Final (SO)')).toBeInTheDocument()
+  })
+
+  it('shows a completed overtime game as Final (OT)', () => {
+    render(
+      <GameHeader
+        gameData={{
+          id: 2026020149,
+          gameDate: '2026-10-20',
+          gameState: 'OVER',
+          awayTeam: away,
+          homeTeam: home,
+          periodDescriptor: { number: 4, periodType: 'OT' },
+        }}
+      />
+    )
+    expect(screen.getByText('Final (OT)')).toBeInTheDocument()
   })
 })
 

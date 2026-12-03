@@ -36,7 +36,7 @@ const game: any = {
 
 describe('GameCard - compact scorebug', () => {
   it('renders the compact scorebug with scores, abbreviations, and status', () => {
-    render(<GameCard game={game} />)
+    render(<GameCard game={{ ...game, gameState: 'OVER' }} />)
     const bug = screen.getByTestId('scorebug')
     expect(bug).toHaveAttribute('data-variant', 'card')
     expect(screen.getByText('3')).toBeInTheDocument()
@@ -44,6 +44,16 @@ describe('GameCard - compact scorebug', () => {
     expect(screen.getByText('DET')).toBeInTheDocument()
     expect(screen.getByText('SEA')).toBeInTheDocument()
     expect(screen.getByText('Final (SO)')).toBeInTheDocument()
+  })
+
+  it('shows Final for a completed regulation game', () => {
+    render(<GameCard game={{ ...game, gameState: 'OVER', periodDescriptor: { number: 3, periodType: 'REG' } }} />)
+    expect(screen.getByText('Final')).toBeInTheDocument()
+  })
+
+  it('keeps overtime in the completed-game status', () => {
+    render(<GameCard game={{ ...game, gameState: 'OVER', periodDescriptor: { number: 4, periodType: 'OT' } }} />)
+    expect(screen.getByText('Final (OT)')).toBeInTheDocument()
   })
 
   it('has no Sploosh.AI branding on a card', () => {
