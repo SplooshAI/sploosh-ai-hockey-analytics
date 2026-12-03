@@ -23,6 +23,7 @@ describe('isShootoutPlay', () => {
 describe('getShootoutWinningGoalEventId', () => {
   it("is the winner's goal that puts them one ahead of the other team's shootout goals", () => {
     expect(getShootoutWinningGoalEventId(shootoutGame)).toBe(SO_WINNING_GOAL_EVENT_ID)
+    expect(getShootoutWinningGoalEventId({ ...shootoutGame, gameState: 'OVER' })).toBe(SO_WINNING_GOAL_EVENT_ID)
   })
 
   it('is undefined for a game with no shootout', () => {

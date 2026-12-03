@@ -48,7 +48,7 @@ export interface NHLEdgeGameWeekDay {
     numberOfGames: number
 }
 
-export type NHLEdgeGameState = 'LIVE' | 'FUT' | 'PRE' | 'CRIT' | 'FINAL' | 'OFF'
+export type NHLEdgeGameState = 'LIVE' | 'FUT' | 'PRE' | 'CRIT' | 'FINAL' | 'OFF' | 'OVER'
 
 export interface NHLEdgeScheduleResponse {
     currentDate: string
@@ -174,4 +174,4 @@ export interface NHLEdgeGoalieStats {
 
 export interface NHLEdgeSkaterStats {
     [key: string]: unknown
-} 
+}

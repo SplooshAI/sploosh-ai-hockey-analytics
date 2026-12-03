@@ -29,7 +29,8 @@ describe('game share cards', () => {
     expect(getShareGameStatus({ ...game, gameState: 'OFF', periodDescriptor: { ...game.periodDescriptor, periodType: 'SO' } })).toBe('Final (SO)')
     const overtime = { ...game.periodDescriptor, number: 5, periodType: 'OT' as const }
     expect(getShareGameStatus({ ...game, periodDescriptor: overtime })).toBe('2OT - 05:16')
-    expect(getShareGameStatus({ ...game, gameState: 'FINAL', periodDescriptor: overtime })).toBe('Final (2OT)')
+    expect(getShareGameStatus({ ...game, gameState: 'OVER', periodDescriptor: overtime })).toBe('Final (2OT)')
+    expect(getShareGameStatus({ ...game, gameState: 'OVER', periodDescriptor: { number: 5, periodType: 'SO', maxRegulationPeriods: 3 } })).toBe('Final (SO)')
     expect(getShareGameStatus({ ...game, gameState: 'FUT' })).toContain('10:00 PM EST')
   })
 

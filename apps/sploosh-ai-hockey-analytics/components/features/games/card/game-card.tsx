@@ -6,7 +6,7 @@ import { formatInTimeZone } from 'date-fns-tz'
 import { useSearchParams } from 'next/navigation'
 import { specialGameBadge, specialEventTheme, needsGeneratedBanner } from '@/lib/utils/special-game'
 import { SpecialEventBanner } from '@/components/shared/special-event-banner/special-event-banner'
-import { formatScorebugFinalStatus, formatScorebugLiveStatus } from '@/lib/utils/formatters'
+import { formatScorebugFinalStatus, formatScorebugLiveStatus, isFinalGameState } from '@/lib/utils/formatters'
 import { formatVenueLocation } from '@/lib/utils/venue-location'
 import { SpecialGameBadge } from '@/components/shared/special-game-badge/special-game-badge'
 import { Scorebug } from '@/components/features/game-header/scorebug'
@@ -57,6 +57,7 @@ export function GameCard({ game, onSelectGame, onClose }: GameCardProps) {
                 )
             case 'FINAL':
             case 'OFF':
+            case 'OVER':
                 return formatScorebugFinalStatus(game.periodDescriptor)
             default:
                 console.error(`Unexpected game state: ${game.gameState}`)
@@ -112,7 +113,7 @@ export function GameCard({ game, onSelectGame, onClose }: GameCardProps) {
                     venueCity={formatVenueLocation(game.venue?.default, game.venueLocation?.default)}
                     status={getGameStatus()}
                     statusClass={getGameStateClass()}
-                    showSog={['LIVE', 'CRIT', 'FINAL', 'OFF'].includes(game.gameState)}
+                    showSog={['LIVE', 'CRIT'].includes(game.gameState) || isFinalGameState(game.gameState)}
                 />
 
                 {specialGameBadge(game) && !needsGeneratedBanner(game) && (
@@ -123,4 +124,4 @@ export function GameCard({ game, onSelectGame, onClose }: GameCardProps) {
             </div>
         </div>
     )
-} 
+}

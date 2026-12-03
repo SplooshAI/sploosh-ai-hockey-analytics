@@ -8,7 +8,7 @@ import { useState, useEffect, useRef } from 'react'
 import { getGameCenterUrl, getGameShareUrl } from '@/lib/share-url'
 import { specialGameBadge, specialEventTheme, needsGeneratedBanner } from '@/lib/utils/special-game'
 import { SpecialEventBanner } from '@/components/shared/special-event-banner/special-event-banner'
-import { formatScorebugFinalStatus, formatScorebugLiveStatus } from '@/lib/utils/formatters'
+import { formatScorebugFinalStatus, formatScorebugLiveStatus, isFinalGameState } from '@/lib/utils/formatters'
 import { formatVenueLocation } from '@/lib/utils/venue-location'
 import { SpecialGameBadge } from '@/components/shared/special-game-badge/special-game-badge'
 import { QrCard, QrDivider } from './qr-code'
@@ -145,6 +145,7 @@ export const GameHeader: React.FC<GameHeaderProps> = ({ gameData, className = ''
         return 'Scheduled'
       case 'FINAL':
       case 'OFF':
+      case 'OVER':
         return formatScorebugFinalStatus(gameData.periodDescriptor)
       default:
         return gameData.gameState
@@ -244,7 +245,7 @@ export const GameHeader: React.FC<GameHeaderProps> = ({ gameData, className = ''
           homeTeam={gameData.homeTeam}
           status={getGameStatus()}
           statusClass={getGameStateClass()}
-          showSog={['LIVE', 'CRIT', 'FINAL', 'OFF'].includes(gameData.gameState)}
+          showSog={['LIVE', 'CRIT'].includes(gameData.gameState) || isFinalGameState(gameData.gameState)}
           venue={gameData.venue?.default || (gameData.venueLocation?.default ? undefined : 'Unknown Venue')}
           venueCity={formatVenueLocation(gameData.venue?.default, gameData.venueLocation?.default)}
         />
@@ -256,7 +257,7 @@ export const GameHeader: React.FC<GameHeaderProps> = ({ gameData, className = ''
         away={gameData.awayTeam}
         home={gameData.homeTeam}
         status={getGameStatus()}
-        showSog={['LIVE', 'CRIT', 'FINAL', 'OFF'].includes(gameData.gameState)}
+        showSog={['LIVE', 'CRIT'].includes(gameData.gameState) || isFinalGameState(gameData.gameState)}
       />
 
       {/* Special Event Name */}

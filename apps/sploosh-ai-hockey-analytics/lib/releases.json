@@ -1,5 +1,11 @@
 [
   {
+    "id": "2026-12-02-clear-final-game-status",
+    "date": "2026-12-02",
+    "title": "Clear final scores",
+    "detail": "Completed games now say Final, with overtime or shootout shown when it applies."
+  },
+  {
     "id": "2026-12-02-mobile-welcome-back",
     "date": "2026-12-02",
     "title": "A roomier welcome-back on phones",

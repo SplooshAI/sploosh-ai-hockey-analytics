@@ -10,6 +10,7 @@ import { ShotChart } from '@/components/features/shot-chart/shot-chart'
 import { GameTimeline } from '@/components/features/game-timeline/game-timeline'
 import { ErrorMessage } from '@/components/shared/error'
 import { hasLocationData } from '@/lib/utils/shot-chart-utils'
+import { isFinalGameState } from '@/lib/utils/formatters'
 import { getFriendlyErrorMessage, getFriendlyErrorTitle } from '@/lib/utils/error-messages'
 import { standingsByTeam, formatRank, previousDate, type TeamStanding } from '@/lib/utils/standings'
 import { getAppShareUrl } from '@/lib/share-url'
@@ -302,7 +303,7 @@ function HomeContent() {
 
     if (selectedGameId && playByPlayData) {
       // Only refresh non-final games
-      const isFinalGame = playByPlayData.gameState === 'FINAL' || playByPlayData.gameState === 'OFF'
+      const isFinalGame = isFinalGameState(playByPlayData.gameState)
       if (!isFinalGame) {
         fetchGameData(selectedGameId)
       }
