@@ -1,6 +1,6 @@
 {
   "name": "sploosh-ai-hockey-analytics",
-  "version": "2.57.8",
+  "version": "2.57.9",
   "description": "Explore hockey data from the NHL EDGE API.",
   "repository": {
     "type": "git",
@@ -79,10 +79,6 @@
     "kraken:launch:postseason": "./scripts/launch-kraken-games.sh --outcome=postseason_ot",
     "kraken:launch:prod": "./scripts/launch-kraken-games.sh --environment=production",
     "kraken:find-games": "./scripts/find-kraken-games.sh"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/SplooshAI/sploosh-ai-hockey-analytics.git"
   },
   "author": "Rob Brennan <rob@sploosh.ai>",
   "license": "MIT",
