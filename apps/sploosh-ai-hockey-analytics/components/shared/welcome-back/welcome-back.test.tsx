@@ -46,4 +46,13 @@ describe('welcome back', () => {
     expect(screen.getByRole('button', { name: 'Later' })).toBeVisible()
     expect(screen.getByRole('link', { name: "See what's new" }).parentElement).toHaveClass('w-full', 'flex-wrap', 'sm:w-auto')
   })
+
+  it('has the Zamboni and the Kraken Bear roll in under the actions', () => {
+    daysAgo(3)
+    render(<WelcomeBack />)
+    const delivery = screen.getByTestId('news-delivery')
+    expect(screen.getByRole('button', { name: 'Later' }).compareDocumentPosition(delivery) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(delivery).toHaveAttribute('aria-hidden', 'true')
+    expect(delivery.querySelector('.bear-wave')).not.toBeNull()
+  })
 })

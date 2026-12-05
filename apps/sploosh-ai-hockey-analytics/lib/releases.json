@@ -1,104 +1,110 @@
 [
   {
+    "id": "2026-12-05-kraken-bear-delivers",
+    "date": "2026-12-05",
+    "title": "A Kraken Bear now chases the Zamboni in with the latest news",
+    "detail": "When you come back, a Zamboni glides in under what is new since your last visit, and a very happy Kraken Bear hops after it."
+  },
+  {
     "id": "2026-12-05-home-and-away-goals",
     "date": "2026-12-05",
-    "title": "Home and away goal stars",
-    "detail": "Home goals are solid team color and road goals are white with team trim, so you can tell who scored at a glance."
+    "title": "See which team scored: goal stars now wear home and away colors",
+    "detail": "On the shot chart, a home goal is a star in solid team color and a road goal is a white star with team trim."
   },
   {
     "id": "2026-12-05-share-card-name-aligned",
     "date": "2026-12-05",
-    "title": "Link previews that line up",
-    "detail": "The name on shared cards now sits level with the title that X adds across from it."
+    "title": "Games shared on X look sharper, with our name level with the title",
+    "detail": "The name at the bottom of a shared game picture now sits level with the title that X adds across from it."
   },
   {
     "id": "2026-12-05-share-card-title-room",
     "date": "2026-12-05",
-    "title": "Cleaner link previews",
-    "detail": "Shared game cards keep their legend and name clear of the title that X lays over the picture."
+    "title": "X no longer covers the legend on a shared game picture",
+    "detail": "The legend and our name now stay clear of the title that X lays over the picture."
   },
   {
     "id": "2026-12-02-clear-final-game-status",
     "date": "2026-12-02",
-    "title": "Clear final scores",
-    "detail": "Completed games now say Final, with overtime or shootout shown when it applies."
+    "title": "Finished games now say Final, including overtime and shootouts",
+    "detail": "A completed game reads Final, and shows when it went to overtime or a shootout."
   },
   {
     "id": "2026-12-02-mobile-welcome-back",
     "date": "2026-12-02",
-    "title": "A roomier welcome-back on phones",
-    "detail": "The changelog now stacks below the menu, with both actions easy to reach."
+    "title": "The welcome back news is easier to read and tap on phones",
+    "detail": "The list of changes now sits below the menu, with both buttons easy to reach."
   },
   {
     "id": "2026-11-30-quicker-games-list",
     "date": "2026-11-30",
-    "title": "A quicker games list",
+    "title": "The day's games now load faster",
     "detail": "The list loads with one request instead of one more for every game."
   },
   {
     "id": "2026-11-30-whats-new-notice",
     "date": "2026-11-30",
-    "title": "See what changed before you refresh",
+    "title": "See what changed before you refresh to a new version",
     "detail": "The new version notice lists what is new since the one you have open."
   },
   {
     "id": "2026-11-30-replays-reachable",
     "date": "2026-11-30",
-    "title": "Goal replays are easier to open",
-    "detail": "Goal stars sit on top, with a gold outline, and the shot card stays on screen."
+    "title": "Tapping a goal star to watch its replay is easier",
+    "detail": "Goal stars sit on top of other shots with a gold outline, and the shot details stay on screen."
   },
   {
     "id": "2026-11-30-puck-drop",
     "date": "2026-11-30",
-    "title": "Puck drop countdown",
-    "detail": "A game that has not started counts down to the second."
+    "title": "Watch the seconds count down to puck drop",
+    "detail": "A game that has not started shows a live countdown to the second."
   },
   {
     "id": "2026-11-30-share-cards",
     "date": "2026-11-30",
-    "title": "New share cards",
-    "detail": "The shot chart leads a game card, play cards show shots on goal, and exports carry our footer."
+    "title": "Shared games now show off the shot chart",
+    "detail": "The shot chart leads a shared game picture, shared plays show shots on goal, and exports carry our footer."
   },
   {
     "id": "2026-11-30-phones",
     "date": "2026-11-30",
-    "title": "Tidier on phones and tablets",
-    "detail": "Centered scores and rinks, and standings that no longer clip."
+    "title": "Scores, rinks, and standings fit better on phones and tablets",
+    "detail": "Scores and rinks are centered, and standings are no longer cut off."
   },
   {
     "id": "2026-11-28-share-play",
     "date": "2026-11-28",
-    "title": "Share any goal or penalty",
-    "detail": "A link opens right on the play, with its own preview card, and a goal can start its replay."
+    "title": "Send a friend straight to any goal or penalty",
+    "detail": "A link opens right on the play, with its own preview picture, and a goal can start its replay."
   },
   {
     "id": "2026-11-28-share-view",
     "date": "2026-11-28",
-    "title": "Share your view",
-    "detail": "Send a shot chart or play-by-play with your filters already set."
+    "title": "Share a shot chart or play-by-play just the way you filtered it",
+    "detail": "Whoever opens your link sees your filters already set."
   },
   {
     "id": "2026-11-28-export",
     "date": "2026-11-28",
-    "title": "Export the shot chart",
-    "detail": "Preview it, add a scorebug, legend, or team stats, then save SVG, PNG, or JPG."
+    "title": "Save any shot chart as a picture",
+    "detail": "Preview it, add a scorebug, legend, or team stats, then save it as SVG, PNG, or JPG."
   },
   {
     "id": "2026-11-28-sticky-score",
     "date": "2026-11-28",
-    "title": "A scoreboard that follows you",
-    "detail": "The score stays on screen while you scroll."
+    "title": "The score now stays on screen while you scroll",
+    "detail": "Read through the plays and charts without losing track of the score."
   },
   {
     "id": "2026-11-28-analytics-switches",
     "date": "2026-11-28",
-    "title": "You are in charge of analytics",
-    "detail": "The gear has a switch for each kind, and one for all of it."
+    "title": "You choose what usage data is collected",
+    "detail": "The gear has a switch for each kind of analytics, and one for all of it."
   },
   {
     "id": "2026-11-28-feedback",
     "date": "2026-11-28",
-    "title": "Tell us what you think",
-    "detail": "Report a bug or ask for a feature from the gear."
+    "title": "Report a bug or ask for a feature from inside the app",
+    "detail": "Open the gear to tell us what you think."
   }
 ]
