@@ -1,5 +1,6 @@
 import { BrandRibbon } from './brand-ribbon'
 import { RINK_OUTLINE, RinkMarkings, SHOT_CHART_MARKINGS_OPACITY } from '@/components/features/hockey-rink/nhl-edge-hockey-rink/rink-markings'
+import { goalStarPolygons } from '@/lib/utils/goal-star'
 import { getGoalStarPoints, transformCoordinates } from '@/lib/utils/shot-chart-utils'
 
 interface GameCardTeam {
@@ -85,19 +86,20 @@ export function GameCard({ away, home, status, statusColor, running, pregame, ve
             const { cx, cy } = transformCoordinates(shot.x, shot.y)
             return <circle key={index} cx={cx} cy={cy} r={22} fill={palette[shot.side]} />
           })}
-          {shots.filter((shot) => shot.goal).map((shot, index) => {
+          {shots.filter((shot) => shot.goal).flatMap((shot, index) => {
             const { cx, cy } = transformCoordinates(shot.x, shot.y)
-            return <polygon key={index} points={getGoalStarPoints(cx, cy, 60)} fill={palette[shot.side]} stroke="#0f172a" strokeWidth="8" />
+            return goalStarPolygons(cx, cy, 60, shot.side, palette[shot.side], index)
           })}
         </svg>
         {zamboni && <img src={zamboni} width={380} height={238} alt="" style={{ position: 'absolute', left: 410, top: (rink.height + (event ? 0 : 8) - 238) / 2, objectFit: 'contain' }} />}
         {/* The legend sits beside the rink, clear of the corner X covers with the page title */}
         {shots.length > 0 && (
           <div style={{ display: 'flex', flexDirection: 'column', position: 'absolute', top: 0, bottom: 0, left: 24, justifyContent: 'center', gap: 22, fontSize: 25, fontWeight: 700 }}>
-            {[away, home].map((team) => (
-              <div key={team.abbrev} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <div style={{ width: 20, height: 20, borderRadius: 10, border: '2px solid #fff', backgroundColor: team.color }} />
-                {team.abbrev}
+            {(['away', 'home'] as const).map((side) => (
+              <div key={side} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <div style={{ width: 20, height: 20, borderRadius: 10, border: '2px solid #fff', backgroundColor: palette[side] }} />
+                <svg width="28" height="28" viewBox="0 0 28 28">{goalStarPolygons(14, 14, 12, side, palette[side])}</svg>
+                {side === 'away' ? away.abbrev : home.abbrev}
               </div>
             ))}
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>

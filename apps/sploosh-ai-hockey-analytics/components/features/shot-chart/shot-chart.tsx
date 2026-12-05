@@ -22,6 +22,7 @@ export { SHOT_CHART_MARKINGS_OPACITY } from '@/components/features/hockey-rink/n
 import { ShotTooltip } from './shot-tooltip'
 import { VideoOverlay } from './video-overlay'
 import { scorebugColors } from '@/components/features/game-header/scorebug'
+import { goalStarPolygons } from '@/lib/utils/goal-star'
 import { getShareGameStatus } from '@/lib/game-share-card'
 import { buildShotChartSvg, exportFileName, type ExportOptions } from '@/lib/shot-chart-export'
 import { captureFilterChanged, capturePlayEvent, captureViewLinkOpened, captureShotChartExported, captureShotChartPreviewed, type FilterChange, type PlayRef } from '@/lib/analytics'
@@ -37,7 +38,6 @@ import {
   filterShotsByTeam,
   filterShotsByPeriod,
   filterShotsByResult,
-  getTeamColorWithContrast,
   getPlayerName,
   transformCoordinates,
   type ShotEvent,
@@ -205,11 +205,8 @@ export const ShotChart: React.FC<ShotChartProps> = ({
     const teamLogo = team?.logo || team?.darkLogo
     const teamName = team?.name?.default || team?.commonName?.default
     const teamAbbrev = team?.abbrev
-    const teamColor = getTeamColorWithContrast(
-      gameData.homeTeam?.id,
-      gameData.awayTeam?.id,
-      shot.teamId
-    )
+    const sideColors = scorebugColors(gameData.awayTeam?.abbrev, gameData.homeTeam?.abbrev)
+    const teamColor = shot.teamId === gameData.awayTeam?.id ? sideColors.away : sideColors.home
     
     // Get player headshot
     const player = (gameData.rosterSpots || []).find((spot: any) => spot.playerId === shot.playerId)
@@ -378,10 +375,10 @@ export const ShotChart: React.FC<ShotChartProps> = ({
       clock,
     }, size, {
       legend: legend
-        ? [gameData.awayTeam, gameData.homeTeam].map((team) => ({
-            abbrev: team?.abbrev ?? '',
-            color: getTeamColorWithContrast(gameData.homeTeam?.id, gameData.awayTeam?.id, team?.id),
-          }))
+        ? [
+            { abbrev: gameData.awayTeam?.abbrev ?? '', color: colors.away },
+            { abbrev: gameData.homeTeam?.abbrev ?? '', color: colors.home },
+          ]
         : undefined,
       // The same shots and counts as the cards on the page
       stats: stats
@@ -393,6 +390,8 @@ export const ShotChart: React.FC<ShotChartProps> = ({
         : undefined,
     })
   }
+
+  const legendColors = scorebugColors(gameData.awayTeam?.abbrev, gameData.homeTeam?.abbrev)
 
   return (
     <div ref={sectionRef} id="shot-chart" className={`flex scroll-mt-20 flex-col gap-4 ${className}`}>
@@ -539,12 +538,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({
                 <span className="font-medium text-muted-foreground min-w-[3ch]">{gameData.awayTeam?.abbrev || 'Away'}:</span>
                 <div className="flex items-center gap-1.5">
                   <svg width="16" height="16" viewBox="0 0 32 32" className="shrink-0">
-                    <polygon
-                      points="16,6 18,13 25,13 19,17 21,24 16,20 11,24 13,17 7,13 14,13"
-                      fill={getTeamColorWithContrast(gameData.homeTeam?.id, gameData.awayTeam?.id, gameData.awayTeam?.id)}
-                      stroke="#FFD700"
-                      strokeWidth="2"
-                    />
+                    {goalStarPolygons(16, 16, 12, 'away', legendColors.away)}
                   </svg>
                   <span>Goal</span>
                 </div>
@@ -554,7 +548,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({
                       cx="16" 
                       cy="16" 
                       r="8" 
-                      fill={getTeamColorWithContrast(gameData.homeTeam?.id, gameData.awayTeam?.id, gameData.awayTeam?.id)} 
+                      fill={legendColors.away} 
                       stroke="#FFFFFF" 
                       strokeWidth="2" 
                     />
@@ -568,7 +562,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({
                       y1="8" 
                       x2="24" 
                       y2="24" 
-                      stroke={getTeamColorWithContrast(gameData.homeTeam?.id, gameData.awayTeam?.id, gameData.awayTeam?.id)} 
+                      stroke={legendColors.away} 
                       strokeWidth="3" 
                       strokeLinecap="round" 
                     />
@@ -577,7 +571,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({
                       y1="24" 
                       x2="24" 
                       y2="8" 
-                      stroke={getTeamColorWithContrast(gameData.homeTeam?.id, gameData.awayTeam?.id, gameData.awayTeam?.id)} 
+                      stroke={legendColors.away} 
                       strokeWidth="3" 
                       strokeLinecap="round" 
                     />
@@ -591,12 +585,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({
                 <span className="font-medium text-muted-foreground min-w-[3ch]">{gameData.homeTeam?.abbrev || 'Home'}:</span>
                 <div className="flex items-center gap-1.5">
                   <svg width="16" height="16" viewBox="0 0 32 32" className="shrink-0">
-                    <polygon
-                      points="16,6 18,13 25,13 19,17 21,24 16,20 11,24 13,17 7,13 14,13"
-                      fill={getTeamColorWithContrast(gameData.homeTeam?.id, gameData.awayTeam?.id, gameData.homeTeam?.id)}
-                      stroke="#FFD700"
-                      strokeWidth="2"
-                    />
+                    {goalStarPolygons(16, 16, 12, 'home', legendColors.home)}
                   </svg>
                   <span>Goal</span>
                 </div>
@@ -606,7 +595,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({
                       cx="16" 
                       cy="16" 
                       r="8" 
-                      fill={getTeamColorWithContrast(gameData.homeTeam?.id, gameData.awayTeam?.id, gameData.homeTeam?.id)} 
+                      fill={legendColors.home} 
                       stroke="#FFFFFF" 
                       strokeWidth="2" 
                     />
@@ -620,7 +609,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({
                       y1="8" 
                       x2="24" 
                       y2="24" 
-                      stroke={getTeamColorWithContrast(gameData.homeTeam?.id, gameData.awayTeam?.id, gameData.homeTeam?.id)} 
+                      stroke={legendColors.home} 
                       strokeWidth="3" 
                       strokeLinecap="round" 
                     />
@@ -629,7 +618,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({
                       y1="24" 
                       x2="24" 
                       y2="8" 
-                      stroke={getTeamColorWithContrast(gameData.homeTeam?.id, gameData.awayTeam?.id, gameData.homeTeam?.id)} 
+                      stroke={legendColors.home} 
                       strokeWidth="3" 
                       strokeLinecap="round" 
                     />

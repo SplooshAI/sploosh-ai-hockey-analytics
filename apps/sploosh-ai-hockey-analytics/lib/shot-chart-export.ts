@@ -1,3 +1,5 @@
+import { goalStarStyle } from '@/lib/utils/goal-star'
+import { getGoalStarPoints } from '@/lib/utils/shot-chart-utils'
 import { RIBBON_DIVIDE, RIBBON_ROBOT, RIBBON_SHADE, ribbonLayout } from '@/lib/brand-ribbon'
 import { SITE } from '@/lib/constants'
 
@@ -140,15 +142,11 @@ function legend(teams: LegendTeam[], top: number) {
     const x = VIEW.x + 90 + index * (VIEW.width / 2)
     const label = (content: string, at: number) => group.appendChild(text(content, x + at, y + 18, 52))
     group.appendChild(text(`${abbrev}:`, x, y + 18, 52, { 'font-weight': 'bold', fill: '#64748B' }))
-    group.appendChild(
-      shape('polygon', {
-        points: '0,-30 7,-8 30,-8 11,6 18,28 0,15 -18,28 -11,6 -30,-8 -7,-8',
-        transform: `translate(${x + 220} ${y})`,
-        fill: color,
-        stroke: '#FFD700',
-        'stroke-width': 6,
-      }),
-    )
+    // Teams are listed away first
+    const star = goalStarStyle(index ? 'home' : 'away', color, 30)
+    const points = getGoalStarPoints(x + 220, y, 30)
+    group.appendChild(shape('polygon', { points, fill: 'none', stroke: star.edge, 'stroke-width': star.edgeWidth, 'stroke-linejoin': 'round' }))
+    group.appendChild(shape('polygon', { points, fill: star.fill, stroke: star.trim, 'stroke-width': star.trimWidth, 'stroke-linejoin': 'round' }))
     label('Goal', 265)
     group.appendChild(shape('circle', { cx: x + 480, cy: y, r: 24, fill: color }))
     label('Shot', 520)

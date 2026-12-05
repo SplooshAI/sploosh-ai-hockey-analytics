@@ -1,4 +1,5 @@
 import type { RinkSpot, ZoomLevel } from '@/lib/utils/event-view'
+import { goalStarPolygons, type GoalSide } from '@/lib/utils/goal-star'
 import { getGoalStarPoints } from '@/lib/utils/shot-chart-utils'
 
 // viewBox and shape of each zoom level, with the attacked net on the left
@@ -20,9 +21,10 @@ const MARKER_SCALE: Record<ZoomLevel, number> = { crease: 0.3, 'net-front': 0.45
  * The ice, the shot line, and the marker. A plain list of SVG shapes, so the app and the share
  * image renderer (which draws no <text> or nested components) can both use it.
  */
-export function rinkShapes(spot: RinkSpot, isGoal: boolean, color?: string) {
+export function rinkShapes(spot: RinkSpot, isGoal: boolean, color?: string, side?: GoalSide) {
   const k = MARKER_SCALE[spot.zoom]
   const shot = spot.distance !== undefined
+  const teamStar = isGoal && color && side ? goalStarPolygons(spot.x, spot.y, 6 * k, side, color) : null
 
   return [
     <rect key="ice" x="-99.5" y="-42" width="199" height="84" rx="27" fill="#f4f9fc" stroke="#6f8fa8" strokeWidth="0.8" />,
@@ -36,12 +38,14 @@ export function rinkShapes(spot: RinkSpot, isGoal: boolean, color?: string) {
     <path key="creases" d="M-89 -6A6 6 0 0 1 -89 6Z M89 -6A6 6 0 0 0 89 6Z" fill="#bfe0f7" stroke="#d0343c" strokeWidth="0.3" />,
     <path key="nets" d="M-92.4 -3h3.4v6h-3.4z M89 -3h3.4v6H89z" fill="#fff" stroke="#d0343c" strokeWidth="0.5" />,
     ...(shot ? [<path key="shot-line" d={`M${spot.x} ${spot.y}L-89 0`} stroke="#00838f" strokeWidth={1.1 * k} strokeDasharray={`${3 * k} ${2 * k}`} />] : []),
-    <circle key="marker" cx={spot.x} cy={spot.y} r={5 * k} fill={isGoal ? '#fff' : color ?? '#facc15'} stroke={isGoal ? color ?? '#d0343c' : '#111'} strokeWidth={1.1 * k} />,
-    ...(isGoal ? [<polygon key="star" points={getGoalStarPoints(spot.x, spot.y, 4.3 * k)} fill="#f5b700" stroke="#111" strokeWidth={0.35 * k} />] : []),
+    ...(teamStar ?? [
+      <circle key="marker" cx={spot.x} cy={spot.y} r={5 * k} fill={isGoal ? '#fff' : color ?? '#facc15'} stroke={isGoal ? color ?? '#d0343c' : '#111'} strokeWidth={1.1 * k} />,
+      ...(isGoal ? [<polygon key="star" points={getGoalStarPoints(spot.x, spot.y, 4.3 * k)} fill="#f5b700" stroke="#111" strokeWidth={0.35 * k} />] : []),
+    ]),
   ]
 }
 
-export function MiniRink({ spot, isGoal }: { spot: RinkSpot; isGoal: boolean }) {
+export function MiniRink({ spot, isGoal, color, side }: { spot: RinkSpot; isGoal: boolean; color?: string; side?: GoalSide }) {
   const { box, ratio, label } = RINK_VIEWS[spot.zoom]
   const description = spot.distance !== undefined ? `${label} view, ${spot.distance} feet from the net`
     : spot.zoom !== 'full' ? `${spot.area ?? label} view, where it happened` : 'Where it happened on the rink'
@@ -58,7 +62,7 @@ export function MiniRink({ spot, isGoal }: { spot: RinkSpot; isGoal: boolean }) 
       data-zoom={spot.zoom}
       className="h-auto rounded-lg"
     >
-      {rinkShapes(spot, isGoal)}
+      {rinkShapes(spot, isGoal, color, side)}
     </svg>
   )
 }

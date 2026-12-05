@@ -2,7 +2,7 @@
  * ShotChartOverlay - Renders shot markers on top of the NHL rink
  * 
  * Displays shots, goals, and missed shots with different visual markers:
- * - Goals: Star shape with gold stroke
+ * - Goals: Stars dressed like sweaters, solid at home and white with team trim on the road
  * - Shots on goal: Filled circles
  * - Missed/Blocked shots: Circles with dashed stroke
  * 
@@ -14,9 +14,10 @@
  * />
  */
 
-import { getGoalStarPoints } from '@/lib/utils/shot-chart-utils'
+import { goalStarPolygons, type GoalSide } from '@/lib/utils/goal-star'
+import { scorebugColors } from '@/lib/utils/scorebug-style'
 import * as React from 'react'
-import { transformCoordinates, getTeamColor, getTeamColorWithContrast, getPlayerName, type ShotEvent } from '@/lib/utils/shot-chart-utils'
+import { transformCoordinates, getPlayerName, type ShotEvent } from '@/lib/utils/shot-chart-utils'
 import { formatPeriodLabel, formatGameTime } from '@/lib/utils/formatters'
 
 interface ShotChartOverlayProps {
@@ -45,16 +46,15 @@ const GoalMarker: React.FC<{
   cx: number
   cy: number
   color: string
+  side: GoalSide
   shot: ShotEvent
   tooltip?: string
   onMouseEnter?: (e: React.MouseEvent | React.TouchEvent) => void
   onMouseLeave?: (shot: ShotEvent) => void
   scale?: number
-  teamLogo?: string
-}> = ({ cx, cy, color, shot, tooltip, onMouseEnter, onMouseLeave, scale = 1, teamLogo: _teamLogo }) => {
+}> = ({ cx, cy, color, side, shot, tooltip, onMouseEnter, onMouseLeave, scale = 1 }) => {
   const [isHovered, setIsHovered] = React.useState(false)
-  
-  const points = getGoalStarPoints(cx, cy, 20 * scale * (isHovered ? 1.25 : 1))
+  const radius = 20 * scale * (isHovered ? 1.25 : 1)
 
   return (
     <g>
@@ -88,25 +88,9 @@ const GoalMarker: React.FC<{
       >
         {tooltip && <title>{tooltip}</title>}
       </circle>
-      {/* The star as the legend shows it: team color with a gold outline */}
-      <polygon
-        data-testid="goal-star"
-        points={points}
-        fill={color}
-        stroke="#FFD700"
-        strokeWidth={isHovered ? 6 : 5}
-        className="pointer-events-none transition-all duration-200"
-        style={{ filter: isHovered ? `drop-shadow(0 0 8px ${color})` : 'none' }}
-      />
-      {/* A dark edge so the gold stands out on white ice */}
-      <polygon
-        points={points}
-        fill="none"
-        stroke="#111827"
-        strokeWidth={isHovered ? 2 : 1.5}
-        className="pointer-events-none transition-all duration-200"
-        style={{ transform: 'scale(1.2)', transformOrigin: `${cx}px ${cy}px` }}
-      />
+      <g className="pointer-events-none" style={{ filter: isHovered ? `drop-shadow(0 0 8px ${color})` : 'none' }}>
+        {goalStarPolygons(cx, cy, radius, side, color)}
+      </g>
     </g>
   )
 }
@@ -279,26 +263,17 @@ export const ShotChartOverlay: React.FC<ShotChartOverlayProps> = ({
     }
   }
 
-  // Get team IDs for color calculation
-  const homeTeamId = gameData?.homeTeam?.id
-  const awayTeamId = gameData?.awayTeam?.id
+  // The scorebug's colors, so the chart and the score agree
+  const colors = scorebugColors(gameData?.awayTeam?.abbrev, gameData?.homeTeam?.abbrev)
 
   return (
     <g className={className}>
       {/* Goals are drawn last, so later shots at the net cannot cover a star and its replay */}
       {[...shots].sort((a, b) => Number(a.result === 'goal') - Number(b.result === 'goal')).map((shot, idx) => {
         const { cx, cy } = transformCoordinates(shot.xCoord, shot.yCoord)
-        // Use team colors with automatic contrast adjustment
-        const color = (homeTeamId && awayTeamId) 
-          ? getTeamColorWithContrast(homeTeamId, awayTeamId, shot.teamId)
-          : getTeamColor(shot.teamId)
+        const side: GoalSide = shot.teamId === gameData?.awayTeam?.id ? 'away' : 'home'
+        const color = colors[side]
         const isSelected = selectedShot?.eventId === shot.eventId
-        
-        // Get team logo for goals
-        const team = shot.teamId === gameData?.awayTeam?.id 
-          ? gameData?.awayTeam 
-          : gameData?.homeTeam
-        const teamLogo = team?.logo || team?.darkLogo
         
         // Build detailed tooltip text
         let tooltip = ''
@@ -352,7 +327,7 @@ export const ShotChartOverlay: React.FC<ShotChartOverlayProps> = ({
           <GoalMarker
             key={`shot-${shot.eventId}-${idx}`}
             {...markerProps}
-            teamLogo={teamLogo}
+            side={side}
           />
         ) : shot.result === 'shot-on-goal' ? (
           <ShotMarker

@@ -5,6 +5,7 @@ import { Clock, AlertTriangle, Play, Target, Shield, XCircle, Circle, Users, Zap
 import { formatPeriodLabel } from '@/lib/utils/formatters'
 import { goalTags, rinkSpot, runningScores, runningShots } from '@/lib/utils/event-view'
 import { MiniRink } from './mini-rink'
+import { scorebugColors } from '@/lib/utils/scorebug-style'
 import { describeEvent, EVENT_NAMES, getPlayerName, sentence } from '@/lib/utils/describe-play'
 import { EventScorebug } from './event-scorebug'
 import { excludeShootoutAttempts } from '@/lib/utils/shootout'
@@ -204,7 +205,12 @@ function EventCard({ event, score, shots, gameData, rosterSpots, onReplay, linke
       <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
         {spot && (
           <div className="flex w-full shrink-0 justify-center sm:w-48">
-            <MiniRink spot={spot} isGoal={isGoal} />
+            <MiniRink
+              spot={spot}
+              isGoal={isGoal}
+              side={team ? (isAway ? 'away' : 'home') : undefined}
+              color={team ? scorebugColors(gameData.awayTeam?.abbrev, gameData.homeTeam?.abbrev)[isAway ? 'away' : 'home'] : undefined}
+            />
           </div>
         )}
         <div className="min-w-0 flex-1">
