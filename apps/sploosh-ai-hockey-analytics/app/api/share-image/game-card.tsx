@@ -91,29 +91,24 @@ export function GameCard({ away, home, status, statusColor, running, pregame, ve
           })}
         </svg>
         {zamboni && <img src={zamboni} width={380} height={238} alt="" style={{ position: 'absolute', left: 410, top: (rink.height + (event ? 0 : 8) - 238) / 2, objectFit: 'contain' }} />}
-      </div>
-
-      <BrandRibbon
-        away={away.color}
-        home={home.color}
-        mascot={mascot}
-        left={shots.length > 0 ? (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 26, fontSize: 25, fontWeight: 700 }}>
+        {/* The legend sits beside the rink, clear of the corner X covers with the page title */}
+        {shots.length > 0 && (
+          <div style={{ display: 'flex', flexDirection: 'column', position: 'absolute', top: 0, bottom: 0, left: 24, justifyContent: 'center', gap: 22, fontSize: 25, fontWeight: 700 }}>
             {[away, home].map((team) => (
               <div key={team.abbrev} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <div style={{ width: 20, height: 20, borderRadius: 10, border: '2px solid #fff', backgroundColor: team.color }} />
                 {team.abbrev}
               </div>
             ))}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <svg width="24" height="24" viewBox="0 0 24 24"><polygon points={getGoalStarPoints(12, 12, 11)} fill="#fff" /></svg>
+              Goal
+            </div>
           </div>
-        ) : undefined}
-        right={shots.length > 0 ? (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 25, fontWeight: 700 }}>
-            <svg width="24" height="24" viewBox="0 0 24 24"><polygon points={getGoalStarPoints(12, 12, 11)} fill="#fff" /></svg>
-            Goal
-          </div>
-        ) : undefined}
-      />
+        )}
+      </div>
+
+      <BrandRibbon away={away.color} home={home.color} mascot={mascot} />
     </div>
   )
 }

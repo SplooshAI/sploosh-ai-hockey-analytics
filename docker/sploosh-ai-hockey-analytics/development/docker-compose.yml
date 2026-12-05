@@ -9,7 +9,8 @@ services:
         GIT_HASH: ${GIT_HASH:-unknown}
         GIT_DATE: ${GIT_DATE:-unknown}
     ports:
-      - "3000:3000"
+      # APP_PORT picks another port on this computer when another project holds 3000
+      - "${APP_PORT:-3000}:3000"
       # The smoke test's watch window (npm run test:smoke:watch), this computer only
       - "127.0.0.1:9323:9323"
     volumes:

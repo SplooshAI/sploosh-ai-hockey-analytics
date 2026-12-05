@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+import { RIBBON_CLEAR_LEFT } from './brand-ribbon'
 import { GameCard, gameRinkSize } from './game-card'
 
 const team = (abbrev: string) => ({ abbrev, logo: null, color: '#123456', score: 3, note: '30 SOG' })
@@ -17,6 +18,12 @@ describe('GameCard', () => {
   it('shows the score, shots, legend, and name', () => {
     const html = card()
     for (const text of ['SEA', 'EDM', 'Final', '30 SOG', 'Goal', 'Sploosh.AI: Hockey Analytics']) expect(html).toContain(text)
+  })
+
+  it('keeps the bottom left clear for the title X lays over the card', () => {
+    const html = card()
+    expect(html).toContain(`left:${RIBBON_CLEAR_LEFT}px`)
+    expect(html.indexOf('Goal')).toBeLessThan(html.indexOf('Sploosh.AI: Hockey Analytics'))
   })
 
   it('leaves out scores and the legend before puck drop', () => {

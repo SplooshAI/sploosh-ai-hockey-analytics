@@ -1,5 +1,11 @@
 [
   {
+    "id": "2026-12-05-share-card-title-room",
+    "date": "2026-12-05",
+    "title": "Cleaner link previews",
+    "detail": "Shared game cards keep their legend and name clear of the title that X lays over the picture."
+  },
+  {
     "id": "2026-12-02-clear-final-game-status",
     "date": "2026-12-02",
     "title": "Clear final scores",
