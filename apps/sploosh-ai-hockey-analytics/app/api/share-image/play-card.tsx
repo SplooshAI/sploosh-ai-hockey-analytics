@@ -92,7 +92,7 @@ export function PlayCard({ play, away, home, matchup, arena, city, details, masc
         {spot && rink && (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, width: 380 }}>
             <svg width={rink.width} height={rink.height} viewBox={RINK_VIEWS[spot.zoom].box}>
-              {rinkShapes(spot, play.type === 'goal', color)}
+              {rinkShapes(spot, play.type === 'goal', color, play.side === 'home' || play.side === 'away' ? play.side : undefined)}
             </svg>
             {caption && <span style={{ fontSize: 24, fontWeight: 700, color: '#dbe6f2' }}>{caption}</span>}
           </div>
