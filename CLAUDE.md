@@ -19,6 +19,8 @@ After a change to how games, filters, export, or sharing work, run the smoke tes
 
 **Tell visitors.** A change they would notice gets an entry at the top of `apps/sploosh-ai-hockey-analytics/lib/releases.json`
 in the same pull request. It feeds the new version notice, the welcome back greeting, and What's new.
+Write the title for someone who has never seen the code: say what they can now see or do, and where, in everyday words.
+The notice and greeting show only the title, so it has to make sense on its own.
 
 ## Install and run in Docker, always
 
