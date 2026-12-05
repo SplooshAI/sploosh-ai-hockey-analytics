@@ -1,5 +1,11 @@
 [
   {
+    "id": "2026-12-05-share-card-name-aligned",
+    "date": "2026-12-05",
+    "title": "Link previews that line up",
+    "detail": "The name on shared cards now sits level with the title that X adds across from it."
+  },
+  {
     "id": "2026-12-05-share-card-title-room",
     "date": "2026-12-05",
     "title": "Cleaner link previews",
