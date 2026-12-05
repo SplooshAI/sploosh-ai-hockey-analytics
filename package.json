@@ -1,6 +1,6 @@
 {
   "name": "sploosh-ai-hockey-analytics",
-  "version": "2.57.11",
+  "version": "2.58.0",
   "description": "Explore hockey data from the NHL EDGE API.",
   "repository": {
     "type": "git",
