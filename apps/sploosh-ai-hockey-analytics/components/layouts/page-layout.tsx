@@ -15,7 +15,7 @@ export function PageLayout({ children, go = (url: string) => window.location.ass
         <MainLayout
             openSidebarOnMobile={false}
             showWelcomeBack={false}
-            showNewsFooter={false}
+            footerSignup={false}
             onGameSelect={(gameId) => go(`/?gameId=${gameId}`)}
             onHome={() => go('/')}
         >

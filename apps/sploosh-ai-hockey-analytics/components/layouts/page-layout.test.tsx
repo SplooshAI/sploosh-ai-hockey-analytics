@@ -17,9 +17,9 @@ describe('PageLayout', () => {
         const go = vi.fn()
         render(<PageLayout go={go}><p>content</p></PageLayout>)
         expect(screen.getByTestId('sidebar').parentElement!.className).toContain('-translate-x-full')
-        // The page brings its own signup, and does not link to itself
+        // The page brings its own signup, and shares the footer's links
         expect(screen.queryByRole('button', { name: 'Subscribe to Sploosh.AI: Hockey Analytics updates and surprises' })).toBeNull()
-        expect(screen.queryByRole('link', { name: "What's new" })).toBeNull()
+        expect(screen.getByRole('link', { name: "What's new" })).toHaveAttribute('href', '/whats-new')
         fireEvent.click(screen.getByText('pick a game'))
         fireEvent.click(screen.getByText('home'))
         expect(go.mock.calls).toEqual([['/?gameId=2026020414'], ['/']])

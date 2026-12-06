@@ -1,5 +1,15 @@
 [
   {
+    "id": "2026-12-05-tidy-footer",
+    "date": "2026-12-05",
+    "title": "What's new and Privacy now sit together at the bottom of every page",
+    "detail": "They are two clear buttons, and the Privacy page keeps the games list and menu beside it.",
+    "try": {
+      "label": "Read about privacy",
+      "href": "/privacy"
+    }
+  },
+  {
     "id": "2026-12-05-lively-whats-new",
     "date": "2026-12-05",
     "title": "What's new now shows the changes and takes you straight to them",

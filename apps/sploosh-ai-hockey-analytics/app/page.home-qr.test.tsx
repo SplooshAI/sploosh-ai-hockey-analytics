@@ -13,6 +13,7 @@ import { SITE } from '@/lib/constants'
 
 vi.mock('next/navigation', () => ({
   useRouter: vi.fn(),
+  usePathname: () => '/',
   useSearchParams: vi.fn(),
 }))
 vi.mock('next/image', () => ({

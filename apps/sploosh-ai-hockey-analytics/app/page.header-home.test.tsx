@@ -24,6 +24,7 @@ vi.mock('next/navigation', () => {
   const getSnapshot = () => window.location.search
   return {
     useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+    usePathname: () => '/',
     useSearchParams: () => {
       const search = useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
       return new URLSearchParams(search)

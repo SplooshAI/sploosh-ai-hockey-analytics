@@ -33,6 +33,7 @@ afterAll(() => {
 // Mock Next.js router
 vi.mock('next/navigation', () => ({
   useRouter: vi.fn(),
+  usePathname: vi.fn(),
   useSearchParams: vi.fn(),
 }))
 
