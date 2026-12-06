@@ -7,6 +7,8 @@ import { SITE } from '@/lib/constants'
 import { releases } from '@/lib/releases'
 import { PromoVideo } from '@/components/shared/promo/promo-video'
 import { PageLayout } from '@/components/layouts/page-layout'
+import { NewsDelivery } from '@/components/shared/welcome-back/news-delivery'
+import { ReleaseNews } from '@/components/features/whats-new/release-news'
 
 export const metadata: Metadata = {
   title: `What's new | ${SITE.name}`,
@@ -27,14 +29,9 @@ export default function WhatsNewPage() {
           </div>
         </header>
 
-        <ul id="news" className="grid gap-3 sm:grid-cols-2">
-          {releases.map((item) => (
-            <li key={item.id} className="rounded-lg border border-border/50 bg-card p-4 shadow-xs">
-              <h2 className="font-semibold">{item.title}</h2>
-              <p className="mt-1 text-sm text-muted-foreground">{item.detail}</p>
-            </li>
-          ))}
-        </ul>
+        <NewsDelivery className="shrink-0 border-4 border-[#236CDB]" />
+
+        <ReleaseNews releases={releases} />
 
         <PromoVideo place="whats_new" />
 

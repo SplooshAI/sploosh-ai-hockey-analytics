@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { captureNhlRateLimited, captureDateChanged, captureFilterChanged, captureGameShared, capturePromoVideo, captureShotChartExported, captureShotChartPreviewed, captureLink, captureUpdateNotice, captureSectionViewed, captureGameViewed, capturePageview, captureUpdatesOpened, captureFeedbackSent, captureViewShared, captureViewLinkOpened, setCategoryEnabled, capturePlayEvent, entryKind, gameTitle, setAnalyticsEnabled } from './analytics'
+import { captureNhlRateLimited, captureDateChanged, captureFilterChanged, captureGameShared, capturePromoVideo, captureWhatsNewTry, captureShotChartExported, captureShotChartPreviewed, captureLink, captureUpdateNotice, captureSectionViewed, captureGameViewed, capturePageview, captureUpdatesOpened, captureFeedbackSent, captureViewShared, captureViewLinkOpened, setCategoryEnabled, capturePlayEvent, entryKind, gameTitle, setAnalyticsEnabled } from './analytics'
 
 afterEach(() => {
   setAnalyticsEnabled(true)
@@ -289,6 +289,20 @@ describe('sharing and links', () => {
     const send = setup()
     capturePromoVideo('played', 'home')
     expect(events(send)[0]).toMatchObject({ event: 'promo_video', properties: { action: 'played', place: 'home' } })
+  })
+
+  it('says which change someone went to try from What\'s new', () => {
+    const send = setup()
+    captureWhatsNewTry('2026-12-05-home-and-away-goals')
+    expect(events(send)[0]).toMatchObject({ event: 'whats_new_try', properties: { release: '2026-12-05-home-and-away-goals' } })
+  })
+
+  it('never counts a browser driven by a test or a script', () => {
+    const send = setup()
+    Object.defineProperty(navigator, 'webdriver', { configurable: true, value: true })
+    captureGameShared(game, 'copied')
+    Object.defineProperty(navigator, 'webdriver', { configurable: true, value: false })
+    expect(send).not.toHaveBeenCalled()
   })
 
   it('sends how a game was shared', () => {
