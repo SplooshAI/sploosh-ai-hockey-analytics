@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
-import Link from 'next/link'
 import { UpdatesSignup } from '@/components/shared/updates/updates-signup'
 import { MarkNewsSeen } from '@/components/shared/welcome-back/welcome-back'
 import { SITE } from '@/lib/constants'
@@ -40,11 +39,6 @@ export default function WhatsNewPage() {
           <p className="font-semibold">Hear about new features by email, plus a few surprises.</p>
           <UpdatesSignup place="whats_new" />
         </section>
-        <p className="text-center text-sm text-muted-foreground">
-          <Link href="/privacy" className="underline">
-            Privacy
-          </Link>
-        </p>
       </div>
     </PageLayout>
   )

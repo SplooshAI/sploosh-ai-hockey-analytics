@@ -15,6 +15,7 @@ import Home from './page'
 // Mock Next.js navigation
 vi.mock('next/navigation', () => ({
   useRouter: vi.fn(),
+  usePathname: () => '/',
   useSearchParams: vi.fn(),
 }))
 
