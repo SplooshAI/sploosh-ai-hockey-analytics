@@ -26,6 +26,8 @@ system version, so those are left out. The user agent itself is never sent. Whic
 The gear in the sidebar and `/privacy` turn off all analytics, or one of: Browsing, Plays and replays, Sharing and
 links, Return visits, Device details.
 
+Automated browsers send nothing: anything that reports `navigator.webdriver` or a headless Chrome user agent, and the smoke test also blocks PostHog.
+
 While Return visits is on, `$pageview` also carries `visitor` (`new`, `returning`) and `since_last` (`first visit`,
 `same day`, `1-6 days`, `7-29 days`, `30+ days`), worked out in the browser by `lib/visits.ts`. No identifier is kept
 or sent. It counts browsers, not people, and Safari may clear the record after about a week without a visit.
@@ -40,11 +42,12 @@ or sent. It counts browsers, not people, and Safari may clear the record after a
 | `play_shared` | A play's Share button succeeds | `method` (`share_sheet`, `copied`), `replay` (the link opens the video), the same fields as `shot_detail_opened` | Which plays do people pass along, and from where? |
 | `play_link_opened` | A shared play link shows its play | `replay`, the same fields as `shot_detail_opened` | Do shared plays bring people in? |
 | `view_shared` | A Share view button succeeds | `surface` (`shot_chart`, `timeline`), `method`, game fields | Do people share filtered views? |
-| `view_link_opened` | A shared view applies its filters | `surface`, game fields | Do shared views bring people in? |
+| `view_link_opened` | A shared view applies its filters | `surface`, game fields | Do shared views bring people in? What's new buttons that open a shot chart count too, see `whats_new_try` |
 | `feedback_sent` | The feedback form is accepted | `kind` (`bug`, `feature`, `feedback`), never the words | Is the form used, and for what? |
 | `promo_video` | The tour video starts or finishes, once each per page visit | `action` (`played`, `finished`), `place` (`home`, `whats_new`) | Is the tour watched, to the end, and where? |
 | `updates_opened` | The updates signup is opened | `place` (`header` below the game score, `home`, `under_chart`, `under_stats`, `sidebar_top`, `sidebar_bottom`, `footer`, `settings`, `whats_new`) | Do people want updates, and where do they ask? Signups are counted in Flodesk, and `/thanks` page views show completions |
 | `welcome_back` | The returning visitor greeting | `action` (`shown`, `opened`, `dismissed`) | Does the greeting bring people to the news? |
+| `whats_new_try` | A What's new button that takes you to a change is used | `release` (the entry's id) | Which news gets people to try the change? |
 | `replay_opened` | A replay is launched | the same, `surface` is `shot_chart` or `timeline` | Which replays get watched, and from where? |
 | `replay_failed` | The player reports the video cannot play | the same | Which replays are broken? |
 | `filter_changed` | A shot chart or timeline filter changes | `surface`, `filter` (`team`, `period`, `result`, `event_type`), `value`, `enabled`, game fields | Which filters get used? |

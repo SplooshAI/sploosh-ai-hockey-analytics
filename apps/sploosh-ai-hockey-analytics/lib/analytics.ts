@@ -368,6 +368,10 @@ export function capturePromoVideo(action: 'played' | 'finished', place: PromoPla
   capture('promo_video', '/', { action, place, $screen_name: `Promo video ${action}: ${place}` })
 }
 
+export function captureWhatsNewTry(release: string) {
+  capture('whats_new_try', '/whats-new', { release, $screen_name: `What's new try: ${release}` })
+}
+
 export function captureWelcomeBack(action: 'shown' | 'opened' | 'dismissed') {
   capture('welcome_back', '/', { action, $screen_name: `Welcome back: ${action}` })
 }
@@ -412,13 +416,17 @@ export function captureNhlRateLimited(endpoint: 'play_by_play' | 'game_center', 
   capture('nhl_rate_limited', '/', { endpoint, automatic_retry: automaticRetry })
 }
 
+/** A browser driven by a test or a script is not a visitor */
+const automated = () => navigator.webdriver === true || /HeadlessChrome/.test(navigator.userAgent ?? '')
+
 function capture(
-  event: 'nhl_rate_limited' | UpdateNoticeEvent | '$pageview' | 'game_viewed' | 'date_changed' | 'filter_changed' | 'section_viewed' | 'game_shared' | 'welcome_back' | 'promo_video' | 'updates_opened' | 'feedback_sent' | 'view_shared' | 'view_link_opened' | 'shot_chart_exported' | 'shot_chart_export_previewed' | 'outbound_link_opened' | 'share_qr_opened' | PlayEvent,
+  event: 'nhl_rate_limited' | UpdateNoticeEvent | '$pageview' | 'game_viewed' | 'date_changed' | 'filter_changed' | 'section_viewed' | 'game_shared' | 'welcome_back' | 'whats_new_try' | 'promo_video' | 'updates_opened' | 'feedback_sent' | 'view_shared' | 'view_link_opened' | 'shot_chart_exported' | 'shot_chart_export_previewed' | 'outbound_link_opened' | 'share_qr_opened' | PlayEvent,
   pathname: string,
   properties: Record<string, string | number | boolean>,
 ) {
   const token = process.env.NEXT_PUBLIC_HOCKEY_POSTHOG_TOKEN
   if (!token || window.location.hostname !== productionHost || optedOut() || navigator.doNotTrack === '1') return
+  if (automated()) return
 
   if (!categoryEnabled(categoryOf(event))) return
   const device = categoryEnabled('device')

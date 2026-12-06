@@ -7,6 +7,10 @@ export interface Release {
   date: string
   title: string
   detail: string
+  /** A small picture of the change, drawn by release-art.tsx */
+  art?: string
+  /** Where on this site the change can be tried */
+  try?: { label: string; href: string }
 }
 
 export const releases: Release[] = list
