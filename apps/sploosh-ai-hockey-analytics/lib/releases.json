@@ -1,5 +1,15 @@
 [
   {
+    "id": "2026-12-05-replay-coming-soon",
+    "date": "2026-12-05",
+    "title": "A fresh goal now tells you its replay is coming soon",
+    "detail": "The NHL posts a goal's video a little after the goal. Until it does, the play and its shot chart details say so.",
+    "try": {
+      "label": "See today's scores",
+      "href": "/"
+    }
+  },
+  {
     "id": "2026-12-05-tidy-footer",
     "date": "2026-12-05",
     "title": "What's new and Privacy now sit together at the bottom of every page",
