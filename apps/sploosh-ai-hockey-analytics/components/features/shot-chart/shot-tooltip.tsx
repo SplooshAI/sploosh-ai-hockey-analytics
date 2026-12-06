@@ -8,6 +8,8 @@ import * as React from 'react'
 import Image from 'next/image'
 import { type ShotEvent } from '@/lib/utils/shot-chart-utils'
 import { formatPeriodLabel, formatGameTime, formatSituationCode } from '@/lib/utils/formatters'
+import { ReplayComingSoon } from '@/components/shared/replay-coming-soon/replay-coming-soon'
+import { replayPending } from '@/lib/utils/replay-pending'
 
 interface ShotTooltipProps {
   shot: ShotEvent
@@ -402,6 +404,12 @@ export const ShotTooltip: React.FC<ShotTooltipProps> = ({
                 </svg>
                 Watch Replay
               </button>
+            </div>
+          )}
+          
+          {shot.result === 'goal' && !shot.highlightClipId && replayPending(gameData) && (
+            <div className="mt-2 pt-2 border-t border-border">
+              <ReplayComingSoon className="justify-center text-muted-foreground" />
             </div>
           )}
           

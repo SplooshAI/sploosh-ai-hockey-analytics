@@ -79,3 +79,21 @@ describe('GameTimeline event cards', () => {
     expect(card('goal').getByRole('img', { name: /Crease view/ }).style.width).toBe('min(100%, 10rem)')
   })
 })
+
+describe('GameTimeline goals waiting on video', () => {
+  const noClip = { ...game, plays: [play(1, 'goal', { eventOwnerTeamId: 1, scoringPlayerId: 10, awayScore: 1, homeScore: 0, xCoord: -85, yCoord: -6 })] }
+
+  it('says the replay is coming while the game is on', () => {
+    render(<GameTimeline gameData={{ ...noClip, gameState: 'LIVE' }} />)
+    expect(card('goal').getByTestId('replay-pending')).toHaveTextContent('Replay coming soon from the NHL')
+    expect(card('goal').queryByRole('button', { name: 'Watch the replay' })).toBeNull()
+  })
+
+  it('promises nothing for an old game, or a goal that already has its video', () => {
+    const { unmount } = render(<GameTimeline gameData={{ ...noClip, gameState: 'OFF', startTimeUTC: '1936-03-24T00:00:00Z' }} />)
+    expect(screen.queryByTestId('replay-pending')).toBeNull()
+    unmount()
+    render(<GameTimeline gameData={{ ...game, gameState: 'LIVE' }} />)
+    expect(screen.queryByTestId('replay-pending')).toBeNull()
+  })
+})

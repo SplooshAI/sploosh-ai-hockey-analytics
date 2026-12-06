@@ -18,6 +18,8 @@ import { SharePlayButton } from '@/components/shared/share-play/share-play-butto
 import { ShareViewButton } from '@/components/shared/share-play/share-view-button'
 import { readViewLink } from '@/lib/view-link'
 import { linkedPlayId, linkWantsReplay } from '@/lib/share-url'
+import { ReplayComingSoon } from '@/components/shared/replay-coming-soon/replay-coming-soon'
+import { replayPending } from '@/lib/utils/replay-pending'
 
 interface GameTimelineProps {
    
@@ -237,6 +239,9 @@ function EventCard({ event, score, shots, gameData, rosterSpots, onReplay, linke
             <Play className="h-4 w-4 fill-red-600 text-red-600" aria-hidden="true" />
             Watch the replay
           </button>
+        )}
+        {isGoal && !event.highlightClipId && replayPending(gameData) && (
+          <ReplayComingSoon className="shrink-0 self-start text-sky-100 sm:self-end" />
         )}
         <SharePlayButton
           play={playRef}
