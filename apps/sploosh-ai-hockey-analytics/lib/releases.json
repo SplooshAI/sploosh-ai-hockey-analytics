@@ -1,5 +1,15 @@
 [
   {
+    "id": "2026-12-15-goal-card-rink-markings",
+    "date": "2026-12-15",
+    "title": "The rinks now show a blue goal crease, faceoff dots and more ice markings",
+    "detail": "The shot chart has a blue crease, and zoomed in plays have faceoff dots, hash marks, the goalie trapezoid and the true crease shape.",
+    "try": {
+      "label": "See today's scores",
+      "href": "/"
+    }
+  },
+  {
     "id": "2026-12-05-replay-coming-soon",
     "date": "2026-12-05",
     "title": "A fresh goal now tells you its replay is coming soon",

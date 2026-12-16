@@ -15,4 +15,11 @@ describe('NHLEdgeHockeyRink markings', () => {
     expect(markings.querySelector('image')).toBeNull()
     expect(container.querySelector('image')).not.toBeNull()
   })
+
+  it('keeps the creases blue when the markings are faded', () => {
+    render(<NHLEdgeHockeyRink markingsOpacity={0.4} />)
+    const creases = screen.getByTestId('rink-creases')
+    expect(creases.getAttribute('fill')).toBe('#bfe0f7')
+    expect(screen.getByTestId('rink-markings').contains(creases)).toBe(false)
+  })
 })

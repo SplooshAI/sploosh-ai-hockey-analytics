@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useState, useEffect } from "react";
-import { RINK_OUTLINE, RinkMarkings } from "./rink-markings";
+import { RINK_CREASES, RINK_OUTLINE, RinkMarkings } from "./rink-markings";
 
 interface NHLEdgeHockeyRinkProps {
   className?: string;
@@ -108,6 +108,7 @@ export const NHLEdgeHockeyRink = ({
       />
     )}
     {/* Team names removed - misleading since teams switch ends between periods */}
+    <path data-testid="rink-creases" d={RINK_CREASES} fill="#bfe0f7" />
     <RinkMarkings opacity={markingsOpacity} />
 
     {/* Wrap any Zamboni-related elements in a conditional render */}
