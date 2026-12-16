@@ -1,5 +1,15 @@
 [
   {
+    "id": "2026-12-15-exact-goalie-times",
+    "date": "2026-12-15",
+    "title": "Goalie changes now appear in the play-by-play, with the time they happened",
+    "detail": "Times come from the NHL's shift records. Where those are missing, the first shot faced is shown and labeled.",
+    "try": {
+      "label": "See three goalies in one night",
+      "href": "/?gameId=2019020951"
+    }
+  },
+  {
     "id": "2026-12-15-goalies-in-net",
     "date": "2026-12-15",
     "title": "Every game now shows who started in net and who replaced them",
