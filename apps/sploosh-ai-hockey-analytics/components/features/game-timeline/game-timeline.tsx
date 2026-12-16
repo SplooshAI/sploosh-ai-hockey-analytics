@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from 'react'
 import { Clock, AlertTriangle, Play, Target, Shield, XCircle, Circle, Users, Zap, StopCircle } from 'lucide-react'
 import { formatPeriodLabel } from '@/lib/utils/formatters'
-import { goalTags, rinkSpot, runningScores, runningShots } from '@/lib/utils/event-view'
+import { goalTags, rinkSpot, runningScores, runningShots, shotAngle, skaterCounts } from '@/lib/utils/event-view'
 import { MiniRink } from './mini-rink'
 import { scorebugColors } from '@/lib/utils/scorebug-style'
 import { describeEvent, EVENT_NAMES, getPlayerName, sentence } from '@/lib/utils/describe-play'
@@ -158,6 +158,23 @@ function EventCard({ event, score, shots, gameData, rosterSpots, onReplay, linke
       : []
   const { title, lines } = describeEvent(event, rosterSpots)
   const kind = EVENT_NAMES[event.type] ?? sentence(event.type)
+  // The same facts the shot chart shows for a goal
+  const headshot: string | undefined = isGoal ? rosterSpots.find((p) => p.playerId === event.details.scoringPlayerId)?.headshot : undefined
+  const goalie = isGoal && event.details.goalieInNetId ? getPlayerName(event.details.goalieInNetId, rosterSpots) : undefined
+  // One line for each assist, in order, as the shot chart lists them
+  const assists = isGoal
+    ? [event.details.assist1PlayerId, event.details.assist2PlayerId].filter(Boolean).map((id: number) => getPlayerName(id, rosterSpots))
+    : []
+  const elapsed = `${event.timeInPeriod} elapsed`
+  // A goal's numbers read as labeled columns, other plays as one quiet line
+  const stats = isGoal
+    ? [
+        { label: 'Distance', value: spot?.distance !== undefined ? `${spot.distance} ft` : undefined },
+        { label: 'Angle', value: spot?.distance !== undefined ? `${shotAngle(spot)}°` : undefined },
+        { label: 'Skaters', value: shootout ? undefined : skaterCounts(event.situationCode, isAway) },
+        { label: 'Elapsed', value: event.timeInPeriod },
+      ].filter((stat) => stat.value)
+    : []
   const playRef: PlayRef = { surface: 'timeline', game: gameData, eventType: event.type, period: event.period, eventId: event.eventId }
 
   return (
@@ -204,9 +221,11 @@ function EventCard({ event, score, shots, gameData, rosterSpots, onReplay, linke
         </div>
       </div>
 
-      <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
+      {/* The rink keeps the left edge, and everything about the play lines up beside it */}
+      <div className="mt-3 flex flex-col gap-3 @3xl:flex-row @3xl:items-end @3xl:justify-between">
+        <div className="flex min-w-0 flex-1 flex-col gap-3 @sm:flex-row @sm:items-center @sm:gap-4">
         {spot && (
-          <div className="flex w-full shrink-0 justify-center sm:w-48">
+          <div className="flex w-full shrink-0 justify-center @sm:w-36 @sm:justify-start @xl:w-44">
             <MiniRink
               spot={spot}
               isGoal={isGoal}
@@ -215,15 +234,43 @@ function EventCard({ event, score, shots, gameData, rosterSpots, onReplay, linke
             />
           </div>
         )}
-        <div className="min-w-0 flex-1">
-          {title && <p className="wrap-break-word text-xl font-extrabold leading-tight">{title}</p>}
-          {lines.map((text) => (
-            <p key={text} className="text-sm text-sky-100">{text}</p>
-          ))}
-          <p className="mt-1 text-xs text-sky-200/80">
-            {spot?.distance !== undefined ? `${spot.distance} ft · ` : ''}{event.timeInPeriod} elapsed
-          </p>
+          <div className="min-w-0 flex-1">
+            {/* Only the name shares its row with the picture, so the lines below get the full width */}
+            <div className="flex items-center gap-3">
+              {headshot && (
+                <Image src={headshot} alt="" width={56} height={56} unoptimized className="h-10 w-10 shrink-0 rounded-full border-2 border-white/30 bg-white/10 object-cover @xl:h-14 @xl:w-14" />
+              )}
+              {title && <p className="wrap-break-word min-w-0 text-balance text-lg font-extrabold leading-tight @xl:text-xl">{title}</p>}
+            </div>
+            {lines.map((text) => (assists.length && text.startsWith('Assists:')
+              ? (
+                <ul key={text} aria-label="Assists" className="mt-2 space-y-0.5 text-sm text-sky-100">
+                  {assists.map((name, i) => (
+                    <li key={`${i}-${name}`} className="flex items-baseline gap-2">
+                      <span className="w-6 shrink-0 text-[10px] font-bold uppercase text-sky-200/70">{i ? '2nd' : '1st'}<span className="sr-only"> assist: </span></span>
+                      <span className="min-w-0 whitespace-nowrap">{name}</span>
+                    </li>
+                  ))}
+                </ul>
+              )
+              : <p key={text} className="text-sm text-sky-100">{text}</p>
+            ))}
+            {goalie && goalie !== 'Unknown' && <p className="mt-2 text-sm text-sky-100">Goalie beaten: <span className="font-bold text-white">{goalie}</span></p>}
+            {isGoal ? (
+              <dl className="mt-2 flex flex-wrap gap-x-5 gap-y-2 border-t border-white/10 pt-2">
+                {stats.map((stat) => (
+                  <div key={stat.label}>
+                    <dt className="text-[10px] font-bold uppercase tracking-wide text-sky-200/70">{stat.label}</dt>
+                    <dd className="text-sm font-extrabold tabular-nums">{stat.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : (
+              <p className="mt-1 text-xs text-sky-200/80">{spot?.distance !== undefined ? `${spot.distance} ft · ` : ''}{elapsed}</p>
+            )}
+          </div>
         </div>
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
         {isGoal && event.highlightClipId && (
           <button
             onClick={() =>
@@ -234,20 +281,21 @@ function EventCard({ event, score, shots, gameData, rosterSpots, onReplay, linke
                 play: playRef,
               })
             }
-            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-full bg-white px-4 text-sm font-extrabold text-slate-900 transition-colors hover:bg-sky-100 sm:self-end"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-white px-4 text-sm font-extrabold text-slate-900 transition-colors hover:bg-sky-100"
           >
             <Play className="h-4 w-4 fill-red-600 text-red-600" aria-hidden="true" />
             Watch the replay
           </button>
         )}
         {isGoal && !event.highlightClipId && replayPending(gameData) && (
-          <ReplayComingSoon className="shrink-0 self-start text-sky-100 sm:self-end" />
+          <ReplayComingSoon className="shrink-0 text-sky-100" />
         )}
         <SharePlayButton
           play={playRef}
           title={[team?.abbrev, kind.toLowerCase(), title && `by ${title}`].filter(Boolean).join(' ')}
-          className="self-start text-sky-100 hover:bg-white/10 sm:self-end"
+          className="text-sky-100 hover:bg-white/10"
         />
+        </div>
       </div>
     </article>
   )

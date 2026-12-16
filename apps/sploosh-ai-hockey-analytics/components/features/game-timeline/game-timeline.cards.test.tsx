@@ -24,9 +24,9 @@ const game = {
   gameDate: '2026-11-27',
   awayTeam: { id: 1, abbrev: 'SEA' },
   homeTeam: { id: 2, abbrev: 'EDM' },
-  rosterSpots: [player(10, 'Scorer'), player(11, 'Helper'), player(20, 'Offender'), player(21, 'Victim')],
+  rosterSpots: [player(10, 'Scorer'), player(11, 'Helper'), player(20, 'Offender'), player(21, 'Victim'), player(30, 'Goalie')],
   plays: [
-    play(1, 'goal', { eventOwnerTeamId: 1, scoringPlayerId: 10, assist1PlayerId: 11, awayScore: 1, homeScore: 0, xCoord: -85, yCoord: -6, shotType: 'slap', highlightClip: 99 }),
+    play(1, 'goal', { eventOwnerTeamId: 1, scoringPlayerId: 10, goalieInNetId: 30, assist1PlayerId: 11, awayScore: 1, homeScore: 0, xCoord: -85, yCoord: -6, shotType: 'slap', highlightClip: 99 }),
     play(2, 'penalty', { eventOwnerTeamId: 2, committedByPlayerId: 20, drawnByPlayerId: 21, descKey: 'cross-checking', duration: 2, xCoord: -4, yCoord: -40 }),
   ],
 }
@@ -43,12 +43,20 @@ describe('GameTimeline event cards', () => {
     render(<GameTimeline gameData={game} />)
     const goal = card('goal')
     expect(goal.getByText('Test Scorer')).toBeInTheDocument()
-    expect(goal.getByText('Assists: Test Helper')).toBeInTheDocument()
+    expect(within(goal.getByRole('list', { name: 'Assists' })).getByRole('listitem')).toHaveTextContent('1st assist: Test Helper')
     expect(goal.getByText('Slap shot')).toBeInTheDocument()
     expect(goal.getByRole('group').getAttribute('aria-label')).toMatch(/^SEA 1 \(1 SOG\), EDM 0 \(0 SOG\), .+, 11:00 remaining$/)
     expect(goal.getByRole('img', { name: 'Crease view, 7 feet from the net' })).toHaveAttribute('data-zoom', 'crease')
     fireEvent.click(goal.getByRole('button', { name: 'Watch the replay' }))
     expect(screen.getByTitle('Test Scorer Goal Highlight')).toBeInTheDocument()
+  })
+
+  it('shows the goalie beaten, angle and skaters, as the shot chart does', () => {
+    render(<GameTimeline gameData={game} />)
+    const goal = card('goal')
+    expect(goal.getByText('Test Goalie').parentElement).toHaveTextContent('Goalie beaten: Test Goalie')
+    const stats = goal.getAllByRole('term').map((term) => `${term.textContent} ${term.nextElementSibling?.textContent}`)
+    expect(stats).toEqual(['Distance 7 ft', 'Angle 56.3°', 'Skaters 5v5', 'Elapsed 01:00'])
   })
 
   it('shows a penalty in the same style, with the score at that moment', () => {
