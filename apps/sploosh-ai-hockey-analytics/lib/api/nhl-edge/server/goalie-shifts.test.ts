@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fetchGoalieShifts, parseTimeOnIce } from './goalie-shifts'
+import { clearNHLCache } from './shared'
 
 const game = {
   awayTeam: { id: 1 },
@@ -14,7 +15,10 @@ const row = (n: number, period: string, start: string) =>
 const report = `<td class="playerHeading + border" colspan="8">35 DACCORD, JOEY</td>${row(1, '3', '0:00')}${row(2, 'OT', '1:05')}
 <td>3</td><td>2</td><td>09:41</td><td class="playerHeading + border">41 EVANS, RYKER</td>${row(1, '1', '0:00')}`
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.unstubAllGlobals()
+  clearNHLCache()
+})
 
 describe('goalie shifts', () => {
   it('reads only goalies and only shift rows from a time on ice report', () => {
@@ -34,11 +38,21 @@ describe('goalie shifts', () => {
     expect((await fetchGoalieShifts('2026020543', live)).at(-1)).toEqual({ playerId: 21, period: 3, start: '09:50' })
   })
 
+  it('takes a finished game’s missing goalie from his own report rows', async () => {
+    const box = { playerByGameStats: { awayTeam: { goalies: [{ playerId: 10, toi: '40:00' }] } } }
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => new Response(
+      url.includes('shiftcharts') ? JSON.stringify({ data: [{ playerId: 20, period: 1, startTime: '00:00', duration: '20:00' }] })
+        : url.includes('boxscore') ? JSON.stringify(box) : report)))
+    expect(await fetchGoalieShifts('2026020001', { ...game, gameState: 'OFF' })).toContainEqual({ playerId: 10, period: 3, start: '00:00' })
+  })
+
   it('uses the shift chart when it has the game', async () => {
-    const send = vi.fn().mockResolvedValue(new Response(JSON.stringify({ data: [{ playerId: 10, period: 1, startTime: '06:10', duration: '1:00' }] })))
+    const send = vi.fn(async (url: string) => new Response(url.includes('boxscore') ? '{}'
+      : JSON.stringify({ data: [{ playerId: 10, period: 1, startTime: '06:10', duration: '1:00' }] })))
     vi.stubGlobal('fetch', send)
     expect(await fetchGoalieShifts('2019020951', game)).toEqual([{ playerId: 10, period: 1, start: '06:10' }])
-    expect(send).toHaveBeenCalledTimes(1)
+    // The chart and the box score, no reports
+    expect(send).toHaveBeenCalledTimes(2)
   })
 
   it('falls back to both reports when the chart is empty', async () => {

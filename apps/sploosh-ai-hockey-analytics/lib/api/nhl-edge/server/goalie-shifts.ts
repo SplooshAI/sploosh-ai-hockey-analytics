@@ -70,9 +70,7 @@ export async function fetchGoalieShifts(gameId: string, game: any): Promise<Goal
   const found = shifts.length ? shifts : (await Promise.all((['away', 'home'] as const).map(async (side) =>
     parseTimeOnIce(await report(gameId, side), goalies.filter((goalie) => goalie.side === side))))).flat()
 
-  return game.gameState === 'LIVE' || game.gameState === 'CRIT'
-    ? [...found, ...await justCameOn(gameId, goalies, found)]
-    : found
+  return [...found, ...await missedGoalies(gameId, goalies, found)]
 }
 
 function report(gameId: string, side: 'away' | 'home'): Promise<string> {
@@ -82,19 +80,24 @@ function report(gameId: string, side: 'away' | 'home'): Promise<string> {
 }
 
 /**
- * During a game neither source lists a goalie until well after he comes on. The box score shows his
- * time on ice right away, and his teammate's last finished shift shows when the change was made.
+ * The shift chart trails a game, live and just after the final. The box score names anyone who played,
+ * and the reports give his shifts. Before they list him, his teammate's last finished shift shows when
+ * the change was made.
  */
-async function justCameOn(gameId: string, goalies: RosterGoalie[], found: GoalieShift[]): Promise<GoalieShift[]> {
+async function missedGoalies(gameId: string, goalies: RosterGoalie[], found: GoalieShift[]): Promise<GoalieShift[]> {
   const box = await fetchSharedNHLEdge<any>(`/gamecenter/${gameId}/boxscore`).catch(() => null)
   const added = await Promise.all((['away', 'home'] as const).map(async (side) => {
     const played = (box?.playerByGameStats?.[`${side}Team`]?.goalies ?? [])
       .filter((goalie: any) => goalie.toi && goalie.toi !== '00:00')
     const missing = played.filter((goalie: any) => !found.some((shift) => shift.playerId === goalie.playerId))
-    // With one goalie, or nobody missing, there is nothing to fill in
+    if (!missing.length) return []
+    const html = await report(gameId, side)
+    const own = goalies.filter((goalie) => goalie.side === side)
+    const listed = parseTimeOnIce(html, own.filter((goalie) => missing.some((other: any) => other.playerId === goalie.playerId)))
+    if (listed.length) return listed
+    // Only one change can be placed from where a teammate stopped
     if (played.length < 2 || missing.length !== 1) return []
-    const teammates = goalies.filter((goalie) => goalie.side === side && goalie.playerId !== missing[0].playerId)
-    const end = lastShiftEnd(await report(gameId, side), teammates)
+    const end = lastShiftEnd(html, own.filter((goalie) => goalie.playerId !== missing[0].playerId))
     if (!end) return []
     const next = end.start === '20:00' ? { period: end.period + 1, start: '00:00' } : end
     return [{ playerId: missing[0].playerId, ...next }]

@@ -1,5 +1,11 @@
 [
   {
+    "id": "2026-12-15-final-goalie-changes",
+    "date": "2026-12-15",
+    "title": "Relief goalies stay listed right after the final",
+    "detail": "Finished games now get the same box score check as live ones."
+  },
+  {
     "id": "2026-12-15-live-goalie-changes",
     "date": "2026-12-15",
     "title": "A new goalie now shows during a live game, before facing a shot",
