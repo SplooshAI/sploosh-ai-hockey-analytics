@@ -1,6 +1,9 @@
 export const RINK_OUTLINE = 'M2064,1020H336C151.2,1020,0,868.8,0,684V336C0,151.2,151.2,0,336,0h1728c184.8,0,336,151.2,336,336v348 C2400,868.8,2248.8,1020,2064,1020z'
 export const SHOT_CHART_MARKINGS_OPACITY = 0.4
 
+// The ice inside each goal crease, drawn under the red outlines at full strength
+export const RINK_CREASES = 'M132,464H185.2C196.4,475.2,202,490.7,202,510S196.5,544.8,185.2,556H132Z M2268,464H2214.8C2203.6,475.2,2198,490.7,2198,510S2203.5,544.8,2214.8,556H2268Z'
+
 export function RinkMarkings({ opacity }: { opacity: number }) {
   return (
     <g data-testid="rink-markings" opacity={opacity}>
