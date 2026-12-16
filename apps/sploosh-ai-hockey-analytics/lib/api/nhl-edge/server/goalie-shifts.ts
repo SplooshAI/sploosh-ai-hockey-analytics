@@ -15,6 +15,8 @@ interface RosterGoalie {
   side: 'away' | 'home'
 }
 
+import { fetchSharedNHLEdge } from './shared'
+
 const clock = (time: string) => time.padStart(5, '0')
 
 export function parseShiftChart(data: any[], goalies: RosterGoalie[]): GoalieShift[] {
@@ -22,6 +24,16 @@ export function parseShiftChart(data: any[], goalies: RosterGoalie[]): GoalieShi
   return data
     .filter((row) => ids.has(row.playerId) && row.duration)
     .map((row) => ({ playerId: row.playerId, period: row.period, start: clock(row.startTime) }))
+}
+
+/** Where one team's latest finished shift ended, from its report */
+export function lastShiftEnd(html: string, goalies: RosterGoalie[]): { period: number; start: string } | undefined {
+  const ends = html.split(/class="playerHeading[^"]*"[^>]*>/).slice(1).flatMap((block) => {
+    if (!goalies.some((goalie) => goalie.sweaterNumber === parseInt(block, 10))) return []
+    const rows = block.matchAll(/<td[^>]*>\d+<\/td>\s*<td[^>]*>(\d+|OT)<\/td>\s*<td[^>]*>\d{1,2}:\d{2} \/[^<]*<\/td>\s*<td[^>]*>(\d{1,2}:\d{2}) \//g)
+    return [...rows].map(([, period, end]) => ({ period: period === 'OT' ? 4 : Number(period), start: clock(end) }))
+  })
+  return ends.sort((a, b) => a.period - b.period || a.start.localeCompare(b.start)).at(-1)
 }
 
 /** One team's report: a heading per player ("35 DACCORD, JOEY"), then a row per shift */
@@ -55,13 +67,37 @@ export async function fetchGoalieShifts(gameId: string, game: any): Promise<Goal
 
   const chart = await read(`https://api.nhle.com/stats/rest/en/shiftcharts?cayenneExp=gameId=${gameId}`).catch(() => '')
   const shifts = chart ? parseShiftChart(JSON.parse(chart).data ?? [], goalies) : []
-  if (shifts.length) return shifts
+  const found = shifts.length ? shifts : (await Promise.all((['away', 'home'] as const).map(async (side) =>
+    parseTimeOnIce(await report(gameId, side), goalies.filter((goalie) => goalie.side === side))))).flat()
 
+  return game.gameState === 'LIVE' || game.gameState === 'CRIT'
+    ? [...found, ...await justCameOn(gameId, goalies, found)]
+    : found
+}
+
+function report(gameId: string, side: 'away' | 'home'): Promise<string> {
   const season = Number(gameId.slice(0, 4))
-  const pages = await Promise.all((['away', 'home'] as const).map(async (side) => {
-    const page = side === 'away' ? 'TV' : 'TH'
-    const html = await read(`https://www.nhl.com/scores/htmlreports/${season}${season + 1}/${page}${gameId.slice(4)}.HTM`).catch(() => '')
-    return parseTimeOnIce(html, goalies.filter((goalie) => goalie.side === side))
+  const page = side === 'away' ? 'TV' : 'TH'
+  return read(`https://www.nhl.com/scores/htmlreports/${season}${season + 1}/${page}${gameId.slice(4)}.HTM`).catch(() => '')
+}
+
+/**
+ * During a game neither source lists a goalie until well after he comes on. The box score shows his
+ * time on ice right away, and his teammate's last finished shift shows when the change was made.
+ */
+async function justCameOn(gameId: string, goalies: RosterGoalie[], found: GoalieShift[]): Promise<GoalieShift[]> {
+  const box = await fetchSharedNHLEdge<any>(`/gamecenter/${gameId}/boxscore`).catch(() => null)
+  const added = await Promise.all((['away', 'home'] as const).map(async (side) => {
+    const played = (box?.playerByGameStats?.[`${side}Team`]?.goalies ?? [])
+      .filter((goalie: any) => goalie.toi && goalie.toi !== '00:00')
+    const missing = played.filter((goalie: any) => !found.some((shift) => shift.playerId === goalie.playerId))
+    // With one goalie, or nobody missing, there is nothing to fill in
+    if (played.length < 2 || missing.length !== 1) return []
+    const teammates = goalies.filter((goalie) => goalie.side === side && goalie.playerId !== missing[0].playerId)
+    const end = lastShiftEnd(await report(gameId, side), teammates)
+    if (!end) return []
+    const next = end.start === '20:00' ? { period: end.period + 1, start: '00:00' } : end
+    return [{ playerId: missing[0].playerId, ...next }]
   }))
-  return pages.flat()
+  return added.flat()
 }
