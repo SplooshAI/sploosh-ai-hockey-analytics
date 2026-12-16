@@ -1,5 +1,15 @@
 [
   {
+    "id": "2026-12-15-goal-card-details",
+    "date": "2026-12-15",
+    "title": "Each goal in the play-by-play now shows who scored on which goalie",
+    "detail": "Goal cards add the scorer's picture, the goalie beaten, the shot angle and how many skaters were on the ice.",
+    "try": {
+      "label": "See today's scores",
+      "href": "/"
+    }
+  },
+  {
     "id": "2026-12-15-goal-card-rink-markings",
     "date": "2026-12-15",
     "title": "The rinks now show a blue goal crease, faceoff dots and more ice markings",

@@ -46,6 +46,18 @@ export function goalTags(play: PlayLike, scoringTeamIsAway: boolean): Tag[] {
   return tags
 }
 
+/** Skaters on the ice from the scoring team's side, such as 5v4 */
+export function skaterCounts(situationCode: string | undefined, teamIsAway: boolean): string | undefined {
+  if (!/^\d{4}$/.test(situationCode ?? '')) return undefined
+  const [, away, home] = situationCode!.split('').map(Number)
+  return teamIsAway ? `${away}v${home}` : `${home}v${away}`
+}
+
+/** Degrees off straight in front of the attacked net, which a RinkSpot keeps on the left */
+export function shotAngle(spot: { x: number; y: number }): number {
+  return Math.round(Math.atan2(Math.abs(spot.y), Math.abs(spot.x + NET_X)) * (1800 / Math.PI)) / 10
+}
+
 /** The score after each play, including a goal's own. Shootout attempts leave it tied. */
 export function runningScores(plays: PlayLike[]): Map<number, { away: number; home: number }> {
   const scores = new Map<number, { away: number; home: number }>()
