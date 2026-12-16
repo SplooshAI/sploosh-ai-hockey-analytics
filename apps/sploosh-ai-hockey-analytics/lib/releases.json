@@ -1,5 +1,11 @@
 [
   {
+    "id": "2026-12-15-live-goalie-changes",
+    "date": "2026-12-15",
+    "title": "A new goalie now shows during a live game, before facing a shot",
+    "detail": "The Goalies card and the play-by-play pick up the change from the box score."
+  },
+  {
     "id": "2026-12-15-exact-goalie-times",
     "date": "2026-12-15",
     "title": "Goalie changes now appear in the play-by-play, with the time they happened",
