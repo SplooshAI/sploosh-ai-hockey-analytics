@@ -312,7 +312,7 @@ export function captureFilterChanged(game: GameRef, { surface, filter, value, en
   })
 }
 
-export type Section = 'header' | 'shot_chart' | 'statistics' | 'timeline'
+export type Section = 'header' | 'goalies' | 'shot_chart' | 'statistics' | 'timeline'
 
 export function captureSectionViewed(game: GameRef, section: Section) {
   capture('section_viewed', '/', { section, ...gameProperties(game, `Section: ${section}`) })
