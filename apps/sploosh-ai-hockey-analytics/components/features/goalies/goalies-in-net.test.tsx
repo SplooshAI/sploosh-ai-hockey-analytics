@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GoaliesInNet } from './goalies-in-net'
+import { timeLeft } from '@/lib/utils/goalies'
 
 vi.mock('next/image', () => ({ default: ({ src, alt }: { src: string; alt: string }) => <img src={src} alt={alt} /> }))
 
@@ -27,14 +28,38 @@ const game = {
   ],
 }
 
+const serve = (shifts: unknown[]) => vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ shifts }))))
+beforeEach(() => serve([]))
+afterEach(() => vi.unstubAllGlobals())
+
+describe('timeLeft', () => {
+  it('knows how long each period is', () => {
+    expect(timeLeft(3, '05:59')).toBe('14:01')
+    expect(timeLeft(4, '01:05', 2)).toBe('03:55')
+    expect(timeLeft(4, '01:05', 3)).toBe('18:55')
+  })
+})
+
 describe('GoaliesInNet', () => {
+  it('shows exact change times once the shifts arrive', async () => {
+    serve([
+      { playerId: 10, period: 1, start: '00:00' },
+      { playerId: 11, period: 1, start: '06:10' },
+      { playerId: 10, period: 2, start: '00:00' },
+    ])
+    render(<GoaliesInNet gameData={game} />)
+    expect(await screen.findByText(/In relief: 1st Period - 13:50/)).toBeInTheDocument()
+    expect(screen.getByText('06:10 elapsed')).toBeInTheDocument()
+    expect(screen.getByText(/Back in: 2nd Period - 20:00/)).toBeInTheDocument()
+  })
+
   it('lists the starter, then the relief goalie, with saves and returns', () => {
     render(<GoaliesInNet gameData={game} />)
     const [starter, relief] = within(screen.getByRole('list', { name: 'CAR goalies' })).getAllByRole('listitem')
     expect(starter).toHaveTextContent('Test Starter')
-    expect(starter).toHaveTextContent(/Starter, back in .+ 12:00/)
+    expect(starter).toHaveTextContent(/Starter.*Back in, first shot: 1st Period - 08:00.*12:00 elapsed/)
     expect(starter).toHaveTextContent('2 of 3 saved')
-    expect(relief).toHaveTextContent(/In relief, .+ 07:52/)
+    expect(relief).toHaveTextContent(/In relief, first shot: 1st Period - 12:08.*07:52 elapsed/)
     expect(relief).toHaveTextContent('1 of 1 saved')
     expect(within(screen.getByRole('list', { name: 'TOR goalies' })).getAllByRole('listitem')).toHaveLength(1)
   })

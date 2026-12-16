@@ -18,6 +18,8 @@ import { SharePlayButton } from '@/components/shared/share-play/share-play-butto
 import { ShareViewButton } from '@/components/shared/share-play/share-view-button'
 import { readViewLink } from '@/lib/view-link'
 import { linkedPlayId, linkWantsReplay } from '@/lib/share-url'
+import { useGoalieShifts } from '../goalies/use-goalie-shifts'
+import { goalieChanges, timeLeft, type GoalieChange } from '@/lib/utils/goalies'
 import { ReplayComingSoon } from '@/components/shared/replay-coming-soon/replay-coming-soon'
 import { replayPending } from '@/lib/utils/replay-pending'
 
@@ -94,6 +96,30 @@ function parseTimelineEvents(gameData: any): TimelineEvent[] {
   })
 }
 
+/** The feed has no goalie change play, so one is made from the goalies' shifts, ahead of the faceoff it precedes */
+function withGoalieChanges(events: TimelineEvent[], changes: GoalieChange[], gameType?: number): TimelineEvent[] {
+  const seconds = (time: string) => time.split(':').reduce((total, part) => 60 * total + +part, 0)
+  const all = [...events]
+  for (const change of changes) {
+    const after = all.findIndex((e) => e.period > change.period
+      || (e.period === change.period && (seconds(e.timeInPeriod) > seconds(change.time)
+        || (seconds(e.timeInPeriod) === seconds(change.time) && e.type === 'faceoff'))))
+    all.splice(after < 0 ? all.length : after, 0, {
+      // Negative, so it never meets one of the feed's ids
+      eventId: -(change.goalie.playerId * 10_000 + (change.period - 1) * 1200 + seconds(change.time)),
+      type: 'goalie-change',
+      period: change.period,
+      periodType: change.period > 3 ? 'OT' : 'REG',
+      timeInPeriod: change.time,
+      timeRemaining: timeLeft(change.period, change.time, gameType),
+      teamId: change.teamId,
+      playerId: change.goalie.playerId,
+      details: { replaces: change.replaces.name, firstShot: change.firstShot },
+    })
+  }
+  return all
+}
+
 // Helper function to get icon and color for event type
 function getEventTypeConfig(type: string): { icon: React.ReactNode; color: string; bgColor: string; label: string } {
   const iconSize = 16
@@ -107,6 +133,7 @@ function getEventTypeConfig(type: string): { icon: React.ReactNode; color: strin
     'faceoff': { icon: <Circle className="h-4 w-4" />, color: 'text-cyan-500', bgColor: 'bg-cyan-500', label: 'Faceoffs' },
     'takeaway': { icon: <Users className="h-4 w-4" />, color: 'text-green-500', bgColor: 'bg-green-500', label: 'Takeaways' },
     'giveaway': { icon: <Users className="h-4 w-4" />, color: 'text-pink-500', bgColor: 'bg-pink-500', label: 'Giveaways' },
+    'goalie-change': { icon: <span aria-hidden="true">🥅</span>, color: 'text-teal-500', bgColor: 'bg-teal-600', label: 'Goalie Changes' },
     'stoppage': { icon: <StopCircle className="h-4 w-4" />, color: 'text-slate-500', bgColor: 'bg-slate-500', label: 'Stoppages' },
   }
   
@@ -127,6 +154,7 @@ const ACCENTS: Record<string, string> = {
   faceoff: 'border-l-cyan-500',
   takeaway: 'border-l-green-500',
   giveaway: 'border-l-pink-500',
+  'goalie-change': 'border-l-teal-400',
 }
 
 function EventCard({ event, score, shots, gameData, rosterSpots, onReplay, linked, dimmed, onShowAll }: {
@@ -156,16 +184,19 @@ function EventCard({ event, score, shots, gameData, rosterSpots, onReplay, linke
     : event.type === 'penalty' && event.details.duration
       ? [{ label: `${event.details.duration} min`, color: 'bg-yellow-600' }]
       : []
-  const { title, lines } = describeEvent(event, rosterSpots)
+  const isChange = event.type === 'goalie-change'
+  const { title, lines } = isChange
+    ? { title: getPlayerName(event.playerId!, rosterSpots), lines: [`Replaces ${event.details.replaces}`] }
+    : describeEvent(event, rosterSpots)
   const kind = EVENT_NAMES[event.type] ?? sentence(event.type)
   // The same facts the shot chart shows for a goal
-  const headshot: string | undefined = isGoal ? rosterSpots.find((p) => p.playerId === event.details.scoringPlayerId)?.headshot : undefined
+  const headshot: string | undefined = isGoal || isChange ? rosterSpots.find((p) => p.playerId === (isChange ? event.playerId : event.details.scoringPlayerId))?.headshot : undefined
   const goalie = isGoal && event.details.goalieInNetId ? getPlayerName(event.details.goalieInNetId, rosterSpots) : undefined
   // One line for each assist, in order, as the shot chart lists them
   const assists = isGoal
     ? [event.details.assist1PlayerId, event.details.assist2PlayerId].filter(Boolean).map((id: number) => getPlayerName(id, rosterSpots))
     : []
-  const elapsed = `${event.timeInPeriod} elapsed`
+  const elapsed = `${event.timeInPeriod} elapsed${event.details.firstShot ? ', first shot faced' : ''}`
   // A goal's numbers read as labeled columns, other plays as one quiet line
   const stats = isGoal
     ? [
@@ -290,11 +321,14 @@ function EventCard({ event, score, shots, gameData, rosterSpots, onReplay, linke
         {isGoal && !event.highlightClipId && replayPending(gameData) && (
           <ReplayComingSoon className="shrink-0 text-sky-100" />
         )}
-        <SharePlayButton
-          play={playRef}
-          title={[team?.abbrev, kind.toLowerCase(), title && `by ${title}`].filter(Boolean).join(' ')}
-          className="text-sky-100 hover:bg-white/10"
-        />
+        {/* A goalie change is not one of the feed's plays, so there is no link to it */}
+        {!isChange && (
+          <SharePlayButton
+            play={playRef}
+            title={[team?.abbrev, kind.toLowerCase(), title && `by ${title}`].filter(Boolean).join(' ')}
+            className="text-sky-100 hover:bg-white/10"
+          />
+        )}
         </div>
       </div>
     </article>
@@ -302,7 +336,11 @@ function EventCard({ event, score, shots, gameData, rosterSpots, onReplay, linke
 }
 
 export function GameTimeline({ gameData, className = '' }: GameTimelineProps) {
-  const events = useMemo(() => parseTimelineEvents(gameData), [gameData])
+  const shifts = useGoalieShifts(gameData?.id, gameData?.plays?.length ?? 0)
+  const events = useMemo(
+    () => withGoalieChanges(parseTimelineEvents(gameData), goalieChanges(gameData, shifts), gameData.gameType),
+    [gameData, shifts],
+  )
   // From every play, so the score is right whatever the filters hide
   const scores = useMemo(
     () => runningScores(events.map((e) => ({ eventId: e.eventId, periodDescriptor: { periodType: e.periodType }, details: e.details }))),
@@ -359,7 +397,7 @@ export function GameTimeline({ gameData, className = '' }: GameTimelineProps) {
     if (savedPrefs?.selectedEventTypes !== undefined) {
       return savedPrefs.selectedEventTypes
     }
-    return hasGoals ? ['goal'] : availableEventTypes
+    return hasGoals ? ['goal', 'goalie-change'] : availableEventTypes
   })
   
   const periods = useMemo(() => {
