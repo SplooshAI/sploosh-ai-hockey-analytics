@@ -7,6 +7,7 @@ import { MainLayout } from '@/components/layouts/main-layout'
 import { NHLEdgeHockeyRink } from '@/components/features/hockey-rink/nhl-edge-hockey-rink/nhl-edge-hockey-rink'
 import { GameHeader, GameQrCodes, QrCard } from '@/components/features/game-header'
 import { ShotChart } from '@/components/features/shot-chart/shot-chart'
+import { GoaliesInNet } from '@/components/features/goalies/goalies-in-net'
 import { GameTimeline } from '@/components/features/game-timeline/game-timeline'
 import { ErrorMessage } from '@/components/shared/error'
 import { hasLocationData } from '@/lib/utils/shot-chart-utils'
@@ -462,6 +463,9 @@ function HomeContent() {
                 : undefined}
             />
           </div>
+
+          {/* Who started in net, and who replaced them */}
+          <GoaliesInNet gameData={playByPlayData} className="bg-card rounded-lg p-6 shadow-xs empty:hidden" />
 
           <div className="flex justify-center">
             <UpdatesSignup place="header" />

@@ -1,5 +1,15 @@
 [
   {
+    "id": "2026-12-15-goalies-in-net",
+    "date": "2026-12-15",
+    "title": "Every game now shows who started in net and who replaced them",
+    "detail": "Look under the score for both teams' goalies, when a relief goalie came in, and their saves.",
+    "try": {
+      "label": "See an emergency goalie's night",
+      "href": "/?gameId=2019020951"
+    }
+  },
+  {
     "id": "2026-12-15-goal-card-details",
     "date": "2026-12-15",
     "title": "Each goal in the play-by-play now shows who scored on which goalie",
