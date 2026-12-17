@@ -255,6 +255,10 @@ describe('sharing and links', () => {
     const send = setup()
     captureFeedbackSent('bug', 'settings')
     expect(events(send)[0]).toMatchObject({ event: 'feedback_sent', properties: { kind: 'bug', from: 'settings' } })
+    // Who wrote is never an input here, so it cannot be in the event
+    expect(Object.keys(events(send)[0].properties)).not.toEqual(expect.arrayContaining(['name']))
+    expect(Object.keys(events(send)[0].properties)).not.toContain('email')
+    expect(JSON.stringify(events(send)[0])).not.toContain('@')
     captureFeedbackSent('other', 'contact_page')
     expect(events(send)[1]).toMatchObject({ event: 'feedback_sent', properties: { kind: 'other', from: 'contact_page' } })
   })

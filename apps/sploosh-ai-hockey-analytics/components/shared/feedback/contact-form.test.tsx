@@ -83,6 +83,33 @@ describe('contact form', () => {
     await vi.waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Check your connection'))
   })
 
+  it('says a name and email are only needed for a reply, and what happens to them', () => {
+    render(<ContactForm />)
+    const hint = screen.getByText(/only if you would like a reply/)
+    expect(hint).toHaveTextContent('used only to reply to you, and never in analytics')
+    expect(screen.getByLabelText(/Email/)).toHaveAccessibleDescription(hint.textContent ?? '')
+    expect(screen.getByLabelText(/Name/)).not.toBeRequired()
+    expect(screen.getByLabelText(/Email/)).not.toBeRequired()
+  })
+
+  it.each([
+    ['a name only', { name: 'Pat', email: '' }],
+    ['an email only', { name: '', email: 'pat@example.com' }],
+    ['both', { name: 'Pat', email: 'pat@example.com' }],
+    ['neither', { name: '', email: '' }],
+  ])('sends %s as typed, and analytics still hears only the kind and place', async (_label, who) => {
+    const send = vi.fn().mockResolvedValue(new Response('{}'))
+    vi.stubGlobal('fetch', send)
+    render(<ContactForm />)
+    fireEvent.change(screen.getByLabelText(/Name/), { target: { value: who.name } })
+    fireEvent.change(screen.getByLabelText(/Email/), { target: { value: who.email } })
+    write()
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }))
+    await screen.findByRole('status')
+    expect(JSON.parse(send.mock.calls[0][1].body)).toMatchObject(who)
+    expect(captureFeedbackSent).toHaveBeenCalledWith('feedback', 'contact_page')
+  })
+
   it('has a trap field people never see', () => {
     const { container } = render(<ContactForm />)
     const trap = container.querySelector('input[name="website"]') as HTMLInputElement
