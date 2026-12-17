@@ -20,6 +20,7 @@ import { SHOT_CHART_MARKINGS_OPACITY } from '@/components/features/hockey-rink/n
 
 export { SHOT_CHART_MARKINGS_OPACITY } from '@/components/features/hockey-rink/nhl-edge-hockey-rink/rink-markings'
 import { ShotTooltip } from './shot-tooltip'
+import { HOVER_CLOSE_DELAY_MS, HOVER_OPEN_DELAY_MS, HOVER_SWITCH_DELAY_MS, type Point } from '@/lib/utils/tooltip-placement'
 import { VideoOverlay } from './video-overlay'
 import { scorebugColors } from '@/components/features/game-header/scorebug'
 import { goalStarPolygons } from '@/lib/utils/goal-star'
@@ -137,9 +138,22 @@ export const ShotChart: React.FC<ShotChartProps> = ({
     playerHeadshot?: string
     assistNames?: string[]
     goalieInNetName?: string
+    /** Where the other markers are on screen, so the popup can stay off them */
+    nearby?: Point[]
   } | null>(null)
   const [isTooltipHovered, setIsTooltipHovered] = useState(false)
   const hideTimeoutRef = React.useRef<NodeJS.Timeout | null>(null)
+  // A popup opens once the pointer has rested on a marker, so sweeping across the chart opens none
+  const showTimeoutRef = React.useRef<NodeJS.Timeout | null>(null)
+  const chartSvgRef = React.useRef<SVGSVGElement>(null)
+  // The markers drawn now, kept where the handlers above the filters can reach them
+  const drawnShotsRef = React.useRef<ShotEvent[]>([])
+  const openShotIdRef = React.useRef<number | null>(null)
+  const pendingShotIdRef = React.useRef<number | null>(null)
+  useEffect(() => () => {
+    if (hideTimeoutRef.current) clearTimeout(hideTimeoutRef.current)
+    if (showTimeoutRef.current) clearTimeout(showTimeoutRef.current)
+  }, [])
   
   // Video overlay state
   const [videoOverlay, setVideoOverlay] = useState<{
@@ -160,6 +174,18 @@ export const ShotChart: React.FC<ShotChartProps> = ({
   })
   const openShot = hoveredShot?.shot
   useEffect(() => {
+    openShotIdRef.current = openShot?.eventId ?? null
+  }, [openShot?.eventId])
+  // Escape closes the popup, wherever the focus is
+  useEffect(() => {
+    if (!openShot) return
+    const close = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setHoveredShot(null)
+    }
+    window.addEventListener('keydown', close)
+    return () => window.removeEventListener('keydown', close)
+  }, [openShot])
+  useEffect(() => {
     if (!openShot) return
     const key = `${gameData.id}:${openShot.eventId}`
     if (reportedShotsRef.current.has(key)) return
@@ -171,11 +197,46 @@ export const ShotChart: React.FC<ShotChartProps> = ({
     // Only a different shot restarts the wait, not a refresh of the game data
   }, [openShot?.eventId, gameData.id])
 
-  const handleShotHover = (shot: ShotEvent | null, clientX?: number, clientY?: number) => {
-    // Clear any pending hide timeout
+  /** Every other marker's place on screen, read from the chart as it is drawn now */
+  const markersOnScreen = (except: ShotEvent): Point[] => {
+    const svg = chartSvgRef.current
+    if (!svg) return []
+    const rect = svg.getBoundingClientRect()
+    const viewBox = svg.viewBox.baseVal
+    if (!rect.width || !viewBox.width) return []
+    return drawnShotsRef.current.filter((other) => other.eventId !== except.eventId).map((other) => {
+      const { cx, cy } = transformCoordinates(other.xCoord, other.yCoord)
+      return { x: rect.left + ((cx - viewBox.x) / viewBox.width) * rect.width, y: rect.top + ((cy - viewBox.y) / viewBox.height) * rect.height }
+    })
+  }
+
+  /**
+   * `immediate` is for a tap or click, which is intent already. A pointer resting on a marker is not,
+   * so its popup waits a moment, and a pointer passing over markers on its way elsewhere opens nothing.
+   */
+  const handleShotHover = (shot: ShotEvent | null, clientX?: number, clientY?: number, immediate = false) => {
+    // Clear any pending hide timeout, and any popup still waiting to open
     if (hideTimeoutRef.current) {
       clearTimeout(hideTimeoutRef.current)
       hideTimeoutRef.current = null
+    }
+    if (showTimeoutRef.current) {
+      clearTimeout(showTimeoutRef.current)
+      showTimeoutRef.current = null
+      pendingShotIdRef.current = null
+    }
+
+    if (shot && !immediate && openShotIdRef.current === shot.eventId) return
+
+    if (shot && !immediate && typeof window !== 'undefined' && window.innerWidth >= 768) {
+      const wait = openShotIdRef.current === null ? HOVER_OPEN_DELAY_MS : HOVER_SWITCH_DELAY_MS
+      pendingShotIdRef.current = shot.eventId
+      showTimeoutRef.current = setTimeout(() => {
+        showTimeoutRef.current = null
+        pendingShotIdRef.current = null
+        handleShotHover(shot, clientX, clientY, true)
+      }, wait)
+      return
     }
 
     if (!shot) {
@@ -190,7 +251,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({
         if (!isTooltipHovered) {
           setHoveredShot(null)
         }
-      }, 150)
+      }, HOVER_CLOSE_DELAY_MS)
       return
     }
 
@@ -234,7 +295,16 @@ export const ShotChart: React.FC<ShotChartProps> = ({
       playerHeadshot,
       assistNames,
       goalieInNetName,
+      nearby: markersOnScreen(shot),
     })
+  }
+
+  // The pointer left a marker before its popup opened, so it never opens
+  const handleMarkerLeave = (shot: ShotEvent) => {
+    if (pendingShotIdRef.current !== shot.eventId || !showTimeoutRef.current) return
+    clearTimeout(showTimeoutRef.current)
+    showTimeoutRef.current = null
+    pendingShotIdRef.current = null
   }
 
   const handleTooltipMouseEnter = () => {
@@ -247,7 +317,9 @@ export const ShotChart: React.FC<ShotChartProps> = ({
 
   const handleTooltipMouseLeave = () => {
     setIsTooltipHovered(false)
-    setHoveredShot(null)
+    // A short wait, so crossing the gap back to a marker does not close it
+    if (hideTimeoutRef.current) clearTimeout(hideTimeoutRef.current)
+    hideTimeoutRef.current = setTimeout(() => setHoveredShot(null), HOVER_CLOSE_DELAY_MS)
   }
 
   const sectionRef = useSectionView<HTMLDivElement>('shot_chart', gameData)
@@ -315,6 +387,10 @@ export const ShotChart: React.FC<ShotChartProps> = ({
     shots = filterShotsByResult(shots, selectedResults)
     return shots
   }, [allShots, selectedTeam, selectedPeriod, selectedResults])
+
+  useEffect(() => {
+    drawnShotsRef.current = filteredShots
+  }, [filteredShots])
 
   // Apply filters for stats (excludes result type filter so stats show all shot types)
   const shotsForStats = useMemo(() => {
@@ -645,6 +721,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({
           />
           <svg
             xmlns="http://www.w3.org/2000/svg"
+            ref={chartSvgRef}
             viewBox="-75 -75 2550 1170"
             className="w-full h-auto absolute top-0 left-0 pointer-events-none"
             onClick={(e) => {
@@ -675,7 +752,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({
               
               if (nearestShot) {
                 // Found a nearby marker - show its tooltip
-                handleShotHover(nearestShot, e.clientX, e.clientY)
+                handleShotHover(nearestShot, e.clientX, e.clientY, true)
               } else {
                 // No nearby markers - dismiss tooltip
                 setHoveredShot(null)
@@ -697,6 +774,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({
               gameData={gameData}
               showTooltips={true}
               onShotHover={handleShotHover}
+              onMarkerLeave={handleMarkerLeave}
               markerScale={markerScale}
               selectedShot={hoveredShot?.shot || null}
             />
@@ -766,6 +844,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({
             }}
             visible={true}
             shareButton={<SharePlayButton play={playRef(hoveredShot.shot)} title={`${hoveredShot.teamAbbrev ?? ''} ${hoveredShot.shot.result.replace(/-/g, ' ')} by ${hoveredShot.playerName}`.trim()} />}
+            avoid={hoveredShot.nearby}
             x={hoveredShot.x}
             y={hoveredShot.y}
             onMouseEnter={handleTooltipMouseEnter}

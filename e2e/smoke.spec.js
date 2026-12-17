@@ -164,6 +164,20 @@ test('shares a view and a play, and the shared play opens highlighted', async ({
   expect(card.status()).toBe(200)
 })
 
+test('the shot popup waits for the pointer to rest, and Escape closes it', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-chrome', 'hover is a desktop pointer')
+  await openGame(page, main)
+  const popup = page.locator('div.fixed.z-60')
+  await page.locator('#shot-chart').scrollIntoViewIfNeeded()
+  const marker = page.locator('#shot-chart svg circle.cursor-pointer').first()
+  await marker.hover({ force: true })
+  // Not at once, so a pointer on its way elsewhere is not met by a popup
+  await expect(popup).toHaveCount(0)
+  await expect(popup).toBeVisible({ timeout: 5_000 })
+  await page.keyboard.press('Escape')
+  await expect(popup).toHaveCount(0)
+})
+
 // The goalie cards name the record by what the season had: ties ended after 2003-04, overtime losses began in 1999-2000
 const recordEras = [
   { id: 2026020528, season: '2026-27 season', record: 'W-L-OTL', not: ['W-L-T'], why: 'this season' },

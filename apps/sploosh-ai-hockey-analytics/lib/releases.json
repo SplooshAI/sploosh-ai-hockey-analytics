@@ -1,5 +1,15 @@
 [
   {
+    "id": "2026-12-16-shot-popup-delay",
+    "date": "2026-12-16",
+    "title": "The shot chart popup now waits for you to settle on a marker",
+    "detail": "Move across the chart without a popup in your way. Rest on a shot and its details open, stay clear of the markers beside it, and close with Escape.",
+    "try": {
+      "label": "See today's scores",
+      "href": "/"
+    }
+  },
+  {
     "id": "2026-12-16-goalie-card-stats",
     "date": "2026-12-16",
     "title": "Goalie cards now show each goalie's numbers for the game and the season",
