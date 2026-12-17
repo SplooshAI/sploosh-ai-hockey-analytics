@@ -164,6 +164,29 @@ test('shares a view and a play, and the shared play opens highlighted', async ({
   expect(card.status()).toBe(200)
 })
 
+// The goalie cards name the record by what the season had: ties ended after 2003-04, overtime losses began in 1999-2000
+const recordEras = [
+  { id: 2026020528, season: '2026-27 season', record: 'W-L-OTL', not: ['W-L-T'], why: 'this season' },
+  { id: 2005020500, season: '2005-06 season', record: 'W-L-OTL', not: ['W-L-T'], why: 'the first season without ties' },
+  { id: 2003020500, season: '2003-04 season', record: 'W-L-T-OTL', not: ['W-L-OTL'], why: 'ties and overtime losses' },
+  { id: 1998020500, season: '1998-99 season', record: 'W-L-T', not: ['W-L-OTL', 'W-L-T-OTL'], why: 'ties, before overtime losses' },
+]
+
+for (const era of recordEras) {
+  test(`goalie cards label the record ${era.record}, ${era.why} (${era.id})`, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop-chrome', 'the cards are checked once, on desktop')
+    await page.waitForTimeout(PAUSE_MS)
+    await page.goto(`/?gameId=${era.id}`)
+    const goalies = page.getByRole('region', { name: /Goalies/ })
+    await expect(goalies, 'goalie cards, once the shots are in').toBeVisible({ timeout: 150_000 })
+    // Both the game and the season show, under their headings
+    await expect(goalies.getByRole('heading', { name: 'This game' }).first()).toBeVisible()
+    await expect(goalies.getByRole('heading', { name: era.season }).first()).toBeVisible()
+    await expect(goalies.getByText(era.record, { exact: true }).first()).toBeVisible()
+    for (const other of era.not) await expect(goalies.getByText(other, { exact: true })).toHaveCount(0)
+  })
+}
+
 for (const [path, text] of [['/', 'Watch the 1-minute tour'], ['/whats-new', "What's new"], ['/privacy', 'Privacy']]) {
   test(`page ${path} loads`, async ({ page }) => {
     await page.goto(path)
