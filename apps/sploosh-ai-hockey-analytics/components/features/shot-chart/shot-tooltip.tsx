@@ -10,6 +10,7 @@ import { type ShotEvent } from '@/lib/utils/shot-chart-utils'
 import { formatPeriodLabel, formatGameTime, formatSituationCode } from '@/lib/utils/formatters'
 import { ReplayComingSoon } from '@/components/shared/replay-coming-soon/replay-coming-soon'
 import { replayPending } from '@/lib/utils/replay-pending'
+import { placeTooltip, type Point } from '@/lib/utils/tooltip-placement'
 
 interface ShotTooltipProps {
   shot: ShotEvent
@@ -25,6 +26,8 @@ interface ShotTooltipProps {
   onWatchReplay?: () => void
   /** The button that shares this play */
   shareButton?: React.ReactNode
+  /** Where the other markers are on screen, for the popup to stay off */
+  avoid?: Point[]
   visible: boolean
   x: number
   y: number
@@ -46,6 +49,7 @@ export const ShotTooltip: React.FC<ShotTooltipProps> = ({
   gameData,
   onWatchReplay,
   shareButton,
+  avoid,
   visible,
   x,
   y,
@@ -54,7 +58,8 @@ export const ShotTooltip: React.FC<ShotTooltipProps> = ({
   onDismiss,
 }) => {
   // Calculate smart positioning for mobile - hooks must be called before any returns
-  const [tooltipStyle, setTooltipStyle] = React.useState<React.CSSProperties>({})
+  // Hidden until placed, and never animated into place: a popup sliding across the pointer opens and closes itself
+  const [tooltipStyle, setTooltipStyle] = React.useState<React.CSSProperties>({ visibility: 'hidden' })
   const tooltipRef = React.useRef<HTMLDivElement>(null)
 
   const resultText = shot.result === 'goal' 
@@ -77,7 +82,7 @@ export const ShotTooltip: React.FC<ShotTooltipProps> = ({
     color: '#FFFFFF'
   } : {}
 
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     if (!tooltipRef.current) return
 
     const calculatePosition = () => {
@@ -99,26 +104,16 @@ export const ShotTooltip: React.FC<ShotTooltipProps> = ({
         finalY = viewportHeight - 20
         transform = 'translate(-50%, -100%)'
       } else {
-        // Desktop: smart positioning to keep in viewport
-        const tooltipWidth = tooltipRect.width
-        const tooltipHeight = tooltipRect.height
-        const gap = 10 // Small gap between marker and tooltip
-
-        // Check if tooltip would go off right edge
-        if (x + tooltipWidth / 2 > viewportWidth - 20) {
-          finalX = viewportWidth - tooltipWidth / 2 - 20
-        }
-        // Check if tooltip would go off left edge
-        if (x - tooltipWidth / 2 < 20) {
-          finalX = tooltipWidth / 2 + 20
-        }
-
-        // Check if tooltip would go off top edge
-        if (y - tooltipHeight - gap < 20) {
-          // Position below the marker instead, pulled up as far as needed to keep its last button on screen
-          finalY = Math.max(0, Math.min(y, viewportHeight - tooltipHeight - gap - 12))
-          transform = `translate(-50%, ${gap}px)`
-        }
+        // Desktop: the side that covers the fewest neighboring markers, kept in the viewport
+        const spot = placeTooltip({
+          pointer: { x, y },
+          popup: { width: tooltipRect.width, height: tooltipRect.height },
+          viewport: { width: viewportWidth, height: viewportHeight },
+          markers: avoid ?? [],
+        })
+        finalX = spot.left
+        finalY = spot.top
+        transform = 'none'
       }
 
       setTooltipStyle({
@@ -139,14 +134,14 @@ export const ShotTooltip: React.FC<ShotTooltipProps> = ({
       window.removeEventListener('resize', calculatePosition)
       window.removeEventListener('orientationchange', calculatePosition)
     }
-  }, [x, y, visible])
+  }, [x, y, visible, avoid])
 
   if (!visible) return null
 
   return (
     <div
       ref={tooltipRef}
-      className="fixed z-60 max-h-[calc(100dvh-24px)] overflow-y-auto transition-all duration-200 pointer-events-auto"
+      className="fixed z-60 max-h-[calc(100dvh-24px)] overflow-y-auto pointer-events-auto"
       style={tooltipStyle}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}

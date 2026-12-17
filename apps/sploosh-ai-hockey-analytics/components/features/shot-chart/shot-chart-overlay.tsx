@@ -32,7 +32,9 @@ interface ShotChartOverlayProps {
   /** Optional className for styling */
   className?: string
   /** Callback when shot is hovered */
-  onShotHover?: (shot: ShotEvent | null, clientX?: number, clientY?: number) => void
+  onShotHover?: (shot: ShotEvent | null, clientX?: number, clientY?: number, immediate?: boolean) => void
+  /** The pointer left a marker, selected or not, so a popup still waiting to open for it can be dropped */
+  onMarkerLeave?: (shot: ShotEvent) => void
   /** Scale factor for marker sizes */
   markerScale?: number
   /** Currently selected shot to highlight */
@@ -246,15 +248,17 @@ export const ShotChartOverlay: React.FC<ShotChartOverlayProps> = ({
   showTooltips = true,
   className = '',
   onShotHover,
+  onMarkerLeave,
   markerScale = 1,
   selectedShot = null,
 }) => {
-  const handleMouseEnter = (shot: ShotEvent, clientX: number, clientY: number) => {
+  const handleMouseEnter = (shot: ShotEvent, clientX: number, clientY: number, immediate: boolean) => {
     if (!showTooltips || !onShotHover) return
-    onShotHover(shot, clientX, clientY)
+    onShotHover(shot, clientX, clientY, immediate)
   }
 
   const handleMouseLeave = (shot: ShotEvent) => {
+    onMarkerLeave?.(shot)
     if (!onShotHover) return
     // Only trigger leave if this is the currently selected shot
     // This prevents other markers from closing the tooltip when mouse passes over them
@@ -317,7 +321,8 @@ export const ShotChartOverlay: React.FC<ShotChartOverlayProps> = ({
             // Get client coordinates from either mouse or touch event
             const clientX = 'clientX' in e ? e.clientX : e.touches[0]?.clientX || 0
             const clientY = 'clientY' in e ? e.clientY : e.touches[0]?.clientY || 0
-            handleMouseEnter(shot, clientX, clientY)
+            // A touch is a choice already. A mouse resting on the marker is waited out first
+            handleMouseEnter(shot, clientX, clientY, !('clientX' in e))
           },
           onMouseLeave: (s: ShotEvent) => handleMouseLeave(s),
           scale: markerScale,
