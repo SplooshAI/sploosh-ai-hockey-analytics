@@ -253,8 +253,10 @@ describe('sharing and links', () => {
 
   it('counts feedback by kind only', () => {
     const send = setup()
-    captureFeedbackSent('bug')
-    expect(events(send)[0]).toMatchObject({ event: 'feedback_sent', properties: { kind: 'bug' } })
+    captureFeedbackSent('bug', 'settings')
+    expect(events(send)[0]).toMatchObject({ event: 'feedback_sent', properties: { kind: 'bug', from: 'settings' } })
+    captureFeedbackSent('other', 'contact_page')
+    expect(events(send)[1]).toMatchObject({ event: 'feedback_sent', properties: { kind: 'other', from: 'contact_page' } })
   })
 
   it('counts the updates signup by where it was opened', () => {

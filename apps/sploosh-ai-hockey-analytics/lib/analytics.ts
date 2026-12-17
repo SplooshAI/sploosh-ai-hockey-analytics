@@ -10,7 +10,7 @@ const productionHost = 'hockey-preview.sploosh.ai'
 const endpoint = 'https://us.i.posthog.com/i/v0/e/'
 const preferenceKey = 'hockey-analytics-off'
 const preferenceEvent = 'hockey-analytics-preference'
-const routes = new Set(['/', '/privacy', '/thanks', '/whats-new'])
+const routes = new Set(['/', '/contact', '/privacy', '/thanks', '/whats-new'])
 
 let optedOutInMemory: boolean | undefined
 let visitId: string | undefined
@@ -357,8 +357,8 @@ export function captureViewLinkOpened(game: GameRef, surface: PlayRef['surface']
 }
 
 /** Only the kind of feedback, never its words or the sender */
-export function captureFeedbackSent(kind: 'bug' | 'feature' | 'feedback') {
-  capture('feedback_sent', '/', { kind, $screen_name: `Feedback sent: ${kind}` })
+export function captureFeedbackSent(kind: 'bug' | 'feature' | 'feedback' | 'other', from: 'settings' | 'contact_page') {
+  capture('feedback_sent', '/', { kind, from, $screen_name: `Feedback sent: ${kind}` })
 }
 
 /** One name per button, so the dashboard can compare where people ask */

@@ -201,7 +201,24 @@ for (const era of recordEras) {
   })
 }
 
-for (const [path, text] of [['/', 'Watch the 1-minute tour'], ['/whats-new', "What's new"], ['/privacy', 'Privacy']]) {
+test('the Contact page sends a message, and nothing is emailed', async ({ page }) => {
+  // The server is never asked to send mail: the answer is made up here
+  let sent
+  await page.route('**/api/feedback', async (route) => {
+    sent = route.request().postDataJSON()
+    await route.fulfill({ status: 200, contentType: 'application/json', body: '{"message":"Sent"}' })
+  })
+  await page.goto('/contact')
+  await expect(page.getByRole('heading', { name: 'Contact' })).toBeVisible()
+  await expect(page.getByRole('radio')).toHaveCount(4)
+  await page.getByRole('radio', { name: 'Feature request' }).check()
+  await page.getByLabel('Message').fill('A smoke test, not a person')
+  await page.getByRole('button', { name: 'Send' }).click()
+  await expect(page.getByRole('status')).toContainText('your message is on its way')
+  expect(sent).toMatchObject({ kind: 'feature', message: 'A smoke test, not a person', website: '' })
+})
+
+for (const [path, text] of [['/', 'Watch the 1-minute tour'], ['/whats-new', "What's new"], ['/privacy', 'Privacy'], ['/contact', 'What is this about?']]) {
   test(`page ${path} loads`, async ({ page }) => {
     await page.goto(path)
     await expect(page.getByText(text).first()).toBeVisible()
