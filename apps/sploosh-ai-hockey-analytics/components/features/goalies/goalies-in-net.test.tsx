@@ -53,14 +53,14 @@ describe('GoaliesInNet', () => {
     expect(screen.getByText(/Back in: 2nd Period - 20:00/)).toBeInTheDocument()
   })
 
-  it('lists the starter, then the relief goalie, with saves and returns', () => {
+  it('lists the starter, then the relief goalie, with their shots and returns', () => {
     render(<GoaliesInNet gameData={game} />)
     const [starter, relief] = within(screen.getByRole('list', { name: 'CAR goalies' })).getAllByRole('listitem')
     expect(starter).toHaveTextContent('Test Starter')
     expect(starter).toHaveTextContent(/Starter.*Back in, first shot: 1st Period - 08:00.*12:00 elapsed/)
-    expect(starter).toHaveTextContent('2 of 3 saved')
+    expect(starter).toHaveTextContent('Shots3Saves2Goals1Save %.667')
     expect(relief).toHaveTextContent(/In relief, first shot: 1st Period - 12:08.*07:52 elapsed/)
-    expect(relief).toHaveTextContent('1 of 1 saved')
+    expect(relief).toHaveTextContent('Shots1Saves1Goals0Save %1.000')
     expect(within(screen.getByRole('list', { name: 'TOR goalies' })).getAllByRole('listitem')).toHaveLength(1)
   })
 

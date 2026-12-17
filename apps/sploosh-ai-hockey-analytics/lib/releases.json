@@ -1,5 +1,15 @@
 [
   {
+    "id": "2026-12-16-goalie-card-stats",
+    "date": "2026-12-16",
+    "title": "Goalie cards now show each goalie's numbers for the game and the season",
+    "detail": "Look under the score for shots, saves, save percentage, time in net, record and shutouts. Before a game, both teams' goalies are listed.",
+    "try": {
+      "label": "See today's scores",
+      "href": "/"
+    }
+  },
+  {
     "id": "2026-12-15-final-goalie-changes",
     "date": "2026-12-15",
     "title": "Relief goalies stay listed right after the final",

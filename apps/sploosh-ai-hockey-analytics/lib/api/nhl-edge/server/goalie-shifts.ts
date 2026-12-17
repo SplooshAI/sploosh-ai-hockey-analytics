@@ -15,6 +15,7 @@ interface RosterGoalie {
   side: 'away' | 'home'
 }
 
+import { NHL_EDGE_ENDPOINTS } from '@/lib/api/nhl-edge/endpoints'
 import { fetchSharedNHLEdge } from './shared'
 
 const clock = (time: string) => time.padStart(5, '0')
@@ -85,7 +86,7 @@ function report(gameId: string, side: 'away' | 'home'): Promise<string> {
  * the change was made.
  */
 async function missedGoalies(gameId: string, goalies: RosterGoalie[], found: GoalieShift[]): Promise<GoalieShift[]> {
-  const box = await fetchSharedNHLEdge<any>(`/gamecenter/${gameId}/boxscore`).catch(() => null)
+  const box = await fetchSharedNHLEdge<any>(NHL_EDGE_ENDPOINTS.boxscore(gameId)).catch(() => null)
   const added = await Promise.all((['away', 'home'] as const).map(async (side) => {
     const played = (box?.playerByGameStats?.[`${side}Team`]?.goalies ?? [])
       .filter((goalie: any) => goalie.toi && goalie.toi !== '00:00')

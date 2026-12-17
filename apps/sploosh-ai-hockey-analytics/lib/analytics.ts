@@ -314,8 +314,16 @@ export function captureFilterChanged(game: GameRef, { surface, filter, value, en
 
 export type Section = 'header' | 'goalies' | 'shot_chart' | 'statistics' | 'timeline'
 
-export function captureSectionViewed(game: GameRef, section: Section) {
-  capture('section_viewed', '/', { section, ...gameProperties(game, `Section: ${section}`) })
+/** Where a game is, from the feed's state */
+function gameStage(state?: string): 'before' | 'during' | 'final' | undefined {
+  if (!state) return undefined
+  if (state === 'FUT' || state === 'PRE') return 'before'
+  return state === 'OFF' || state === 'FINAL' ? 'final' : 'during'
+}
+
+export function captureSectionViewed(game: GameRef & { gameState?: string }, section: Section) {
+  const stage = gameStage(game.gameState)
+  capture('section_viewed', '/', { section, ...(stage ? { stage } : {}), ...gameProperties(game, `Section: ${section}`) })
 }
 
 export function captureGameShared(game: GameRef, method: 'share_sheet' | 'copied') {

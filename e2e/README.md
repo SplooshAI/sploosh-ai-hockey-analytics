@@ -1,6 +1,7 @@
 # Smoke test
 
-A browser check of the running app: the games in [games.js](games.js), shot chart and timeline filters,
+A browser check of the running app: the games in [games.js](games.js), the goalie cards' record label in four eras
+(`recordEras` in `smoke.spec.js`: W-L-OTL, W-L-T-OTL, W-L-T), shot chart and timeline filters,
 export, sharing, and the main pages.
 
 ```bash

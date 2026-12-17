@@ -34,7 +34,8 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en">
+    // Browser extensions add attributes to <html> before React loads, which would warn in development
+    <html lang="en" suppressHydrationWarning>
       <body className={inter.className}>
         <Suspense fallback={null}>
           <AnalyticsPageview />

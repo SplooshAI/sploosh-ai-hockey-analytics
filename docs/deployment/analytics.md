@@ -51,7 +51,7 @@ or sent. It counts browsers, not people, and Safari may clear the record after a
 | `replay_opened` | A replay is launched | the same, `surface` is `shot_chart` or `timeline` | Which replays get watched, and from where? |
 | `replay_failed` | The player reports the video cannot play | the same | Which replays are broken? |
 | `filter_changed` | A shot chart or timeline filter changes | `surface`, `filter` (`team`, `period`, `result`, `event_type`), `value`, `enabled`, game fields | Which filters get used? |
-| `section_viewed` | A section stays on screen for a second, once per game per visit | `section` (`header`, `goalies`, `shot_chart`, `statistics`, `timeline`), game fields | How far down a game do people get? |
+| `section_viewed` | A section stays on screen for a second, once per game per visit | `section` (`header`, `goalies`, `shot_chart`, `statistics`, `timeline`), `stage` (`before`, `during`, `final`), game fields | How far down a game do people get, and do they look at goalies before, during or after it? |
 | `game_shared` | The Share button succeeds | `method` (`share_sheet`, `copied`), game fields | Do people share games, and how? |
 | `shot_chart_export_previewed` | The shot chart export preview opens | `team`, `period`, `shots` (filters on the chart), game fields | Do people find the export, and leave without saving? |
 | `shot_chart_exported` | A shot chart file is saved or shared | `method` (`share_sheet` on touch devices, `download`), `format` (`svg`, `png`, `jpg`), `scorebug` (`small`, `large`), `legend`, `stats` (included or not), `team`, `period`, `shots`, game fields | Which format, scorebug, and view do people save? |
