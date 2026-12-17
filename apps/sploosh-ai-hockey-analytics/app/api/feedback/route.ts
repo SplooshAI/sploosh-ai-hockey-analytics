@@ -59,11 +59,14 @@ export async function POST(request: Request) {
         ...(email ? { ReplyTo: email } : {}),
         Subject: `Hockey Analytics: ${feedbackLabels[kind]}${subject ? ` - ${subject}` : ''}`,
         TextBody: [
+          // Who it is from comes first, so the answer to "can I reply?" is the first thing read
+          `Name: ${name ?? 'not given'}`,
+          `Reply address: ${email ? `${email} (reply to this email to answer)` : 'not given, they did not ask for a reply'}`,
+          '',
+          '---',
           message,
           '',
           '---',
-          `Name: ${name ?? 'not given'}`,
-          `From: ${email ?? 'no reply address given'}`,
           ...(context ? [`Version: ${context.version}`, `Page: ${context.page}`, `Device: ${context.device}`] : ['Page details not included']),
         ].join('\n'),
         MessageStream: 'outbound',

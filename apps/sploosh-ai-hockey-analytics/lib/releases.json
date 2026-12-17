@@ -1,5 +1,11 @@
 [
   {
+    "id": "2026-12-17-contact-reply",
+    "date": "2026-12-17",
+    "title": "Add your name and email to Contact if you would like a reply",
+    "detail": "Both are optional and used only to reply to you. The feedback form under the gear now has a name field too."
+  },
+  {
     "id": "2026-12-16-contact-page",
     "date": "2026-12-16",
     "title": "New Contact page: ask for a feature, report a bug, or tell us what you think",

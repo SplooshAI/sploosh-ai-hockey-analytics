@@ -21,7 +21,7 @@ export default function PrivacyPage() {
         <Link href="/" className="inline-flex min-h-11 items-center underline">
           Back to games
         </Link>
-        <p className="text-sm text-muted-foreground">Last updated 2026-12-16</p>
+        <p className="text-sm text-muted-foreground">Last updated 2026-12-17</p>
 
         <h2>What we do not collect</h2>
         <ul>
@@ -48,9 +48,10 @@ export default function PrivacyPage() {
 
         <h2>Feedback you send</h2>
         <p>
-          The Contact page and the feedback form under the gear email us what you write, your name, subject, and email
-          address if you give them, and, if you leave the box ticked, the page you were on, the app version, and your device
-          type. It is sent through Postmark and used only to answer you and improve the app. It is not part of analytics,
+          The Contact page and the feedback form under the gear email us what you write, and your name, subject, and email
+          address if you give them. Name and email are only needed if you would like a reply, and are used only to reply to you.
+          If you leave the box ticked, we also get the page you were on, the app version, and your device type. It is sent
+          through Postmark and used only to answer you and improve the app. It is not part of analytics,
           which records just that a message was sent, its kind (feature request, bug, feedback, or other), and whether it
           came from the Contact page or the gear.
         </p>

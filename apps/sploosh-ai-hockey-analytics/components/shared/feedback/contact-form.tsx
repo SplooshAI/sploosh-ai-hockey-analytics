@@ -52,15 +52,17 @@ export function ContactForm({ initialKind }: { initialKind?: string }) {
           ))}
         </div>
       </fieldset>
+      <p id="contact-reply-hint" className="text-sm text-muted-foreground">
+        Add your name and email only if you would like a reply. They are used only to reply to you, and never in analytics.
+      </p>
       <label className={label}>
         Name{optional}
         <input maxLength={120} autoComplete="name" value={values.name} onChange={set('name')} className={field} />
       </label>
       <label className={label}>
         Email{optional}
-        <input type="email" maxLength={254} autoComplete="email" aria-describedby="contact-email-hint" value={values.email} onChange={set('email')} className={field} />
+        <input type="email" maxLength={254} autoComplete="email" aria-describedby="contact-reply-hint" value={values.email} onChange={set('email')} className={field} />
       </label>
-      <p id="contact-email-hint" className="-mt-3 text-xs text-muted-foreground">Only used to reply to you.</p>
       <label className={label}>
         Subject{optional}
         <input maxLength={200} value={values.subject} onChange={set('subject')} className={field} />

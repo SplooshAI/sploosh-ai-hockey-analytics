@@ -22,7 +22,7 @@ memory and reset when the app restarts. Messages and addresses are never logged.
 `/contact`, linked from the footer of every page, is the same pipeline with a page of its own: pick **Bug**,
 **Feature request**, **Feedback**, or **Other**, then an optional name, email, and subject, and the message. The gear's
 **Report a bug or send feedback** sends the same kinds to the same `/api/feedback`. `/contact?kind=bug` opens with a kind
-already chosen. The subject line of the email is `Hockey Analytics: <kind>` and ` - <subject>` when one is given.
+already chosen. The email starts with `Name:` and `Reply address:` (or "not given" for each), then the message, then the page details. When an address is given it is also the email's Reply-To, so answering the email answers the sender. The subject line of the email is `Hockey Analytics: <kind>` and ` - <subject>` when one is given.
 
 PostHog counts `feedback_sent` with the kind and where it was sent from (`contact_page` or `settings`), never any of
 the words, the name, the subject, or the address (`docs/deployment/analytics.md`).

@@ -10,6 +10,7 @@ const field = 'w-full rounded-md border bg-background px-3 py-2 text-base'
 export function FeedbackForm({ onBack }: { onBack: () => void }) {
   const [kind, setKind] = useState<FeedbackKind>('bug')
   const [message, setMessage] = useState('')
+  const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [website, setWebsite] = useState('')
   const [details, setDetails] = useState(true)
@@ -18,7 +19,7 @@ export function FeedbackForm({ onBack }: { onBack: () => void }) {
   const submit = async (event: FormEvent) => {
     event.preventDefault()
     setState('sending')
-    const result = await sendFeedback({ kind, message, email, website, details })
+    const result = await sendFeedback({ kind, message, name, email, website, details })
     if (!result.ok) return setState(result.message)
     captureFeedbackSent(kind, 'settings')
     setState('sent')
@@ -52,8 +53,13 @@ export function FeedbackForm({ onBack }: { onBack: () => void }) {
         Message
         <textarea required maxLength={MESSAGE_LIMIT} rows={5} value={message} onChange={(e) => setMessage(e.target.value)} className={`${field} mt-1`} />
       </label>
+      <p className="text-sm text-muted-foreground">Add your name and email only if you would like a reply. They are used only to reply to you.</p>
       <label className="block text-sm font-medium">
-        Email, if you would like a reply
+        Name
+        <input maxLength={120} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className={`${field} mt-1`} />
+      </label>
+      <label className="block text-sm font-medium">
+        Email
         <input type="email" maxLength={254} autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={`${field} mt-1`} />
       </label>
       {/* People never see this; programs that fill every field do */}

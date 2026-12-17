@@ -38,7 +38,7 @@ describe('feedback route', () => {
     const mail = JSON.parse(send.mock.calls[0][1].body)
     expect(mail.Subject).toBe('Hockey Analytics: Other - A question')
     expect(mail.TextBody).toContain('Name: Pat')
-    expect(mail.TextBody).toContain('From: no reply address given')
+    expect(mail.TextBody).toContain('Reply address: not given')
   })
 
   it('keeps a subject or name on one line, so it cannot add a header', async () => {
@@ -54,6 +54,44 @@ describe('feedback route', () => {
     const mail = JSON.parse(send.mock.calls[0][1].body)
     expect(mail.Subject).toBe('Hockey Analytics: Bug')
     expect(mail.TextBody).toContain('Name: not given')
+  })
+
+  describe('who the message is from', () => {
+    const sendAndRead = async (extra: Record<string, string>) => {
+      expect((await post({ kind: 'feedback', message: 'Nice app', ...extra })).status).toBe(200)
+      return JSON.parse(send.mock.calls[0][1].body)
+    }
+
+    it('a name only: shows the name, offers no reply, sets no Reply-To', async () => {
+      const mail = await sendAndRead({ name: 'Pat' })
+      expect(mail.TextBody.split('\n').slice(0, 2)).toEqual(['Name: Pat', 'Reply address: not given, they did not ask for a reply'])
+      expect(mail).not.toHaveProperty('ReplyTo')
+    })
+
+    it('an email only: shows the address, sets Reply-To, name is not given', async () => {
+      const mail = await sendAndRead({ email: 'fan@example.com' })
+      expect(mail.TextBody.split('\n').slice(0, 2)).toEqual(['Name: not given', 'Reply address: fan@example.com (reply to this email to answer)'])
+      expect(mail.ReplyTo).toBe('fan@example.com')
+    })
+
+    it('both: shows both, sets Reply-To, and the message follows them', async () => {
+      const mail = await sendAndRead({ name: 'Pat', email: 'fan@example.com' })
+      expect(mail.TextBody.split('\n').slice(0, 2)).toEqual(['Name: Pat', 'Reply address: fan@example.com (reply to this email to answer)'])
+      expect(mail.TextBody.indexOf('Nice app')).toBeGreaterThan(mail.TextBody.indexOf('Reply address'))
+      expect(mail.ReplyTo).toBe('fan@example.com')
+    })
+
+    it('neither: says so on both lines and sets no Reply-To', async () => {
+      const mail = await sendAndRead({})
+      expect(mail.TextBody.split('\n').slice(0, 2)).toEqual(['Name: not given', 'Reply address: not given, they did not ask for a reply'])
+      expect(mail).not.toHaveProperty('ReplyTo')
+    })
+
+    it('an empty name or email counts as not given', async () => {
+      const mail = await sendAndRead({ name: '  ', email: '' })
+      expect(mail.TextBody.split('\n')[0]).toBe('Name: not given')
+      expect(mail).not.toHaveProperty('ReplyTo')
+    })
   })
 
   it.each([
