@@ -12,9 +12,9 @@ export const MAX_ENTRIES = 150
 const entries = new Map<string, { data: unknown; expires: number }>()
 const pending = new Map<string, Promise<unknown>>()
 
-/** A finished game and its standings hardly change. Anything else may at any moment */
+/** A finished game, its standings and a season's totals hardly change. Anything else may at any moment */
 export function ttlFor(endpoint: string, data: unknown): number {
-  if (endpoint.startsWith('/standings/')) return SETTLED_TTL_MS
+  if (endpoint.startsWith('/standings/') || endpoint.startsWith('/club-stats/')) return SETTLED_TTL_MS
   const state = (data as { gameState?: string } | null)?.gameState
   return state === 'OFF' || state === 'FINAL' ? SETTLED_TTL_MS : LIVE_TTL_MS
 }

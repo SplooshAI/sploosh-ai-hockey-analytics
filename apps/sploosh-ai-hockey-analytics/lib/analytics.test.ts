@@ -212,6 +212,14 @@ describe('filter and section events', () => {
   })
 })
 
+describe('section stage', () => {
+  it.each([['FUT', 'before'], ['PRE', 'before'], ['LIVE', 'during'], ['CRIT', 'during'], ['FINAL', 'final'], ['OFF', 'final']])('sends a %s game as %s', (gameState, stage) => {
+    const send = setup()
+    captureSectionViewed({ ...game, gameState }, 'goalies')
+    expect(JSON.parse(send.mock.calls[0][1].body).properties.stage).toBe(stage)
+  })
+})
+
 describe('sharing and links', () => {
   const events = (send: ReturnType<typeof setup>) => send.mock.calls.map((c) => JSON.parse(c[1].body))
 

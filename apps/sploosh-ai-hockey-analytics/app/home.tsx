@@ -465,7 +465,7 @@ function HomeContent() {
           </div>
 
           {/* Who started in net, and who replaced them */}
-          <GoaliesInNet gameData={playByPlayData} className="bg-card rounded-lg p-6 shadow-xs empty:hidden" />
+          <GoaliesInNet gameData={playByPlayData} gameCenterData={gameCenterData} className="bg-card rounded-lg p-6 shadow-xs empty:hidden" />
 
           <div className="flex justify-center">
             <UpdatesSignup place="header" />
