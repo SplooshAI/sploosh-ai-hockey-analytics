@@ -52,6 +52,28 @@
       "waitFor": "text=Game Timeline"
     },
     {
+      "name": "contact-mobile",
+      "paths": ["apps/sploosh-ai-hockey-analytics/app/contact/**", "apps/sploosh-ai-hockey-analytics/components/shared/feedback/**"],
+      "path": "/contact",
+      "beforeWaitFor": "text=This page could not be found",
+      "viewport": {
+        "width": 375,
+        "height": 1400
+      },
+      "waitFor": "text=What is this about?"
+    },
+    {
+      "name": "contact-desktop",
+      "paths": ["apps/sploosh-ai-hockey-analytics/app/contact/**", "apps/sploosh-ai-hockey-analytics/components/shared/feedback/**"],
+      "path": "/contact",
+      "beforeWaitFor": "text=This page could not be found",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "waitFor": "text=What is this about?"
+    },
+    {
       "name": "privacy-mobile",
       "paths": ["apps/sploosh-ai-hockey-analytics/app/privacy/**"],
       "path": "/privacy",

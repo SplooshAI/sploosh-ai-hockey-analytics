@@ -2,9 +2,8 @@
 
 import { useState, type FormEvent } from 'react'
 import { captureFeedbackSent } from '@/lib/analytics'
-import { deviceKind } from '@/lib/device'
 import { FEEDBACK_KINDS, feedbackLabels, MESSAGE_LIMIT, type FeedbackKind } from '@/lib/feedback'
-import { getVersionInfo } from '@/lib/version'
+import { sendFeedback } from '@/lib/feedback-client'
 
 const field = 'w-full rounded-md border bg-background px-3 py-2 text-base'
 
@@ -19,33 +18,10 @@ export function FeedbackForm({ onBack }: { onBack: () => void }) {
   const submit = async (event: FormEvent) => {
     event.preventDefault()
     setState('sending')
-    const device = deviceKind(navigator.userAgent, navigator.maxTouchPoints)
-    try {
-      const response = await fetch('/api/feedback', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          kind,
-          message,
-          email,
-          website,
-          ...(details
-            ? {
-                context: {
-                  version: getVersionInfo().version,
-                  page: window.location.pathname + window.location.search,
-                  device: `${device.$device_type}, ${device.$os}, ${device.$browser}, ${window.innerWidth}px wide`,
-                },
-              }
-            : {}),
-        }),
-      })
-      if (!response.ok) return setState(response.status === 429 ? 'Too many messages. Please try again later.' : 'That did not send. Please try again later.')
-      captureFeedbackSent(kind)
-      setState('sent')
-    } catch {
-      setState('That did not send. Check your connection and try again.')
-    }
+    const result = await sendFeedback({ kind, message, email, website, details })
+    if (!result.ok) return setState(result.message)
+    captureFeedbackSent(kind, 'settings')
+    setState('sent')
   }
 
   if (state === 'sent') {
@@ -66,7 +42,7 @@ export function FeedbackForm({ onBack }: { onBack: () => void }) {
             type="button"
             aria-pressed={kind === option}
             onClick={() => setKind(option)}
-            className={`min-h-11 flex-1 rounded-md border px-2 text-sm font-medium ${kind === option ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`}
+            className={`min-h-11 flex-1 rounded-md border px-1 text-sm font-medium ${kind === option ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`}
           >
             {option === 'feature' ? 'Feature' : feedbackLabels[option]}
           </button>

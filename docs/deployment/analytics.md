@@ -34,7 +34,7 @@ or sent. It counts browsers, not people, and Safari may clear the record after a
 
 | Event | When | Properties | Question |
 | --- | --- | --- | --- |
-| `$pageview` | `/` or `/privacy` is opened | `entry` (`default`, `game`, `date`), `has_tz`, `$pathname`, `$current_url` | Plain address, or a game or date link? |
+| `$pageview` | `/`, `/contact`, `/privacy`, `/thanks` or `/whats-new` is opened | `entry` (`default`, `game`, `date`), `has_tz`, `$pathname`, `$current_url` | Plain address, or a game or date link? |
 | `nhl_rate_limited` | The NHL returns HTTP 429 while loading or refreshing a selected game | `endpoint` (`play_by_play`, `game_center`), `automatic_retry` | How often does NHL throttling affect game views, and does it persist after an automatic retry? |
 | `game_viewed` | A game loads, once per opening, refreshes excluded | `via` (`link`, `sidebar`), `game_id`, `game_date`, `away`, `home`, `game_state`, `gamecenter_url`, `$screen_name` | Which games get opened, and live, final, or upcoming? |
 | `date_changed` | The visitor changes the date | `via` (`arrow`, `calendar`, `today`, `first_game`), `date`, `days_from_today`, `$screen_name` | Which dates get browsed? |
@@ -43,7 +43,7 @@ or sent. It counts browsers, not people, and Safari may clear the record after a
 | `play_link_opened` | A shared play link shows its play | `replay`, the same fields as `shot_detail_opened` | Do shared plays bring people in? |
 | `view_shared` | A Share view button succeeds | `surface` (`shot_chart`, `timeline`), `method`, game fields | Do people share filtered views? |
 | `view_link_opened` | A shared view applies its filters | `surface`, game fields | Do shared views bring people in? What's new buttons that open a shot chart count too, see `whats_new_try` |
-| `feedback_sent` | The feedback form is accepted | `kind` (`bug`, `feature`, `feedback`), never the words | Is the form used, and for what? |
+| `feedback_sent` | The Contact page or the feedback form under the gear is accepted | `kind` (`bug`, `feature`, `feedback`, `other`), `from` (`contact_page`, `settings`), never the words, name, subject or address | Is the form used, for what, and from where? |
 | `promo_video` | The tour video starts or finishes, once each per page visit | `action` (`played`, `finished`), `place` (`home`, `whats_new`) | Is the tour watched, to the end, and where? |
 | `updates_opened` | The updates signup is opened | `place` (`header` below the game score, `home`, `under_chart`, `under_stats`, `sidebar_top`, `sidebar_bottom`, `footer`, `settings`, `whats_new`) | Do people want updates, and where do they ask? Signups are counted in Flodesk, and `/thanks` page views show completions |
 | `welcome_back` | The returning visitor greeting | `action` (`shown`, `opened`, `dismissed`) | Does the greeting bring people to the news? |

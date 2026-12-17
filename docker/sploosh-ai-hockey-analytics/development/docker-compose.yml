@@ -22,6 +22,10 @@ services:
       - ../../../scripts:/scripts:ro
     environment:
       - NODE_ENV=development
+      # The Contact page's email, from this computer's shell. Empty turns sending off. See docs/deployment/feedback.md
+      - POSTMARK_API_KEY=${HOCKEY_POSTMARK_TOKEN:-}
+      - FEEDBACK_FROM_ADDRESS=${HOCKEY_FEEDBACK_FROM:-}
+      - FEEDBACK_TO_ADDRESS=${HOCKEY_FEEDBACK_TO:-}
     labels:
       ai.sploosh.application: "Next.js"
       ai.sploosh.project: "sploosh-ai-hockey-analytics"

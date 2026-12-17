@@ -1,5 +1,15 @@
 [
   {
+    "id": "2026-12-16-contact-page",
+    "date": "2026-12-16",
+    "title": "New Contact page: ask for a feature, report a bug, or tell us what you think",
+    "detail": "Find Contact at the bottom of every page. Pick what it is about, write your message, and add your email only if you would like a reply.",
+    "try": {
+      "label": "See today's scores",
+      "href": "/"
+    }
+  },
+  {
     "id": "2026-12-16-compact-scorebug",
     "date": "2026-12-16",
     "title": "The scoreboard at the top takes less room",

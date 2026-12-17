@@ -32,6 +32,30 @@ describe('feedback route', () => {
     expect(mail.TextBody).toContain('Version: 2.43.0')
   })
 
+  it('takes an Other message with a name and subject, and puts both in the email', async () => {
+    const other = { kind: 'other', message: 'Hello from a fan', name: 'Pat', subject: 'A question' }
+    expect((await post(other)).status).toBe(200)
+    const mail = JSON.parse(send.mock.calls[0][1].body)
+    expect(mail.Subject).toBe('Hockey Analytics: Other - A question')
+    expect(mail.TextBody).toContain('Name: Pat')
+    expect(mail.TextBody).toContain('From: no reply address given')
+  })
+
+  it('keeps a subject or name on one line, so it cannot add a header', async () => {
+    expect((await post({ ...good, subject: 'Hi\r\nBcc: a@b.co', name: 'Pat\nBcc: x@y.co' })).status).toBe(200)
+    const mail = JSON.parse(send.mock.calls[0][1].body)
+    expect(mail.Subject).not.toMatch(/[\r\n]/)
+    expect(mail.Subject).toBe('Hockey Analytics: Bug - Hi Bcc: a@b.co')
+    expect(mail.TextBody.split('\n').filter((line: string) => line.startsWith('Bcc:'))).toEqual([])
+  })
+
+  it('leaves out a name and subject that are too long', async () => {
+    expect((await post({ ...good, subject: 'x'.repeat(201), name: 'y'.repeat(121) })).status).toBe(200)
+    const mail = JSON.parse(send.mock.calls[0][1].body)
+    expect(mail.Subject).toBe('Hockey Analytics: Bug')
+    expect(mail.TextBody).toContain('Name: not given')
+  })
+
   it.each([
     ['an unknown kind', { ...good, kind: 'spam' }],
     ['an empty message', { ...good, message: '   ' }],

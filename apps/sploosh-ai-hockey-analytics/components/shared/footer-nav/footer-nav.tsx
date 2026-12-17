@@ -2,10 +2,11 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { ShieldCheck, Sparkles } from 'lucide-react'
+import { Mail, ShieldCheck, Sparkles } from 'lucide-react'
 
 const PAGES = [
   { href: '/whats-new', label: "What's new", Icon: Sparkles },
+  { href: '/contact', label: 'Contact', Icon: Mail },
   { href: '/privacy', label: 'Privacy', Icon: ShieldCheck },
 ]
 

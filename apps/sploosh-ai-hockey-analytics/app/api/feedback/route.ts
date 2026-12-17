@@ -47,7 +47,7 @@ export async function POST(request: Request) {
   if (!token || !from) return reply(503, 'Feedback is not set up')
   if (!allow(request.headers.get('cf-connecting-ip') ?? 'unknown', Date.now())) return reply(429, 'Too many messages, try again later')
 
-  const { kind, message, email, context } = feedback
+  const { kind, message, email, name, subject, context } = feedback
   try {
     const response = await fetch('https://api.postmarkapp.com/email', {
       method: 'POST',
@@ -57,11 +57,12 @@ export async function POST(request: Request) {
         From: from,
         To: to,
         ...(email ? { ReplyTo: email } : {}),
-        Subject: `Hockey Analytics: ${feedbackLabels[kind]}`,
+        Subject: `Hockey Analytics: ${feedbackLabels[kind]}${subject ? ` - ${subject}` : ''}`,
         TextBody: [
           message,
           '',
           '---',
+          `Name: ${name ?? 'not given'}`,
           `From: ${email ?? 'no reply address given'}`,
           ...(context ? [`Version: ${context.version}`, `Page: ${context.page}`, `Device: ${context.device}`] : ['Page details not included']),
         ].join('\n'),

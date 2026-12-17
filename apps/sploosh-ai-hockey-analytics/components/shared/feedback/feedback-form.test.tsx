@@ -24,7 +24,7 @@ describe('feedback form', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Send' }))
     await screen.findByRole('status')
     expect(JSON.parse(send.mock.calls[0][1].body)).toMatchObject({ kind: 'feature', message: 'More charts', context: { page: '/' } })
-    expect(captureFeedbackSent).toHaveBeenCalledWith('feature')
+    expect(captureFeedbackSent).toHaveBeenCalledWith('feature', 'settings')
   })
 
   it('keeps the message when sending fails', async () => {
