@@ -35,23 +35,25 @@ interface ScorebugProps {
   highlight?: boolean | string
 }
 
-const TeamEnd: React.FC<{ team?: ScorebugTeam; fallback: string; showSog: boolean; compact?: boolean; reserveTeamDetails?: boolean }> = ({ team, fallback, showSog, compact, reserveTeamDetails }) => {
+const TeamEnd: React.FC<{ team?: ScorebugTeam; fallback: string; showSog: boolean; compact?: boolean; reserveTeamDetails?: boolean; side?: 'away' | 'home' }> = ({ team, fallback, showSog, compact, reserveTeamDetails, side = 'away' }) => {
   const [logoError, setLogoError] = useState(false)
   const abbrev = team?.abbrev || fallback
-  const recordSpace = showSog ? 'min-h-[2.5em] sm:min-h-[1.25em]' : 'min-h-[1.25em]'
+  const recordSpace = showSog ? 'min-h-[2.5em] min-[360px]:min-h-[1.25em]' : 'min-h-[1.25em]'
   return (
-    <div className="flex min-w-0 flex-col items-center gap-1">
-      <div className={`relative rounded-full bg-white p-1.5 shadow-md ${compact ? 'h-10 w-10' : 'h-10 w-10 min-[360px]:h-12 min-[360px]:w-12 sm:h-16 sm:w-16'}`}>
+    // The full-size bug sets the logo beside the name and numbers from sm up, mirrored for the home side, to save height
+    <div className={`flex min-w-0 flex-col items-center ${compact ? 'gap-1' : `gap-0.5 sm:items-start sm:gap-3 ${side === 'home' ? 'sm:flex-row-reverse sm:text-right' : 'sm:flex-row sm:text-left'}`}`}>
+      <div className={`relative shrink-0 rounded-full bg-white p-1.5 shadow-md ${compact ? 'h-10 w-10' : 'h-10 w-10 min-[360px]:h-12 min-[360px]:w-12'}`}>
         {team?.logo && !logoError ? (
           <Image src={team.logo} alt={abbrev} fill className="object-contain p-1.5" onError={() => setLogoError(true)} />
         ) : (
           <span className="flex h-full w-full items-center justify-center text-xs font-bold text-slate-700">{abbrev}</span>
         )}
       </div>
+      <div className={`flex min-w-0 flex-col items-center ${compact ? 'gap-1' : `gap-0.5 sm:gap-0 ${side === 'home' ? 'sm:items-end' : 'sm:items-start'}`}`}>
       <span className={`text-sm font-bold tracking-wide ${compact ? '' : 'sm:text-base'}`}>{abbrev}</span>
-      <span className={`flex flex-col items-center gap-0 whitespace-nowrap text-[11px] leading-tight opacity-70 sm:flex-row sm:gap-1 ${reserveTeamDetails ? recordSpace : ''}`}>
+      <span className={`flex flex-col items-center gap-0 whitespace-nowrap text-[11px] leading-tight opacity-70 min-[360px]:flex-row min-[360px]:gap-1 ${reserveTeamDetails ? recordSpace : ''}`}>
         {showSog && <span>{team?.sog ?? 0} SOG</span>}
-        {showSog && team?.record && <span aria-hidden className="hidden sm:inline">·</span>}
+        {showSog && team?.record && <span aria-hidden className="hidden min-[360px]:inline">·</span>}
         {team?.record && <span>{team.record}</span>}
       </span>
       {/* Records and standings can arrive after the score. Keep their rows in the layout. */}
@@ -60,6 +62,7 @@ const TeamEnd: React.FC<{ team?: ScorebugTeam; fallback: string; showSog: boolea
           {team?.rank && <RankLine rank={team.rank} />}
         </div>
       ) : team?.rank && <RankLine rank={team.rank} />}
+      </div>
     </div>
   )
 }
@@ -125,7 +128,7 @@ export const Scorebug: React.FC<ScorebugProps> = ({ variant = 'keeper', awayTeam
       // Straight seam on narrow screens so the slash never cuts through the scores; diagonal from sm up
       box: 'border border-white/20 text-white shadow-lg bg-[linear-gradient(90deg,var(--away)_0%,var(--away)_49.5%,#f8fafc_49.5%,#f8fafc_50.5%,var(--home)_50.5%,var(--home)_100%)] sm:bg-none sm:bg-[var(--away)]',
       style: { '--away': away, '--home': home } as React.CSSProperties,
-      num: 'text-4xl font-black min-[360px]:text-5xl sm:text-6xl drop-shadow-lg',
+      num: 'text-4xl font-black min-[360px]:text-5xl drop-shadow-lg',
       plate: plateClass('rounded-md border border-white/40 bg-black/60'),
       badge: 'ribbon',
       watermark: true,
@@ -157,7 +160,7 @@ export const Scorebug: React.FC<ScorebugProps> = ({ variant = 'keeper', awayTeam
     },
   }
   const venuePlate = (venue || venueCity) && (
-    <div data-testid="scorebug-venue" className="relative mx-auto mt-3 flex w-fit max-w-full flex-col items-center gap-0.5 rounded-lg bg-slate-950/90 px-3 py-1.5 text-center text-white">
+    <div data-testid="scorebug-venue" className={`relative mx-auto mt-2 flex w-fit max-w-full flex-col items-center gap-0.5 rounded-lg bg-slate-950/90 px-3 py-1 text-center text-white ${compact ? '' : 'min-[360px]:flex-row min-[360px]:flex-wrap min-[360px]:justify-center min-[360px]:gap-x-2 min-[360px]:gap-y-0'}`}>
       {venue && <span className={compact ? 'text-xs font-semibold leading-tight' : 'text-sm font-semibold leading-tight sm:text-base'}>{venue}</span>}
       {venueCity && <span className={compact ? 'text-[11px] leading-tight text-slate-200' : 'text-xs leading-tight text-slate-200 sm:text-sm'}>{venueCity}</span>}
     </div>
@@ -196,13 +199,13 @@ export const Scorebug: React.FC<ScorebugProps> = ({ variant = 'keeper', awayTeam
     <div
       data-testid="scorebug"
       data-variant={variant}
-      className={`relative w-full overflow-visible rounded-2xl px-3 sm:px-6 ${look.badge === 'ribbon' ? 'mt-2 pb-12 pt-5' : 'mt-9 pb-3 pt-14'} ${look.box}`}
+      className={`relative w-full overflow-visible rounded-2xl px-3 sm:px-6 ${look.badge === 'ribbon' ? 'mt-2 pb-10 pt-3' : 'mt-9 pb-3 pt-14'} ${look.box}`}
       style={look.style}
     >
       {/* The slanted divide turns about the middle of the status plate, so it crosses the plate at every width and height */}
       {variant === 'split' && (
         <div aria-hidden className="pointer-events-none absolute inset-0 hidden overflow-hidden rounded-2xl sm:block">
-          <div data-testid="scorebug-divide" className="absolute inset-y-0 left-[calc(50%+2px)] w-full origin-[0_50px] -skew-x-[25deg] border-l-8 border-[#f8fafc] bg-[var(--home)]" />
+          <div data-testid="scorebug-divide" className="absolute inset-y-0 left-[calc(50%+2px)] w-full origin-[0_37px] -skew-x-[25deg] border-l-8 border-[#f8fafc] bg-[var(--home)]" />
         </div>
       )}
       {look.watermark && (
@@ -220,7 +223,7 @@ export const Scorebug: React.FC<ScorebugProps> = ({ variant = 'keeper', awayTeam
       {look.badge === 'ribbon' && (
         <div
           data-testid="scorebug-badge"
-          className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 rounded-b-2xl bg-black/75 px-1 py-2 sm:gap-2"
+          className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 rounded-b-2xl bg-black/75 px-1 py-1.5 sm:gap-2"
         >
           <Image src="/sploosh.ai/sploosh-ai-character-transparent.png" alt="" width={24} height={22} className="h-auto w-[18px] sm:w-6" />
           <span className="whitespace-nowrap text-center text-[clamp(10px,3vw,13px)] font-extrabold leading-tight text-white sm:text-sm">{SITE.name}</span>
@@ -234,15 +237,15 @@ export const Scorebug: React.FC<ScorebugProps> = ({ variant = 'keeper', awayTeam
           <span className={`text-[11px] font-extrabold uppercase tracking-[0.2em] drop-shadow-sm sm:text-xs ${variant === 'frost' ? 'text-slate-700' : 'text-white'}`}>Sploosh.AI</span>
         </div>
       )}
-      <div className="relative grid grid-cols-2 items-start gap-x-6 gap-y-3 sm:grid-cols-[1fr_auto_1fr] sm:gap-4">
-        <div className={`items-start gap-2 sm:gap-5 ${variant === 'split' ? 'grid grid-cols-[minmax(0,1fr)_auto]' : 'flex justify-end'}`}>
+      <div className="relative grid grid-cols-2 items-start gap-x-6 gap-y-2 sm:grid-cols-[1fr_auto_1fr] sm:gap-4">
+        <div className={`items-start gap-2 sm:gap-4 ${variant === 'split' ? 'grid grid-cols-[minmax(0,1fr)_auto]' : 'flex justify-end'}`}>
           <TeamEnd team={awayTeam} fallback="Away" showSog={showSog} reserveTeamDetails={variant === 'split'} />
-          <span className={`flex h-10 items-center leading-none tabular-nums min-[360px]:h-12 sm:h-16 ${look.num} ${dim(awayScore, homeScore)}`}>{awayScore}</span>
+          <span className={`flex h-10 items-center leading-none tabular-nums min-[360px]:h-12 ${look.num} ${dim(awayScore, homeScore)}`}>{awayScore}</span>
         </div>
-        <div className={`col-span-2 row-start-2 justify-self-center whitespace-nowrap px-3 py-1 text-center text-[11px] font-bold uppercase tracking-widest sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:mt-4 sm:text-sm ${look.plate}`}>{isLive && <span aria-hidden className="mr-1.5 inline-block h-2 w-2 animate-pulse rounded-full bg-green-400 align-middle" />}{status}</div>
-        <div className={`items-start gap-2 sm:gap-5 ${variant === 'split' ? 'grid grid-cols-[auto_minmax(0,1fr)]' : 'flex justify-start'}`}>
-          <span className={`flex h-10 items-center leading-none tabular-nums min-[360px]:h-12 sm:h-16 ${look.num} ${dim(homeScore, awayScore)}`}>{homeScore}</span>
-          <TeamEnd team={homeTeam} fallback="Home" showSog={showSog} reserveTeamDetails={variant === 'split'} />
+        <div className={`col-span-2 row-start-2 justify-self-center whitespace-nowrap px-3 py-1 text-center text-[11px] font-bold uppercase tracking-widest sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:mt-2.5 sm:text-sm ${look.plate}`}>{isLive && <span aria-hidden className="mr-1.5 inline-block h-2 w-2 animate-pulse rounded-full bg-green-400 align-middle" />}{status}</div>
+        <div className={`items-start gap-2 sm:gap-4 ${variant === 'split' ? 'grid grid-cols-[auto_minmax(0,1fr)]' : 'flex justify-start'}`}>
+          <span className={`flex h-10 items-center leading-none tabular-nums min-[360px]:h-12 ${look.num} ${dim(homeScore, awayScore)}`}>{homeScore}</span>
+          <TeamEnd team={homeTeam} fallback="Home" showSog={showSog} reserveTeamDetails={variant === 'split'} side="home" />
         </div>
       </div>
       {venuePlate}
@@ -257,7 +260,7 @@ export const Scorebug: React.FC<ScorebugProps> = ({ variant = 'keeper', awayTeam
 function RankLine({ rank }: { rank: string }) {
   const [open, setOpen] = useState(false)
   const note = rankExplanation(rank)
-  const base = 'max-w-36 text-balance text-center text-[10px] leading-tight opacity-70 sm:max-w-full sm:text-[11px]'
+  const base = 'max-w-36 text-balance text-center text-[10px] leading-tight opacity-70 sm:max-w-full sm:text-[11px] sm:[text-align:inherit]'
   if (!note) return <span data-testid="team-rank" className={base}>{rank}</span>
   return (
     <span className="relative flex max-w-full flex-col items-center">
