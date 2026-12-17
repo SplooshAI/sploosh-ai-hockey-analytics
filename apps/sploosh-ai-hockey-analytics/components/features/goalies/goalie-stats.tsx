@@ -20,7 +20,7 @@ function Figures({ items }: { items: { label: string; spoken: string; value: str
 /** A block of figures under its own heading, with a note at the far end of the heading */
 function Block({ heading, note, children }: { heading: string; note?: string; children: React.ReactNode }) {
   return (
-    <div className="space-y-1 border-t border-border pt-2">
+    <div className="space-y-1 border-t border-border pt-1.5">
       <div className="flex items-baseline justify-between gap-2">
         <h4 className="text-sm font-bold">{heading}</h4>
         {note && <p className="text-xs font-bold">{note}</p>}

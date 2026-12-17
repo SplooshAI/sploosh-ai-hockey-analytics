@@ -61,7 +61,7 @@ function TeamGoalies({ team, goalies, gameData, stats }: { team: any; goalies: G
         // The box score's count, so the figures add up. The plays' until it arrives
         const thisGame = game ?? { saves: goalie.saves, shots: goalie.shotsAgainst, goalsAgainst: goalie.shotsAgainst - goalie.saves }
         return (
-          <li key={goalie.playerId} className="space-y-2">
+          <li key={goalie.playerId} className="space-y-1.5">
             <GoalieRow team={index === 0 ? team : undefined} headshot={goalie.headshot} name={goalie.name}>
               {!goalie.cameIn && <p className="text-xs text-muted-foreground">Starter</p>}
             </GoalieRow>
@@ -82,7 +82,7 @@ function TeamPreview({ team, goalies, preview }: { team: any; goalies: Preview['
   return (
     <TeamCard team={team}>
       {goalies.map((goalie, index) => (
-        <li key={goalie.playerId} className="space-y-2">
+        <li key={goalie.playerId} className="space-y-1.5">
           <GoalieRow team={index === 0 ? team : undefined} headshot={goalie.headshot} name={goalie.name} />
           <SeasonFigures stats={goalie.season} season={preview.season} gameType={preview.gameType} />
         </li>
