@@ -8,7 +8,7 @@ const bug = (variant: 'split' | 'keeper') =>
 describe('Scorebug divide', () => {
   it('turns the slanted divide about the status plate', () => {
     bug('split')
-    expect(screen.getByTestId('scorebug-divide')).toHaveClass('left-[calc(50%+2px)]', 'origin-[0_50px]', '-skew-x-[25deg]')
+    expect(screen.getByTestId('scorebug-divide')).toHaveClass('left-[calc(50%+2px)]', 'origin-[0_37px]', '-skew-x-[25deg]')
   })
 
   it('is only drawn on the split look', () => {

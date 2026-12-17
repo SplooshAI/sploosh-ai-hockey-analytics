@@ -90,7 +90,7 @@ describe('Scorebug', () => {
     expect(score.className).toContain('flex')
     expect(score.className).toContain('items-center')
     expect(score.className).toContain('h-10')
-    expect(score.className).toContain('sm:h-16')
+    expect(score.className).toContain('min-[360px]:h-12')
     expect(score.parentElement?.className).toContain('items-start')
   })
 
@@ -137,12 +137,45 @@ describe('Scorebug', () => {
     expect(plate.className).toContain('sm:col-start-2')
   })
 
-  it('stacks SOG above the record on narrow screens', () => {
+  it('keeps SOG and the record on one line from 360px, stacked below it', () => {
     renderBug()
     const sog = screen.getByText('24 SOG')
     expect(sog.parentElement?.className).toContain('flex-col')
-    expect(sog.parentElement?.className).toContain('sm:flex-row')
+    expect(sog.parentElement?.className).toContain('min-[360px]:flex-row')
     expect(sog.parentElement?.className).toContain('whitespace-nowrap')
+  })
+
+  it('sets each logo beside its numbers from sm up, mirrored for the home side', () => {
+    renderBug()
+    const awayEnd = screen.getByAltText(away.abbrev).parentElement!.parentElement!
+    const homeEnd = screen.getByAltText(home.abbrev).parentElement!.parentElement!
+    expect(awayEnd.className).toContain('sm:flex-row')
+    expect(awayEnd.className).not.toContain('sm:flex-row-reverse')
+    expect(homeEnd.className).toContain('sm:flex-row-reverse')
+    // Logos line up across the two sides, whatever the text beside them runs to
+    expect(awayEnd.className).toContain('sm:items-start')
+    expect(homeEnd.className).toContain('sm:items-start')
+  })
+
+  it('still shows every figure after tightening: SOG, record, standing and arena', () => {
+    renderBug({ awayTeam: { ...away, record: '18-14-2', rank: '3rd in Metropolitan, 8th in East' }, homeTeam: { ...home, record: '12-17-6', rank: '14th in East' } })
+    for (const text of ['24 SOG', '18-14-2', '12-17-6', '3rd in Metropolitan, 8th in East', '14th in East', 'Climate Pledge Arena', 'Seattle, WA', 'Final (SO)']) {
+      expect(screen.getAllByText(text).length).toBeGreaterThan(0)
+    }
+  })
+
+  it('puts the arena and city on one row when they fit, but not in the sidebar card', () => {
+    const { unmount } = renderBug()
+    expect(screen.getByTestId('scorebug-venue').className).toContain('min-[360px]:flex-row')
+    unmount()
+    renderBug({ compact: true })
+    expect(screen.getByTestId('scorebug-venue').className).not.toContain('flex-row')
+  })
+
+  it('does not set the sidebar card logo beside its numbers', () => {
+    renderBug({ compact: true })
+    const end = screen.getAllByAltText(away.abbrev)[0].parentElement!.parentElement!
+    expect(end.className).not.toContain('sm:flex-row')
   })
 
   it('tints the panel with the teams colors', () => {
