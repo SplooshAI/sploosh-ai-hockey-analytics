@@ -8,7 +8,7 @@
  * - Cache indicator visibility
  */
 
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { it, vi } from 'vitest'
 import Home from '../app/page'
@@ -18,6 +18,13 @@ vi.mock('next/navigation', () => ({
   useRouter: vi.fn(),
   usePathname: () => '/',
   useSearchParams: vi.fn(),
+}))
+
+// Exercise refreshes through the layout's normal callback without sidebar timers.
+vi.mock('@/components/layouts/main-layout', () => ({
+  MainLayout: ({ children, onSidebarRefresh }: { children: React.ReactNode; onSidebarRefresh: () => void }) => (
+    <><button onClick={onSidebarRefresh}>Refresh game</button>{children}</>
+  ),
 }))
 
 // Mock fetch API
@@ -294,6 +301,45 @@ describe('Cache and Offline UX', () => {
   })
 
   describe('Online to Offline Transition', () => {
+    it('keeps the latest live score and clock after a failed cache write and failed refresh', async () => {
+      const gameId = '2026020584'
+      const cacheKey = `sploosh_cache_game_${gameId}`
+      const oldGame = {
+        ...mockGameData.playByPlay, id: Number(gameId), gameState: 'LIVE',
+        awayTeam: { abbrev: 'SEA', score: 1 }, homeTeam: { abbrev: 'COL', score: 1 },
+        clock: { timeRemaining: '15:00', inIntermission: false },
+        periodDescriptor: { number: 2, periodType: 'REG' },
+      }
+      const newGame = {
+        ...oldGame, awayTeam: { abbrev: 'SEA', score: 2 },
+        clock: { timeRemaining: '12:34', inIntermission: false },
+      }
+      localStorageMock.setItem(cacheKey, JSON.stringify({
+        data: { playByPlayData: oldGame, gameCenterData: mockGameData.gameCenter },
+        timestamp: Date.now() - 60_000, expiresAt: Date.now() + 60_000,
+      }))
+      const write = vi.spyOn(localStorageMock, 'setItem').mockImplementation(() => {
+        throw new DOMException('The quota has been exceeded.', 'QuotaExceededError')
+      })
+      mockSearchParams.get.mockImplementation((key: string) => key === 'gameId' ? gameId : null)
+      vi.mocked(fetch).mockImplementation(async (url) => url.toString().includes('play-by-play')
+        ? Response.json(newGame) : Response.json(mockGameData.gameCenter))
+      try {
+        render(<Home />)
+        const scorebug = await screen.findByTestId('scorebug')
+        expect(within(scorebug).getByText('2')).toBeInTheDocument()
+        expect(within(scorebug).getByText(/12:34/)).toBeInTheDocument()
+        vi.mocked(fetch).mockRejectedValue(new Error('Failed to fetch'))
+        fireEvent.click(screen.getByText('Refresh game'))
+        expect(await screen.findByText('Offline Mode')).toBeInTheDocument()
+        expect(within(screen.getByTestId('scorebug')).getByText('2')).toBeInTheDocument()
+        expect(within(screen.getByTestId('scorebug')).getByText(/12:34/)).toBeInTheDocument()
+      } finally {
+        write.mockRestore()
+        mockSearchParams.get.mockReset()
+      }
+    })
+
     it('should not show banner when data loaded online before going offline', async () => {
       mockSearchParams.get.mockReturnValue('2025020386')
       
