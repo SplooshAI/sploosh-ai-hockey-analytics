@@ -1,5 +1,11 @@
 [
   {
+    "id": "2026-12-20-live-score-cache-recovery",
+    "date": "2026-12-20",
+    "title": "Keep the latest available score when a live game refresh fails",
+    "detail": "When browser storage fills up, the app makes room by removing older cached data. If the connection drops, the scoreboard keeps the latest score and clock from this session."
+  },
+  {
     "id": "2026-12-17-contact-reply",
     "date": "2026-12-17",
     "title": "Add your name and email to Contact if you would like a reply",

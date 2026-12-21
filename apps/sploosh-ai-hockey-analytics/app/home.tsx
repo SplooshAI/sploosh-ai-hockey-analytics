@@ -74,6 +74,8 @@ function HomeContent() {
   const reportedGameRef = useRef<number | null>(null)
   const selectedGameIdRef = useRef<number | null>(null)
   const abortControllerRef = useRef<AbortController | null>(null)
+  // A successful refresh remains the newest snapshot even when browser storage is full.
+  const latestGameRef = useRef<{ playByPlayData: NHLEdgePlayByPlay; gameCenterData: unknown } | null>(null)
   // The game whose records and standings are in hand: they do not change while it is played
   const teamInfoFor = useRef<number | null>(null)
 
@@ -141,7 +143,8 @@ function HomeContent() {
       ])
 
       // Only update state if this is still the selected game (use ref for current value)
-      if (selectedGameIdRef.current === gameId) {
+      if (selectedGameIdRef.current === gameId && !abortController.signal.aborted) {
+        latestGameRef.current = { playByPlayData, gameCenterData }
         setPlayByPlayData(playByPlayData)
         setGameCenterData(gameCenterData)
         setLastRefreshTime(new Date())
@@ -177,17 +180,20 @@ function HomeContent() {
       }
     } catch (err) {
       // Ignore abort errors - they're expected when switching games
-      if (err instanceof Error && err.name === 'AbortError') {
+      if (abortController.signal.aborted || (err instanceof Error && err.name === 'AbortError')) {
         return
       }
 
       if (selectedGameIdRef.current === gameId) {
-        // Try to load cached data as fallback
-        const cached = Cache.getStale<{ playByPlayData: NHLEdgePlayByPlay; gameCenterData: typeof gameCenterData }>(`game_${gameId}`)
+        // Prefer the most recent successful response in this session over a disk snapshot.
+        const latest = latestGameRef.current
+        const fallback = latest?.playByPlayData.id === gameId
+          ? latest
+          : Cache.getStale<{ playByPlayData: NHLEdgePlayByPlay; gameCenterData: typeof gameCenterData }>(`game_${gameId}`)?.data
 
-        if (cached?.data.playByPlayData?.gameState && cached.data.playByPlayData.awayTeam && cached.data.playByPlayData.homeTeam) {
-          setPlayByPlayData(cached.data.playByPlayData)
-          setGameCenterData(cached.data.gameCenterData)
+        if (fallback?.playByPlayData?.gameState && fallback.playByPlayData.awayTeam && fallback.playByPlayData.homeTeam) {
+          setPlayByPlayData(fallback.playByPlayData)
+          setGameCenterData(fallback.gameCenterData)
           setIsUsingCachedData(true)
           setError(null) // Clear error since we have cached data to show
         } else if (!throttledRequest) {

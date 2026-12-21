@@ -192,6 +192,27 @@ describe('Cache', () => {
       consoleWarnSpy.mockRestore()
     })
 
+    it('evicts older app cache entries on quota exhaustion without touching preferences', () => {
+      localStorage.setItem('hockey-analytics-off', '1')
+      Cache.set('game_old', { score: 1 })
+      localStorage.setItem('sploosh_image_logo', 'cached logo')
+      const original = Storage.prototype.setItem
+      const write = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
+        if (key === 'sploosh_cache_game_live' && this.getItem('sploosh_cache_game_old')) {
+          throw new DOMException('The quota has been exceeded.', 'QuotaExceededError')
+        }
+        original.call(this, key, value)
+      })
+      try {
+        Cache.set('game_live', { score: 2 })
+        expect(Cache.get('game_live')).toEqual({ score: 2 })
+        expect(Cache.get('game_old')).toBeNull()
+        expect(localStorage.getItem('hockey-analytics-off')).toBe('1')
+      } finally {
+        write.mockRestore()
+      }
+    })
+
     it('should handle corrupted cache data', () => {
       const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
       
